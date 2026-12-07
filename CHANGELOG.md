@@ -9,6 +9,12 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+The first release. `direct`, `site`, `jury` (websites) and `media` are ready to use. `app` and app scoring in
+`jury` are a preview: their SwiftUI, Compose and Expo code and the Simulator and emulator commands haven't
+been built or run on a device yet.
+
 ### Added
 
 - `app` skill: builds an app's screens from `DESIGN.md` in SwiftUI, Jetpack Compose or Expo, with a
@@ -38,6 +44,9 @@ version with the date and bumps `plugin.json` to match.
   zoom, toolbar-safe heights, safe areas, touch and tap latency. (#2)
 - `jury` skill: scores any website the way an Awwwards jury would, from screenshots and measurements alone,
   with a jury estimate and a ranked fix list. (#2)
+- The jury estimate is calibrated on Showpiece's own runs: three Sites of the Day from November 2026,
+  where the critic scored 1.0 below the real jury on average. `shoot.mjs --nav` no longer loses the rest
+  of a page's evidence when the page after navigating, or going back, is slow to screenshot. (#5)
 - `shoot.mjs` also shoots a 360 px phone (`s-*`) and a phone in landscape (`l-*`), reports overflow and
   whether the headline shows on the first landscape screen, and times up to three in-place taps on the
   throttled phone as a lab stand-in for INP (`mobile.vitals.inpMs`). (#2)
@@ -54,4 +63,5 @@ version with the date and bumps `plugin.json` to match.
   WCAG AA contrast in every mode, half-designed dark mode, text sizes, Dynamic Type and Android font wiring,
   and reflex fonts with no reason. (#1)
 
-[Unreleased]: https://github.com/mtblck/showpiece/commits/main
+[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mtblck/showpiece/releases/tag/v0.1.0

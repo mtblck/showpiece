@@ -7,8 +7,8 @@ territories, scores them, picks one, and turns it into a design system: palette,
 signature moment designed for both a pointer and a thumb. The system lands in `DESIGN.md` and one design-tokens
 file, which generates themes for CSS, SwiftUI, Jetpack Compose and React Native.
 
-> Status: early. Version 0.1 has all five skills: `direct`, `site`, `app`, `jury` and `media`. Calibrating
-> the app rubric against real apps comes next (see [What's next](#whats-next)).
+> Status: early. Version 0.1 has `direct`, `site`, `jury` and `media` for websites, and `app` as a preview:
+> its native code and Simulator commands haven't been built or run on a device yet (see [What's next](#whats-next)).
 
 ## Install
 
@@ -100,7 +100,7 @@ Building and shooting need Xcode or the Android SDK on your Mac; the checker nee
 
 ## What's next
 
-1. Calibrate the app rubric on real apps, and the first release.
+1. Build and run `app`'s templates and `shoot-app.mjs` on a Mac, then calibrate the app rubric on real apps.
 
 ## Credits
 
