@@ -85,11 +85,16 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
 - `shoot.mjs --crawl` takes one page of every type (home, each top-level page, one item per
   collection) plus the 404. For each: desktop at 1440, a phone at 390 throttled to a mid-range
   device (4x CPU, slow 4G) with up to three in-place taps timed, a 360 px phone, a phone in
-  landscape, reduced motion, keyboard focus, rest/hover pairs for pointer
-  targets, idle motion, and page-transition frames. Allow a minute or two per page.
+  landscape and reduced motion. The home page also gets keyboard focus, rest/hover pairs for
+  pointer targets, idle motion and page-transition frames, since those mostly test site-wide
+  parts (`--full` runs them on every page). Pages are shot three at a time (`--parallel`), then
+  each throttled phone pass runs alone so its timings hold. On a 7-page test site that took
+  3.7 minutes, against 10 before; a heavy live site takes longer.
+- `--quick` shoots only the home page and the 404, for a first look in a minute or two. Say on the
+  card that it covers two pages.
 - `audit.mjs` exits with code 1 when it finds a FAIL. That is a finding, not a broken run.
-- For a quick look at one page, drop `--crawl` and pass `--max 10` to the audit. Say on the
-  card that it covers one page.
+- For one page only, drop `--crawl` and pass `--max 10` to the audit. Say on the card that it
+  covers one page.
 - **Check the evidence is real before scoring.** Open `shots/home/d-01-hero.png` and
   `shots/summary.json`. A bot challenge, a login wall, an error page, or a blank frame with
   errors in `report.json` means there is nothing to score: stop and tell the user. A cookie

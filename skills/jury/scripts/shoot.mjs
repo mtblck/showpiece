@@ -2,6 +2,7 @@
 // Adapted from juliobsz/skills jury/scripts/shoot.mjs (MIT, see NOTICE).
 // Visual QA: screenshots a running site the way a visitor experiences it (any framework).
 //   node shoot.mjs <url> [--out .shots] [--steps 6] [--nav] [--crawl] [--max 8] [--tabs 12] [--hovers 8] [--no-throttle]
+//                  [--quick] [--full] [--parallel 3]
 // Per page: desktop frames (the first screen once it is still, then scroll steps), mobile frames
 // on a throttled mid-range phone (4x CPU, slow 4G) with up to three taps timed for INP, a 360 px
 // phone and a landscape phone, reduced-motion frames, keyboard-focus frames,
@@ -11,6 +12,10 @@
 // when the first screen stopped changing (an intro without a #loader is waited out, up to a cap).
 // The hover pass adds about 3 s per target; --hovers 0 skips the targets (idle check still runs).
 // --crawl shoots one page of every type plus the 404 into <out>/<page>/ and writes summary.json.
+// In a crawl the keyboard, hover and --nav passes run on the home page only (they mostly test
+// site-wide parts); --full runs them on every page. Pages are shot --parallel at a time (3), and
+// then each page's throttled phone pass runs alone, so its timings aren't skewed by the others.
+// --quick crawls only the home page and the 404.
 // Read every PNG it writes.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -19,16 +24,19 @@ import { createRequire } from 'node:module';
 import { launch } from './browser.mjs';
 
 const args = process.argv.slice(2);
-const valued = ['--out', '--steps', '--max', '--tabs', '--hovers'];
+const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel'];
 const url = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle]'); process.exit(1); }
+if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const outRoot = path.resolve(opt('out', '.shots'));
 const steps = parseInt(opt('steps', '6'), 10);
 const tabs = parseInt(opt('tabs', '12'), 10);
 const hovers = parseInt(opt('hovers', '8'), 10);
 const nav = args.includes('--nav');
-const crawl = args.includes('--crawl');
+const quick = args.includes('--quick');
+const crawl = args.includes('--crawl') || quick;
+const full = args.includes('--full');
+const parallel = Math.max(1, Math.min(6, parseInt(opt('parallel', '3'), 10) || 1));
 const throttle = !args.includes('--no-throttle');
 
 // axe-core from the project, else a pinned CDN copy checked against its hash (the same file as in
@@ -110,7 +118,7 @@ const loaderGone = () => { const l = document.getElementById('loader'); if (!l |
 const pxDiff = (scratch, a, b, r = null) => scratch.evaluate(async ([a, b, r]) => {
   const read = async (s) => {
     const img = new Image();
-    img.src = `data:image/png;base64,${s}`;
+    img.src = `data:image/${s.startsWith('/9j/') ? 'jpeg' : 'png'};base64,${s}`;
     await img.decode();
     const c = new OffscreenCanvas(img.width, img.height);
     const x = c.getContext('2d');
@@ -137,13 +145,15 @@ async function settle(page, t0, min, max) {
   const scratch = await page.context().newPage();
   try {
     const end = Date.now() + max;
-    let base = await page.screenshot();
+    // Small JPEGs: the same frame encodes the same, and they decode far faster than full PNGs.
+    const grab = () => page.screenshot({ type: 'jpeg', quality: 50, scale: 'css' });
+    let base = await grab();
     let since = Date.now();
     let still = 0;
     let changing = false;
     while (Date.now() < end) {
       await page.waitForTimeout(400);
-      const next = await page.screenshot();
+      const next = await grab();
       if (await pxDiff(scratch, base, next) < 0.01) {
         if (++still >= 3) return { settledMs: since - t0, changing };
       } else {
@@ -421,10 +431,13 @@ async function hover(page, save) {
   };
 }
 
-async function shootPage(browser, axeSource, url, out) {
+// `desktop`: every pass except the throttled phone; `mobile`: the throttled phone; `extras`: the
+// keyboard, hover and --nav passes. A crawl calls this twice per page: first without the phone (in
+// parallel with other pages), then with only the phone, passing the first call's report.
+async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = true, mobile: doMobile = true, extras = true, report: prior = null } = {}) {
   fs.mkdirSync(out, { recursive: true });
-  for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
-  const report = { url, errors: [], failed: [], desktop: {}, mobile: {}, files: [], notes: [] };
+  if (!prior) for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
+  const report = prior ?? { url, errors: [], failed: [], desktop: {}, mobile: {}, files: [], notes: [] };
   const shot = async (page, name) => {
     const file = path.join(out, `${name}.png`);
     await page.screenshot({ path: file });
@@ -454,7 +467,7 @@ async function shootPage(browser, axeSource, url, out) {
 
   // Desktop
   let introMs = 0; // from the page being ready (loaded, loader gone) to the hero frame
-  {
+  if (doDesktop) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await ctx.addInitScript(vitalsInit);
     const page = await ctx.newPage();
@@ -483,7 +496,7 @@ async function shootPage(browser, axeSource, url, out) {
     const fpsP = fps(page, 2500);
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -500); await page.waitForTimeout(120); }
     report.desktop.scrollFps = await fpsP;
-    if (nav) {
+    if (nav && extras) {
       await wheelTo(page, 0);
       // Up to four links to other pages on this site, relative or absolute. Some can't be
       // clicked (inside a carousel, an off-canvas menu), so each gets a short try.
@@ -537,7 +550,7 @@ async function shootPage(browser, axeSource, url, out) {
   const introWait = (fixed) => (report.desktop.loaderMs != null ? fixed : Math.max(fixed, introMs));
 
   // Keyboard: a fresh load, then Tab from the top of the page.
-  {
+  if (doDesktop && extras) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     watch(page, 'keyboard');
@@ -549,7 +562,7 @@ async function shootPage(browser, axeSource, url, out) {
   }
 
   // Hover: a fresh load, the pointer still for a moment, then onto each target.
-  {
+  if (doDesktop && extras) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     watch(page, 'hover');
@@ -564,7 +577,7 @@ async function shootPage(browser, axeSource, url, out) {
   }
 
   // Mobile, on a mid-range phone: 4x CPU slowdown and slow 4G, like Lighthouse's mobile run.
-  {
+  if (doMobile) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript(vitalsInit);
     const page = await ctx.newPage();
@@ -617,7 +630,7 @@ async function shootPage(browser, axeSource, url, out) {
   // Small phone (360 px, a common Android width) and a phone held sideways (844 x 390),
   // unthrottled: is the layout composed at both, and does the first screen still show its
   // headline? Added by showpiece for mobile web.
-  for (const [key, prefix, vp] of [['small', 's', { width: 360, height: 800 }], ['landscape', 'l', { width: 844, height: 390 }]]) {
+  for (const [key, prefix, vp] of doDesktop ? [['small', 's', { width: 360, height: 800 }], ['landscape', 'l', { width: 844, height: 390 }]] : []) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     watch(page, key);
@@ -642,7 +655,7 @@ async function shootPage(browser, axeSource, url, out) {
 
   // Reduced motion: content must be fully visible with no animation. Also the axe pass, since
   // every text is in its final state here.
-  {
+  if (doDesktop) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     watch(page, 'reduced');
@@ -665,6 +678,8 @@ async function shootPage(browser, axeSource, url, out) {
     await ctx.close();
   }
 
+  if (!doMobile) { fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2)); return report; }
+  if (!extras) report.notes.push('keyboard, hover and --nav run on the home page of a crawl only (--full runs them on every page), so keyboard, hover and idleMotion are absent here');
   report.notes.push('mobile.vitals.inpMs: the slowest tap-to-next-paint among up to three in-place controls tapped on the throttled phone (mobile.vitals.taps), a lab stand-in for INP; null when nothing was tapped. small (s-*) is 360 x 800 and landscape (l-*) is 844 x 390, both unthrottled');
   report.notes.push('desktop FPS runs headless on a software GPU: treat it as a floor, not a measurement of real hardware');
   if (throttle) report.notes.push('mobile runs at 4x CPU slowdown on slow 4G: mobile.vitals and mobile.scrollFps are the numbers that count');
@@ -705,20 +720,41 @@ const brief = (name, r) => ({
 const browser = await launch();
 const axeSource = await loadAxe();
 if (crawl) {
-  const targets = await pickPages(url, parseInt(opt('max', '8'), 10));
-  const summary = [];
-  for (const t of targets) {
-    console.error(`shooting ${t.name}: ${t.url}`);
-    // One page the browser can't get through must not cost the rest of the crawl.
+  const targets = await pickPages(url, quick ? 1 : parseInt(opt('max', '8'), 10));
+  const reports = new Map();
+  const failed = new Map();
+  // One page the browser can't get through must not cost the rest of the crawl. A failure closes
+  // only that page's own contexts (shootPage closes each it opens; a throw leaves its open), so
+  // pages running beside it carry on.
+  const attempt = async (t, opts) => {
+    const before = new Set(browser.contexts());
     try {
-      summary.push(brief(t.name, await shootPage(browser, axeSource, t.url, path.join(outRoot, t.name))));
+      reports.set(t.name, await shootPage(browser, axeSource, t.url, path.join(outRoot, t.name), { ...opts, report: reports.get(t.name) }));
     } catch (e) {
       const why = e.message.split('\n')[0];
-      console.error(`  failed: ${why}`);
-      summary.push({ page: t.name, url: t.url, shootFailed: why });
-      for (const c of browser.contexts()) await c.close().catch(() => {});
+      console.error(`  ${t.name} failed: ${why}`);
+      failed.set(t.name, why);
+      for (const c of browser.contexts()) if (!before.has(c)) await c.close().catch(() => {});
     }
+  };
+  // Every pass but the throttled phone, a few pages at a time.
+  const queue = [...targets];
+  await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async () => {
+    for (let t; (t = queue.shift());) {
+      console.error(`shooting ${t.name}: ${t.url}`);
+      await attempt(t, { mobile: false, extras: full || t.name === 'home' });
+    }
+  }));
+  // Then the throttled phone, one page at a time with nothing else running.
+  for (const t of targets) {
+    if (!reports.has(t.name)) continue;
+    console.error(`phone ${t.name}`);
+    await attempt(t, { desktop: false, extras: full || t.name === 'home' });
   }
+  // A page whose phone pass failed keeps the rest of its evidence.
+  const summary = targets.map((t) => (reports.has(t.name)
+    ? { ...brief(t.name, reports.get(t.name)), ...(failed.has(t.name) ? { phoneFailed: failed.get(t.name) } : {}) }
+    : { page: t.name, url: t.url, shootFailed: failed.get(t.name) }));
   fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary, null, 2));
   console.log(`\n${targets.length} pages shot into ${outRoot}/<page>/ (report.json in each). Read every PNG.`);

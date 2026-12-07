@@ -9,6 +9,18 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Changed
+
+- `jury`'s full crawl is about 2.7 times faster: pages are shot three at a time (`--parallel`), the
+  throttled phone pass then runs alone per page so its timings hold, and the keyboard, hover and
+  page-transition passes run on the home page only (`--full` runs them everywhere). On a 7-page test
+  site, 605 s became 222 s. (#6)
+
+### Added
+
+- `shoot.mjs --quick` shoots only the home page and the 404, in about a minute and a half on a light
+  site. (#6)
+
 ## [0.1.0] - 2026-12-07
 
 The first release. `direct`, `site`, `jury` (websites) and `media` are ready to use. `app` and app scoring in
