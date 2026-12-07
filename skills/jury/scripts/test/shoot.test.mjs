@@ -30,3 +30,21 @@ test('shoots desktop, a throttled phone, a 360 px phone and landscape', { skip: 
     server.close()
   }
 })
+
+test('--quick crawls home and the 404, with keyboard and hover on home only', { skip: playwright ? false : 'Playwright is not installed here', timeout: 300000 }, async () => {
+  const server = await serve(join(here, 'fixtures', 'mobile'), 0)
+  const out = mkdtempSync(join(tmpdir(), 'jury-quick-'))
+  try {
+    await new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${server.address().port}/`, '--quick', '--out', out, '--hovers', '0', '--steps', '1', '--no-throttle'], { timeout: 280000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))))
+    const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'))
+    assert.deepEqual(summary.map((s) => s.page), ['home', '404'])
+    const home = JSON.parse(readFileSync(join(out, 'home', 'report.json'), 'utf8'))
+    const missing = JSON.parse(readFileSync(join(out, '404', 'report.json'), 'utf8'))
+    assert.ok(home.keyboard && home.hover, 'home has the keyboard and hover passes')
+    assert.equal(missing.keyboard, undefined)
+    assert.ok(missing.notes.some((n) => n.includes('home page of a crawl only')))
+    for (const r of [home, missing]) assert.ok(r.mobile.vitals, 'the phone pass ran after the rest')
+  } finally {
+    server.close()
+  }
+})
