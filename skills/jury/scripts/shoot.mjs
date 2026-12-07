@@ -448,6 +448,8 @@ async function hover(page, save) {
 // take what they take, so frames are as close as the machine allows, about 8 to 12 a second.
 async function frames(page, ms, t0, act = null) {
   const out = [];
+  // With an action, the first frame is taken before it starts, so the strip begins on the old state.
+  if (act) { const buf = await page.screenshot({ type: 'jpeg', quality: 60, scale: 'css' }).catch(() => null); if (buf) out.push({ t: Date.now() - t0, buf }); }
   const end = Date.now() + ms;
   const acting = act ? act() : null;
   while (Date.now() < end) {
@@ -584,20 +586,24 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
         return out;
       });
       let href = null;
+      let clickNav = null;
       for (const l of links) {
         const link = page.locator(`[data-qa-nav="${l.i}"]`);
         try {
           await link.scrollIntoViewIfNeeded({ timeout: 3000 });
           await page.waitForTimeout(800);
-          await link.click({ timeout: 3000 });
+          // A trial click checks the link can be clicked without clicking it; the real click happens
+          // inside the recording below, so the strip starts on this page, before any exit animation.
+          await link.click({ timeout: 3000, trial: true });
           href = l.path;
+          clickNav = () => link.click({ timeout: 3000 }).catch(() => link.evaluate((a) => a.click()));
           break;
         } catch {}
       }
       if (!href) report.notes.push(`--nav: no link to another page could be clicked (tried ${links.map((l) => l.path).join(', ') || 'none found'})`);
       if (href) {
         // The transition as a strip of timed frames from the click (d-90-transition.png).
-        const tr = await frames(page, 1600, Date.now());
+        const tr = await frames(page, 1600, Date.now(), clickNav);
         if (tr.length >= 2) {
           const scratch = await ctx.newPage();
           const st = await strip(scratch, tr).finally(() => scratch.close());

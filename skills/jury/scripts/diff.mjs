@@ -82,6 +82,8 @@ export function pairPages(beforeDir, afterDir) {
     page, beforeDir: A.get(page), afterDir: B.get(page),
     before: read(path.join(A.get(page), 'report.json')), after: read(path.join(B.get(page), 'report.json')),
     shots: fs.readdirSync(B.get(page)).filter((f) => f.endsWith('.png') && fs.existsSync(path.join(A.get(page), f))).sort(),
+    onlyAfter: fs.readdirSync(B.get(page)).filter((f) => f.endsWith('.png') && !fs.existsSync(path.join(A.get(page), f))).sort(),
+    onlyBefore: fs.readdirSync(A.get(page)).filter((f) => f.endsWith('.png') && !fs.existsSync(path.join(B.get(page), f))).sort(),
   }));
 }
 
@@ -91,6 +93,11 @@ export function markdown(pages, { threshold, images }) {
   for (const p of pages) for (const r of p.rows) if (tally[r.verdict] !== undefined) tally[r.verdict]++;
   out.push(`${pages.length} page${pages.length === 1 ? '' : 's'} compared: ${tally.better} measurement${tally.better === 1 ? '' : 's'} better, ${tally.worse} worse.` +
     (images ? ` Screenshots that changed by more than ${threshold}% of their pixels are shown before | after | changed pixels.` : ' Screenshots were not compared.'), '');
+  if (pages.some((p) => p.rows.some((r) => r.verdict === 'not measured now' || r.verdict === 'measured now'))) {
+    out.push('"Not measured now" and "measured now" mean one of the runs didn\'t take that measurement on that page, ' +
+      'not that the site changed: a crawl runs keyboard, hover and --nav on the home page only (--full runs them everywhere), ' +
+      'and older runs lack newer measurements.', '');
+  }
   for (const p of pages) {
     out.push(`## ${p.page}`, '');
     if (p.rows.length) {
@@ -104,6 +111,8 @@ export function markdown(pages, { threshold, images }) {
       else out.push(`No screenshot changed by more than ${threshold}%.`);
       if (p.strips.length) out.push(`- Motion strips to compare by eye: ${p.strips.join(', ')}`);
     }
+    if (p.onlyAfter?.length) out.push(`- New in this run (nothing to compare with): ${p.onlyAfter.join(', ')}`);
+    if (p.onlyBefore?.length) out.push(`- Only in the earlier run: ${p.onlyBefore.join(', ')}`);
     out.push('');
   }
   return out.join('\n');
