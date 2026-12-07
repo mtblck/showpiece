@@ -11,6 +11,9 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `jury` score cards carry two numbers: the jury estimate, and a phone visitor score from 0 to 10,
+  measured on the throttled phone against Core Web Vitals and WCAG reflow and target size, with the
+  checks that cost the most and the worst page. `score.mjs` prints both lines and writes `scores.json`. (#9)
 - `jury` has a calibration harness: the runs behind the jury estimate live in
   `references/calibration-runs.json`, `calibrate.mjs report --write` checks them and recomputes the
   offset per category with ranking warnings, and `calibrate.mjs shoot` re-shoots every calibration site

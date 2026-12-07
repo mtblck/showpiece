@@ -100,7 +100,7 @@ Ranking warnings (the critic ordered these against their awards):
 
 ## Using it on a score card
 
-- **Jury estimate = critic overall + 1.0.** Write it as "about 7.2", never with two decimals, and say it
+- **Jury estimate = critic overall + 1.0** (`scripts/score.mjs --critic` does the sum from the runs file). Write it as "about 7.2", never with two decimals, and say it
   comes from three sites, all of them winners.
 - Give the band as a range with that caveat: Honorable Mention from 6.5, recent Sites of the Day 7.2 to 7.6,
   and an estimate within about 0.4 of a line could fall on either side.

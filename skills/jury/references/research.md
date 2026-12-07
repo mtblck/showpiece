@@ -24,6 +24,30 @@ https://gs.statcounter.com/screen-resolution-stats/mobile/worldwide (read 2026-1
   2026-12-07). `shoot.mjs` measures a lab stand-in: the slowest of up to three in-place taps on
   the throttled phone, from the Event Timing API. Real-user INP can differ.
 
+## Phone visitor score
+
+`scripts/score.mjs` turns each page's throttled phone pass into a 0 to 10 score. Each check scores 1
+(good), 0.5 (needs improvement) or 0 (poor), weighted, and a check that wasn't measured is left out.
+The weights are Showpiece's own: the wait for the main content counts most because it is the first
+thing every visitor meets, then tap response.
+
+| Check (weight) | Good / poor | Source |
+|---|---|---|
+| Largest Contentful Paint (3) | 2.5 s / over 4 s | Core Web Vitals thresholds, `LCPThresholds = [2500, 4000]` in GoogleChrome/web-vitals `src/onLCP.ts` |
+| Tap response, `inpMs` (2) | 200 ms / over 500 ms | `INPThresholds = [200, 500]`, `src/onINP.ts` |
+| Cumulative Layout Shift (1) | 0.1 / over 0.25 | `CLSThresholds = [0.1, 0.25]`, `src/onCLS.ts` |
+| Scroll frame rate (1) | 50 fps / under 30 | Showpiece's own cut: phones draw at 60 fps or more, and the rubric already punishes 18 to 20 fps |
+| No sideways scroll at 390, 360 px or landscape (1) | pass / fail | WCAG 2.2 1.4.10 Reflow: no two-way scrolling at 320 CSS px |
+| Tap targets under 24 px (1) | none / any | WCAG 2.2 2.5.8 Target Size (Minimum). Only half a point is lost: `shoot.mjs` also counts inline links in sentences, which 2.5.8 exempts, and stops counting at 8 |
+| Headline on the first landscape screen (1) | shown / not | Showpiece's own check (see "Phone sizes shot") |
+
+The web-vitals thresholds were read from https://github.com/GoogleChrome/web-vitals/tree/main/src on
+2026-12-07; they are the ones web.dev publishes, which the sandbox couldn't reach. The WCAG text was read
+from the Understanding documents in https://github.com/w3c/wcag (`understanding/21/reflow.html`,
+`understanding/22/target-size-minimum.html`) on 2026-12-07. These are lab measurements on one emulated
+phone (4x CPU slowdown, slow 4G), not the 75th percentile of real visits the thresholds are written for,
+so a site can pass in the field and miss here, or the other way around.
+
 ## Toolbar-safe heights and safe areas
 
 The small, large and dynamic viewport units (`svh`, `lvh`, `dvh`) and `env(safe-area-inset-*)`:

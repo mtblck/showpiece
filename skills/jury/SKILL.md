@@ -117,6 +117,20 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
 
 ### 5. Score card
 
+Save the critic's numbers as `.jury/<host>/critic.json`, in the shape `calibration-runs.json` uses
+(`overall`, `design`, `usability`, `creativity`, `content`, and `dev` with `semantics`, `animations`,
+`accessibility`, `wpo`, `responsive`, `markup`), then get the card's two headline numbers:
+
+```bash
+node $SKILL/scripts/score.mjs <abs>/.jury/<host>/shots --critic <abs>/.jury/<host>/critic.json --write <abs>/.jury/<host>/scores.json
+```
+
+It prints both lines ready to paste. The **jury estimate** is what a jury browsing on a desktop would
+likely give (the critic plus the offset from `calibration.md`). The **phone visitor** score is measured,
+not judged: the throttled phone's load, taps, layout shift, frame rate and fit against Core Web Vitals and
+WCAG, per page. They answer different questions and are never averaged. A site can win a jury and still
+make a phone visitor wait, and that difference likely explains much of the Usability gap in `calibration.md`.
+
 Write `.jury/<host>/scorecard.md` and give the same card in chat:
 
 ```markdown
@@ -125,7 +139,8 @@ Estimate, not affiliated with Awwwards. <Independent critic | Self-score>, from 
 
 **The idea, as the critic read it:** one sentence
 **Critic overall: 6.2** (0.4 Design + 0.3 Usability + 0.2 Creativity + 0.1 Content, on the critic's strict scale)
-**Jury estimate: about 7.2** (critic + 1.0, measured on three recent Sites of the Day; it can't tell an Honorable Mention from a winner on its own)
+**Jury estimate: about 7.2** (the first line `score.mjs` prints)
+**Phone visitor: 8.5 / 10** (the second line: measured, not judged, and not an Awwwards number)
 **Band, from the estimate:** below Honorable Mention (under 6.5) | Honorable Mention range (6.5 to 7.1) | Site of the Day range (7.2 and up)
 
 | Criterion | Score | Evidence |
@@ -155,8 +170,9 @@ Mobile LCP and CLS, loader time, FPS, serious axe violations, overflow, `noHover
 Not scored: anything stills can't show (how motion feels, sound).
 ```
 
-Take the offset for the jury estimate from the "Measured offsets" block in `references/calibration.md` (the 1.0 above is the
-offset when this was written) and follow its rules: the critic's own numbers stay as scored, and
+`score.mjs` takes the offset from `references/calibration-runs.json`, the same runs as the "Measured
+offsets" block in `references/calibration.md` (the 1.0 above is the offset when this was written). Follow
+that file's rules: the critic's own numbers stay as scored, and
 the developer areas get no jury estimate.
 
 Then, in chat only:
