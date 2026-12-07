@@ -7,8 +7,8 @@ territories, scores them, picks one, and turns it into a design system: palette,
 signature moment designed for both a pointer and a thumb. The system lands in `DESIGN.md` and one design-tokens
 file, which generates themes for CSS, SwiftUI, Jetpack Compose and React Native.
 
-> Status: early. Version 0.1 has `direct`, `site`, `jury` and `media`. Building and scoring the iOS and
-> Android apps comes next (see [What's next](#whats-next)).
+> Status: early. Version 0.1 has all five skills: `direct`, `site`, `app`, `jury` and `media`. Calibrating
+> the app rubric against real apps comes next (see [What's next](#whats-next)).
 
 ## Install
 
@@ -79,9 +79,28 @@ node skills/media/scripts/check-store.mjs store          # sizes, counts, alpha,
 
 Rendering and capture need Playwright and FFmpeg; `conform.mjs` needs FFmpeg; the checker needs only Node.
 
+### Build and score the app
+
+```
+/showpiece:app build the iPhone and Android app
+/showpiece:jury the app on my Simulator
+```
+
+`app` builds the screens from `DESIGN.md` in SwiftUI (iOS only), Jetpack Compose (Android only) or Expo
+(both), wired to the generated themes. `jury` shoots them on the Simulator or an emulator in light, dark,
+the largest text size and with animations off, and scores them on an app rubric:
+
+```bash
+node skills/app/scripts/check-app.mjs path/to/app      # raw colors, text that won't scale, unlabeled controls
+node skills/jury/scripts/shoot-app.mjs --ios com.acme.app --screens screens.json
+node skills/jury/scripts/shoot-app.mjs --android com.acme.app --plan
+```
+
+Building and shooting need Xcode or the Android SDK on your Mac; the checker needs only Node.
+
 ## What's next
 
-1. `app`: build screens in SwiftUI, Compose or Expo, and a jury rubric for apps.
+1. Calibrate the app rubric on real apps, and the first release.
 
 ## Credits
 

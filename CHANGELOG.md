@@ -11,6 +11,17 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `app` skill: builds an app's screens from `DESIGN.md` in SwiftUI, Jetpack Compose or Expo, with a
+  starting screen per stack wired to the generated tokens, designed loading, empty and error states, text
+  that scales to the largest sizes, and a calm Reduce Motion version of every animation. Screens, not
+  backends. (#4)
+- `check-app.mjs` reads SwiftUI, Compose and React Native source for hard-coded colors and type sizes, text
+  that won't scale, motion that ignores Reduce Motion, unlabeled icon buttons and pressables, tap gestures
+  and small targets. (#4)
+- `jury` scores apps: `shoot-app.mjs` shoots each screen on the iOS Simulator or an Android emulator in
+  light, dark, the largest text size and (Android) with animations removed, then puts the settings back; the
+  app rubric scores Visuals, Interaction, Inclusivity, Delight and Content, with accessibility floors. (#4)
+
 - `media` skill: records the running site from a shot list, or draws what happens out of sight as an
   animated scene in the project's art direction, and renders both to MP4 for the site (GIF where video
   can't play), with rules for pause controls and reduced motion. Adapted from front-door's media skill. (#3)

@@ -28,3 +28,9 @@ https://gs.statcounter.com/screen-resolution-stats/mobile/worldwide (read 2026-1
 
 The small, large and dynamic viewport units (`svh`, `lvh`, `dvh`) and `env(safe-area-inset-*)`:
 see `direct/references/research.md` [R9].
+
+## Apps
+
+The app rubric's categories and quotes come from the Apple Design Awards page, and its floors from Apple's
+and Android's guidelines; the sources and read dates are in `../../app/references/research.md` [A1, A5,
+A6]. `shoot-app.mjs`'s simctl and adb commands haven't been run from the cloud sandbox [A5].
