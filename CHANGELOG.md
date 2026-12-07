@@ -9,6 +9,20 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- The concept card now has a **Carries** map: every section or screen and how the concept shows up there.
+  `check-design.mjs` fails a DESIGN.md without one, a section that carries nothing, or a map where only the
+  hero carries the idea, and warns when palette and type are a section's only carrier. (#15)
+- The jury's critic fills in a coverage table, one row per frame, saying whether it carries the idea.
+  `score.mjs` shows concept coverage beside the jury estimate, and under 70% holds Creativity at 7 and lowers
+  the overall to match. (#15)
+
+### Changed
+
+- `site` builds every section from its Carries row, and a fix the critic raises in two passes now goes first
+  in the next one, ahead of cheaper fixes. Concept coverage of 70% or more joins the QA bar. (#15)
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

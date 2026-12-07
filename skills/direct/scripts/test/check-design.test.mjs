@@ -84,3 +84,31 @@ test('a Tokens path that leaves the project is refused', () => {
   assert.ok(has(r, 'tokens-path', /outside the project/))
   assert.equal(r.summary.tokens, 'design/tokens.json')
 })
+
+function withCarries(table) {
+  const dir = mkdtempSync(join(tmpdir(), 'carries-'))
+  cpSync(join(here, 'fixtures', 'good'), dir, { recursive: true })
+  const p = join(dir, 'DESIGN.md')
+  const design = readFileSync(p, 'utf8').replace(/## Carries[\s\S]*?(?=\n## )/, `## Carries\n\n${table}\n`)
+  writeFileSync(p, design)
+  return run(dir)
+}
+
+test('the Carries map is required and counted', () => {
+  assert.equal(run(join(here, 'fixtures', 'good')).summary.carries, 3)
+  const r = run(join(here, 'fixtures', 'bad'))
+  assert.ok(has(r, 'carries', /no "## Carries" map/))
+})
+
+test('a concept that only lives in the hero is an error', () => {
+  const r = withCarries('| Section | How | Through |\n|---|---|---|\n| Hero | the signature | motion |\n| Features | | |\n| Footer | — | |')
+  assert.equal(r.code, 1)
+  assert.ok(has(r, 'carries', /Only the hero/))
+  assert.ok(has(r, 'carries', /"Features" carries nothing/))
+})
+
+test('palette and type alone are a warning, not a carrier', () => {
+  const r = withCarries('| Section | How | Through |\n|---|---|---|\n| Hero | the signature | motion |\n| Week | each day a staff | component |\n| About | magenta headings | palette and type |')
+  assert.ok(has(r, 'carries', /"About" is carried by palette and type alone/))
+  assert.ok(!has(r, 'carries', /Only the hero/))
+})

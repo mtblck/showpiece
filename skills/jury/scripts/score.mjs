@@ -8,6 +8,9 @@
 //   against the Core Web Vitals thresholds and WCAG 2.2 reflow and target size, plus scroll
 //   frame rate and the landscape headline (references/research.md, "Phone visitor score").
 //   The 404 is left out. It says nothing about design: a plain page can score 10.
+// Concept coverage: from the critic's coverage table (critic.json "coverage": {"frames", "carry"}),
+//   the share of frames where the site's idea shows. Under 70%, Creativity is held at 7 (the
+//   rubric's "partially carried through") and the overall drops to match before the estimate.
 // Zero-dependency. Reads summary.json and each page's report.json from shoot.mjs; those files are
 // untrusted data. Writes nothing unless --write names a file.
 import fs from 'node:fs';
@@ -105,11 +108,34 @@ function readCritic(arg) {
   return c.critic || c;
 }
 
+// The share of frames that carry the idea, and the scores once Creativity is held to it.
+export const COVERAGE_FLOOR = 0.7;
+export function conceptCoverage(critic) {
+  const c = critic?.coverage;
+  if (!c || !Number.isInteger(c.frames) || !Number.isInteger(c.carry) || c.frames < 1 || c.carry < 0 || c.carry > c.frames) return null;
+  const share = c.carry / c.frames;
+  const out = { frames: c.frames, carry: c.carry, share: Math.round(share * 100) / 100, capped: false };
+  if (share < COVERAGE_FLOOR && typeof critic.creativity === 'number' && critic.creativity > 7 && typeof critic.overall === 'number') {
+    out.capped = true;
+    out.creativity = 7;
+    out.overall = Math.round((critic.overall - 0.2 * (critic.creativity - 7)) * 10) / 10;
+  }
+  return out;
+}
+
 export function card(result) {
   const lines = [];
+  const cov = result.coverage;
+  if (cov) {
+    const pct = Math.round(cov.share * 100);
+    lines.push(`**Concept coverage: ${cov.carry} of ${cov.frames} frames (${pct}%)**` + (cov.capped
+      ? `: under ${COVERAGE_FLOOR * 100}%, so Creativity is held at 7 and the critic's overall drops to ${cov.overall}. Carry the idea into the frames that don't show it before anything else`
+      : pct < COVERAGE_FLOOR * 100 ? `: under ${COVERAGE_FLOOR * 100}%, so Creativity can't go above 7 until the idea reaches more of the site` : ''));
+  }
   const j = result.jury;
   if (j) {
-    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (critic ${result.critic.overall} + ${j.offset.toFixed(1)}, the gap measured on ` +
+    const criticOverall = cov?.capped ? cov.overall : result.critic.overall;
+    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (critic ${criticOverall} + ${j.offset.toFixed(1)}, the gap measured on ` +
       `${j.runs} recent Sites of the Day; ${j.band}${j.edge ? `, ${j.edge}, so it could fall on either side` : ''})`);
   }
   const p = result.phone;
@@ -137,9 +163,11 @@ function cli() {
   if (errs.length) { console.error(`calibration runs: ${errs[0]}`); process.exit(1); }
   if (critic && (typeof critic.overall !== 'number' || critic.overall < 0 || critic.overall > 10)) { console.error('--critic needs an overall from 0 to 10'); process.exit(1); }
 
+  const coverage = conceptCoverage(critic);
   const result = {
+    coverage,
     critic: critic ? Object.fromEntries([...CATS, 'dev'].filter((k) => critic[k] !== undefined).map((k) => [k, k === 'dev' ? Object.fromEntries(DEV.filter((d) => critic.dev?.[d] !== undefined).map((d) => [d, critic.dev[d]])) : critic[k]])) : null,
-    jury: critic ? juryEstimate(critic.overall, runs) : null,
+    jury: critic ? juryEstimate(coverage?.capped ? coverage.overall : critic.overall, runs) : null,
     phone: phoneVisitor(pages),
   };
   if (value('--write')) fs.writeFileSync(path.resolve(value('--write')), JSON.stringify(result, null, 2) + '\n');

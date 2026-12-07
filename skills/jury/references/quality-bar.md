@@ -70,7 +70,11 @@ evidence, no points.
 **Creativity (20%)**
 - 6: known patterns, competently assembled.
 - 7: one idea specific to the subject, partially carried through.
-- 8: the concept drives layout, motion and the signature moment; something reviewers haven't seen this month.
+- 8: the concept drives layout, motion and the signature moment, and shows in at least 70% of the
+  frames (the critic's coverage table); something reviewers haven't seen this month. Under 70%,
+  Creativity stays at 7 however strong the hero is: a concept that only lives in the hero is a style.
+  (The 70% line is Showpiece's own threshold, set 2026-12-07 from dogfooding its own site, not an
+  Awwwards rule; revisit it when calibration runs record coverage.)
 - 9: a new interaction idea that becomes a reference for others.
 
 **Content (10%)**
@@ -125,6 +129,10 @@ Audit:       <absolute path to the saved audit.mjs output>
 
 1. Open every screenshot. Before scoring, write in one sentence what you think the site's
    idea is. If you can't tell, say so: that is a Creativity finding, not a guess to make.
+   Then fill in a coverage table: one row for every d-01 to d-07 frame of every page, saying
+   whether that frame carries the idea (yes or no) and through what (layout, a component,
+   motion, copy, an image). Palette and type alone don't count: they carry the system, not the
+   idea. A frame that is only a list, a table or a text column in the site's colors is a no.
 2. Score Design, Usability, Creativity and Content from 1 to 10, and each developer area
    (Semantics/SEO, Animations/Transitions, Accessibility, WPO, Responsive, Markup/Meta-data).
    Cite a screenshot file or a report field for every score. No evidence, no points. Start
@@ -143,13 +151,21 @@ Audit:       <absolute path to the saved audit.mjs output>
    should keep moving at rest. Things you can't judge from stills (how motion feels,
    sound) you leave out of the score. Don't assume they are good.
 
-Reply with: the one-sentence idea, a score table with evidence, the weighted overall, and the
-ranked fix list. Do not suggest a new concept; judge the one on screen.
+Reply with: the one-sentence idea, the coverage table, a score table with evidence, the
+weighted overall, and the ranked fix list. Rank the frames that don't carry the idea as fixes
+too. Do not suggest a new concept; judge the one on screen. End with one line of JSON:
+{"overall": n, "design": n, "usability": n, "creativity": n, "content": n, "coverage": {"frames": n, "carry": n}, "dev": {"semantics": n, "animations": n, "accessibility": n, "wpo": n, "responsive": n, "markup": n}}
 ```
 
 Compare the critic's one-sentence idea with what the site was meant to say (a concept card, a
 brief, the owner's own words). If they don't match, the site isn't saying it: fix the site, not
 the critic.
+
+Save that JSON line as `critic.json` and run `scripts/score.mjs <shots> --critic critic.json`.
+It prints the concept coverage beside the jury estimate. Under 70% it holds Creativity at 7 and
+lowers the overall to match. Then compare the coverage table with the concept card's
+**Carries** map in `DESIGN.md`: every planned carrier the critic marked no is a frame where the
+plan didn't reach the screen.
 
 **Without subagents**, and only then, score it yourself under the same rules, strictly from the
 evidence. Look at the evidence before reading any code, design notes or description of intent,

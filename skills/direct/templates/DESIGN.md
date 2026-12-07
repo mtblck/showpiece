@@ -44,6 +44,18 @@ Pick: {{letter}}, because {{one line}}. Borrowed from a runner-up: {{detail, or 
 - Motion verb: {{how things move here, e.g. "settle like paper"}}
 - Screenshot: {{the frame someone would share}}
 
+## Carries
+
+<!-- Every section and screen in Composition, and how the concept shows up there. A concept that
+only lives in the hero is a style. Palette and type don't count: they carry the system, not the
+idea. The site and app skills build from this map, and the jury's coverage table checks it. -->
+
+| Section or screen | How the concept shows up | Through |
+|---|---|---|
+| {{first screen}} | {{the signature}} | {{layout, component, motion, copy or image}} |
+| {{section or screen 2}} | {{its own move from the same idea}} | {{...}} |
+| {{section or screen 3}} | {{...}} | {{...}} |
+
 ## System
 
 ### Palette
