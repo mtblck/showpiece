@@ -1,0 +1,88 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { phoneChecks, pageScore, phoneVisitor, juryEstimate, loadShots } from '../score.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const script = path.join(here, '../score.mjs');
+
+const report = (o = {}) => ({
+  mobile: { vitals: { lcpMs: 1200, inpMs: 80, cls: 0.01, ...o.vitals }, scrollFps: { fps: o.fps ?? 60 }, overflowX: false, smallTargets: o.small ?? [] },
+  small: { overflowX: o.overflowSmall ?? false },
+  landscape: { overflowX: false, h1Visible: o.h1 ?? true },
+});
+const scores = (n) => ({ overall: n, design: n, usability: n, creativity: n, content: n });
+const runs = { runs: [
+  { site: 'a', url: 'https://a.example/', award: 'sotd', scripts: 'showpiece', jury: scores(7.4), critic: scores(6.4) },
+  { site: 'b', url: 'https://b.example/', award: 'sotd', scripts: 'showpiece', jury: scores(7.2), critic: scores(6.2) },
+] };
+
+test('checks follow the Core Web Vitals cut-offs', () => {
+  assert.deepEqual(phoneChecks(report()), { lcp: 1, inp: 1, cls: 1, fps: 1, reflow: 1, targets: 1, landscape: 1 });
+  const slow = phoneChecks(report({ vitals: { lcpMs: 3000, inpMs: 600, cls: 0.3 }, fps: 40, overflowSmall: true, small: ['a 20x20'], h1: false }));
+  assert.deepEqual(slow, { lcp: 0.5, inp: 0, cls: 0, fps: 0.5, reflow: 0, targets: 0.5, landscape: 0 });
+  assert.equal(phoneChecks(report({ vitals: { lcpMs: 4001 } })).lcp, 0);
+  assert.equal(phoneChecks(report({ vitals: { lcpMs: 2500 } })).lcp, 1);
+});
+
+test('unmeasured checks are left out, not counted as passes', () => {
+  assert.equal(pageScore({ lcp: 1, inp: null, cls: null, fps: null, reflow: null, targets: null, landscape: null }), 10);
+  assert.equal(pageScore({ lcp: 0, inp: 1, cls: null, fps: null, reflow: null, targets: null, landscape: null }), 4);
+  assert.equal(pageScore({ lcp: null, inp: null, cls: null, fps: null, reflow: null, targets: null, landscape: null }), null);
+});
+
+test('site score averages pages, skips the 404 and names the costliest checks', () => {
+  const r = phoneVisitor([
+    { page: 'home', report: report() },
+    { page: 'work', report: report({ vitals: { lcpMs: 5000 } }) },
+    { page: '404', report: report({ vitals: { lcpMs: 9000 } }) },
+  ]);
+  assert.equal(r.pages, 2);
+  assert.equal(r.score, 8.5);
+  assert.deepEqual(r.worst, { page: 'work', score: 7 });
+  assert.equal(r.costs[0].check, 'lcp');
+  assert.deepEqual(r.costs[0].pages, ['work']);
+  assert.equal(phoneVisitor([{ page: 'home', report: null }]), null);
+});
+
+test('jury estimate adds the measured offset and flags the band edge', () => {
+  const j = juryEstimate(6.3, runs);
+  assert.equal(j.estimate, 7.3);
+  assert.equal(j.offset, 1);
+  assert.match(j.band, /Site of the Day/);
+  assert.match(j.edge, /Site of the Day line/);
+  assert.equal(juryEstimate(5.0, runs).edge, null);
+});
+
+test('loadShots ignores page names that would leave the folder', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'score-'));
+  fs.mkdirSync(path.join(dir, 'home'));
+  fs.writeFileSync(path.join(dir, 'home', 'report.json'), JSON.stringify(report()));
+  fs.writeFileSync(path.join(dir, 'summary.json'), JSON.stringify([{ page: 'home' }, { page: '../etc' }]));
+  const pages = loadShots(dir);
+  assert.ok(pages[0].report);
+  assert.equal(pages[1].report, null);
+});
+
+test('CLI prints both lines and writes scores.json', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'score-'));
+  fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(report({ small: ['x 10x10'] })));
+  fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs));
+  fs.writeFileSync(path.join(dir, 'critic.json'), JSON.stringify({ ...scores(5.5), dev: { wpo: 6 } }));
+  const out = path.join(dir, 'scores.json');
+  const r = spawnSync(process.execPath, [script, dir, '--critic', path.join(dir, 'critic.json'), '--runs', path.join(dir, 'runs.json'), '--write', out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Jury estimate: about 6\.5\*\*/);
+  assert.match(r.stdout, /within 0\.4 of the Honorable Mention line/);
+  assert.match(r.stdout, /Phone visitor: 9\.5 \/ 10\*\*.*tap targets under 24 px \(home\)/);
+  const saved = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.equal(saved.phone.score, 9.5);
+  assert.deepEqual(saved.critic.dev, { wpo: 6 });
+
+  const bad = spawnSync(process.execPath, [script, dir, '--critic', '12', '--runs', path.join(dir, 'runs.json')], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+});

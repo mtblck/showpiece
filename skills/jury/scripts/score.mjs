@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// The two numbers on a score card.
+//   node score.mjs <shots dir> [--critic <overall | critic.json>] [--runs calibration-runs.json]
+//                  [--write scores.json] [--json]
+// Jury estimate: the critic's overall plus the measured offset from the calibration runs
+//   (calibrate.mjs), with the band it falls near. Needs --critic.
+// Phone visitor: 0 to 10, measured, not judged. Each page's throttled phone pass is checked
+//   against the Core Web Vitals thresholds and WCAG 2.2 reflow and target size, plus scroll
+//   frame rate and the landscape headline (references/research.md, "Phone visitor score").
+//   The 404 is left out. It says nothing about design: a plain page can score 10.
+// Zero-dependency. Reads summary.json and each page's report.json from shoot.mjs; those files are
+// untrusted data. Writes nothing unless --write names a file.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compute, validate, CATS, DEV } from './calibrate.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+// [good, poor] cut-offs. Core Web Vitals: GoogleChrome/web-vitals src/on{LCP,INP,CLS}.ts.
+export const LIMITS = { lcpMs: [2500, 4000], inpMs: [200, 500], cls: [0.1, 0.25], fps: [50, 30], smallTargets: [0, 8] };
+export const WEIGHTS = { lcp: 3, inp: 2, cls: 1, fps: 1, reflow: 1, targets: 1, landscape: 1 };
+const LABELS = {
+  lcp: 'throttled phone LCP', inp: 'tap response', cls: 'layout shift', fps: 'scroll frame rate',
+  reflow: 'sideways scroll at 390 px, 360 px or landscape', targets: 'tap targets under 24 px', landscape: 'headline off the first landscape screen',
+};
+
+// 1 = good, 0.5 = needs improvement, 0 = poor; null = not measured (left out, not counted as a pass).
+const lowerIsBetter = (v, [good, poor]) => (typeof v !== 'number' ? null : v <= good ? 1 : v <= poor ? 0.5 : 0);
+const higherIsBetter = (v, [good, poor]) => (typeof v !== 'number' ? null : v >= good ? 1 : v >= poor ? 0.5 : 0);
+
+export function phoneChecks(r) {
+  const m = r?.mobile || {};
+  const v = m.vitals || {};
+  const flows = [m.overflowX, r?.small?.overflowX, r?.landscape?.overflowX].filter((x) => typeof x === 'boolean');
+  const small = Array.isArray(m.smallTargets) ? m.smallTargets.length : null;
+  return {
+    lcp: lowerIsBetter(v.lcpMs, LIMITS.lcpMs),
+    inp: lowerIsBetter(v.inpMs, LIMITS.inpMs),
+    cls: lowerIsBetter(v.cls, LIMITS.cls),
+    fps: higherIsBetter(m.scrollFps?.fps, LIMITS.fps),
+    reflow: flows.length ? (flows.some(Boolean) ? 0 : 1) : null,
+    targets: lowerIsBetter(small, LIMITS.smallTargets),
+    landscape: typeof r?.landscape?.h1Visible === 'boolean' ? (r.landscape.h1Visible ? 1 : 0) : null,
+  };
+}
+
+export function pageScore(checks) {
+  let got = 0; let max = 0;
+  for (const [k, p] of Object.entries(checks)) if (p !== null) { got += WEIGHTS[k] * p; max += WEIGHTS[k]; }
+  return max ? Math.round((100 * got) / max) / 10 : null;
+}
+
+// pages: [{ page, report }]
+export function phoneVisitor(pages) {
+  const scored = pages.filter((p) => p.page !== '404' && p.report?.mobile).map((p) => {
+    const checks = phoneChecks(p.report);
+    return { page: p.page, score: pageScore(checks), checks };
+  }).filter((p) => p.score !== null);
+  if (!scored.length) return null;
+  const mean = scored.reduce((a, p) => a + p.score, 0) / scored.length;
+  const worst = scored.reduce((a, p) => (p.score < a.score ? p : a));
+  // Points lost per check across pages, so the card can name what costs the most.
+  const lost = {};
+  for (const p of scored) for (const [k, v] of Object.entries(p.checks)) if (v !== null && v < 1) {
+    lost[k] = (lost[k] || 0) + WEIGHTS[k] * (1 - v);
+  }
+  const costs = Object.entries(lost).sort((a, b) => b[1] - a[1]).map(([k, pts]) => ({
+    check: k, label: LABELS[k], pages: scored.filter((p) => p.checks[k] !== null && p.checks[k] < 1).map((p) => p.page), weight: Math.round(pts * 10) / 10,
+  }));
+  return { score: Math.round(mean * 10) / 10, pages: scored.length, worst: { page: worst.page, score: worst.score }, perPage: scored, costs };
+}
+
+export function juryEstimate(criticOverall, runs) {
+  const { estimateOffset, runs: n, spread } = compute(runs);
+  if (typeof criticOverall !== 'number' || estimateOffset === null) return null;
+  const est = Math.round((criticOverall + estimateOffset) * 10) / 10;
+  const near = (line) => Math.abs(est - line) <= 0.4;
+  const band = est >= 7.2 ? 'Site of the Day range (7.2 and up)' : est >= 6.5 ? 'Honorable Mention range (6.5 to 7.1)' : 'below Honorable Mention (under 6.5)';
+  const edge = near(6.5) ? 'within 0.4 of the Honorable Mention line' : near(7.2) ? 'within 0.4 of the Site of the Day line' : null;
+  return { estimate: est, offset: estimateOffset, runs: n, spread, band, edge };
+}
+
+export function loadShots(dir) {
+  const summaryPath = path.join(dir, 'summary.json');
+  if (fs.existsSync(summaryPath)) {
+    const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
+    if (!Array.isArray(summary)) throw new Error('summary.json is not a list');
+    return summary.map((s) => {
+      const name = String(s.page || '');
+      // Page names come from shoot.mjs; anything that could leave the folder is ignored.
+      const file = path.join(dir, path.basename(name), 'report.json');
+      return { page: name, report: name && name === path.basename(name) && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null };
+    });
+  }
+  const single = path.join(dir, 'report.json');
+  if (fs.existsSync(single)) return [{ page: 'home', report: JSON.parse(fs.readFileSync(single, 'utf8')) }];
+  throw new Error(`no summary.json or report.json in ${dir}`);
+}
+
+function readCritic(arg) {
+  if (arg === undefined) return null;
+  if (/^\d+(\.\d+)?$/.test(arg)) return { overall: Number(arg) };
+  const c = JSON.parse(fs.readFileSync(arg, 'utf8'));
+  return c.critic || c;
+}
+
+export function card(result) {
+  const lines = [];
+  const j = result.jury;
+  if (j) {
+    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (critic ${result.critic.overall} + ${j.offset.toFixed(1)}, the gap measured on ` +
+      `${j.runs} recent Sites of the Day; ${j.band}${j.edge ? `, ${j.edge}, so it could fall on either side` : ''})`);
+  }
+  const p = result.phone;
+  if (p) {
+    const top = p.costs.slice(0, 2).map((c) => `${c.label} (${c.pages.join(', ')})`).join('; ');
+    lines.push(`**Phone visitor: ${p.score.toFixed(1)} / 10** (measured on a throttled phone across ${p.pages} page${p.pages === 1 ? '' : 's'}, ` +
+      `worst ${p.worst.page} at ${p.worst.score.toFixed(1)}${top ? `; costs most: ${top}` : '; nothing measured fell short'})`);
+  }
+  return lines.join('\n');
+}
+
+function cli() {
+  const args = process.argv.slice(2);
+  const value = (f) => { const i = args.indexOf(f); return i > -1 ? args[i + 1] : undefined; };
+  const valued = ['--critic', '--runs', '--write'];
+  const dir = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
+  if (!dir) { console.error('usage: node score.mjs <shots dir> [--critic <overall | critic.json>] [--runs calibration-runs.json] [--write scores.json] [--json]'); process.exit(1); }
+  let pages; let critic; let runs;
+  try {
+    pages = loadShots(path.resolve(dir));
+    critic = readCritic(value('--critic'));
+    runs = JSON.parse(fs.readFileSync(value('--runs') || path.join(here, '../references/calibration-runs.json'), 'utf8'));
+  } catch (e) { console.error(e.message); process.exit(1); }
+  const errs = validate(runs);
+  if (errs.length) { console.error(`calibration runs: ${errs[0]}`); process.exit(1); }
+  if (critic && (typeof critic.overall !== 'number' || critic.overall < 0 || critic.overall > 10)) { console.error('--critic needs an overall from 0 to 10'); process.exit(1); }
+
+  const result = {
+    critic: critic ? Object.fromEntries([...CATS, 'dev'].filter((k) => critic[k] !== undefined).map((k) => [k, k === 'dev' ? Object.fromEntries(DEV.filter((d) => critic.dev?.[d] !== undefined).map((d) => [d, critic.dev[d]])) : critic[k]])) : null,
+    jury: critic ? juryEstimate(critic.overall, runs) : null,
+    phone: phoneVisitor(pages),
+  };
+  if (value('--write')) fs.writeFileSync(path.resolve(value('--write')), JSON.stringify(result, null, 2) + '\n');
+  if (args.includes('--json')) console.log(JSON.stringify(result, null, 2));
+  else console.log(card(result) || 'Nothing to score: no critic overall and no phone pass in the evidence.');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli();
