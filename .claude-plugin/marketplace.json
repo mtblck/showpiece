@@ -11,7 +11,7 @@
     {
       "name": "showpiece",
       "source": "./",
-      "description": "direct: turn a one-line brief into three scored concepts, an art-direction system in DESIGN.md and one tokens.json, then generate CSS, SwiftUI, Jetpack Compose and React Native themes from it.",
+      "description": "direct: turn a one-line brief into three scored concepts, an art-direction system in DESIGN.md and one tokens.json, then generate CSS, SwiftUI, Compose and React Native themes. site: build the website for desktop and mobile web. jury: score any website blind from screenshots and measurements, with a ranked fix list.",
       "category": "design"
     }
   ]
