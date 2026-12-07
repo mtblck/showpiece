@@ -44,6 +44,13 @@ version with the date and bumps `plugin.json` to match.
   page-transition passes run on the home page only (`--full` runs them everywhere). On a 7-page test
   site, 605 s became 222 s. (#6)
 
+### Fixed
+
+- The page-transition strip (`d-90-transition`) starts on the page being left, so an exit animation shows;
+  it used to start after the new page had loaded. (#13)
+- `diff.mjs` lists screenshots that only one of the two runs has, and says when "not measured now" comes
+  from what the run measured rather than from the site. (#13)
+
 ## [0.1.0] - 2026-12-07
 
 The first release. `direct`, `site`, `jury` (websites) and `media` are ready to use. `app` and app scoring in

@@ -77,3 +77,20 @@ test('--pages re-shoots one page, keeps the rest, and diff.mjs shows what change
     server.close()
   }
 })
+
+test('--nav: the transition strip starts on the page being left', { skip: playwright ? false : 'Playwright is not installed here', timeout: 240000 }, async () => {
+  const server = await serve(join(here, 'fixtures', 'nav'), 0)
+  const out = mkdtempSync(join(tmpdir(), 'jury-nav-'))
+  try {
+    await new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${server.address().port}/`, '--nav', '--out', out, '--hovers', '0', '--steps', '1', '--no-throttle', '--no-motion'], { timeout: 220000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))))
+    const r = JSON.parse(readFileSync(join(out, 'report.json'), 'utf8'))
+    assert.equal(r.desktop.nav?.href, '/about/')
+    const t = r.motion.transition
+    assert.ok(t, 'a transition strip was made')
+    assert.ok(t.times[0] <= 150, `the first frame is from the click, at ${t.times[0]} ms`)
+    // White home page to dark about page: if the strip began after the navigation, nothing would change.
+    assert.ok(t.changed.some((c) => c > 0.3), `the strip shows the page change: ${JSON.stringify(t)}`)
+  } finally {
+    server.close()
+  }
+})

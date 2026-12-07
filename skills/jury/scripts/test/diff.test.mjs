@@ -24,6 +24,8 @@ test('reports what moved and leaves run-to-run noise out', () => {
   assert.equal(by['sideways scroll (any phone)'], 'worse');
   assert.equal(by['phone visitor score'], 'better');
   assert.equal(compareReports({ ...report(), keyboard: { skipLinkFirst: true } }, report())[0].verdict, 'not measured now');
+  const md = markdown([{ page: 'work', rows: compareReports({ ...report(), keyboard: { skipLinkFirst: true } }, report()), images: [], strips: [] }], { threshold: 0.5, images: false });
+  assert.match(md, /home page only/);
 });
 
 test('pairs crawl pages and writes the numbers-only report without Playwright', () => {
@@ -36,9 +38,13 @@ test('pairs crawl pages and writes the numbers-only report without Playwright', 
   assert.deepEqual(pages.map((p) => p.page), ['home']);
   const md = markdown(pages.map((p) => ({ ...p, rows: compareReports(p.before, p.after), images: [], strips: [] })), { threshold: 0.5, images: false });
   assert.match(md, /phone LCP ms \| 5000 \| 1200 \| better/);
+  fs.writeFileSync(path.join(dir, 'home', 'd-80-motion-intro.png'), '')
+  fs.writeFileSync(path.join(dir, '.before', 'home', 'd-90-a.png'), '')
   const r = spawnSync(process.execPath, [path.join(here, '../diff.mjs'), dir, '--no-images'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(fs.existsSync(path.join(dir, '.diff', 'diff.md')));
+  const written = fs.readFileSync(path.join(dir, '.diff', 'diff.md'), 'utf8');
+  assert.match(written, /New in this run \(nothing to compare with\): d-80-motion-intro\.png/);
+  assert.match(written, /Only in the earlier run: d-90-a\.png/);
   const none = spawnSync(process.execPath, [path.join(here, '../diff.mjs'), path.join(dir, 'home')], { encoding: 'utf8' });
   assert.equal(none.status, 1);
   assert.match(none.stderr, /No earlier evidence/);

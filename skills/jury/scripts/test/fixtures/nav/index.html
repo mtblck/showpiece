@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page transition fixture</title>
+<style>
+  body { margin: 0; font: 24px/1.5 system-ui, sans-serif; background: #fff; transition: background 0.5s; }
+  main { min-height: 100vh; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<!-- A plain link to a dark page: the transition strip must start on this white page, not on the
+     page it lands on, or an exit animation here would never show. -->
+<main><div><h1>Home</h1><a href="/about/">About</a></div></main>
+</body>
+</html>
