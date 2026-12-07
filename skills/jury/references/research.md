@@ -58,3 +58,18 @@ see `direct/references/research.md` [R9].
 The app rubric's categories and quotes come from the Apple Design Awards page, and its floors from Apple's
 and Android's guidelines; the sources and read dates are in `../../app/references/research.md` [A1, A5,
 A6]. `shoot-app.mjs`'s simctl and adb commands haven't been run from the cloud sandbox [A5].
+
+App motion and flows (added Dec 7 2026, not yet run on a device):
+
+- Android `screenrecord`: records to the device, stops at `--time-limit` (default and maximum 180 s), and
+  doesn't handle rotation during a recording. https://developer.android.com/tools/adb (read 2026-12-07).
+  `shoot-app.mjs` stops it early with `pkill -INT` on the device, then pulls the file.
+- Android `input tap | swipe | text | keyevent`: the shell's input tool; not on the adb page above, so the
+  syntax is from the tool's own usage text, secondhand here.
+- iOS has no tap command in `simctl`. idb does: `idb ui tap X Y`, `idb ui swipe X1 Y1 X2 Y2`, `idb ui text`,
+  with `--udid` optional when one target is connected. https://fbidb.io/idb/commands (read 2026-12-07; it
+  doesn't say whether coordinates are points or pixels; points is an assumption to check on the Mac).
+- `simctl io <device> recordVideo` stops and writes the file on SIGINT: from `xcrun simctl io help`,
+  which couldn't be run here; secondhand.
+- Strips use FFmpeg's `scene` score (0 to 1 per frame) to pick frames where the screen changes, the same
+  idea as the website strips' pixel difference. Checked on synthetic recordings in the sandbox.
