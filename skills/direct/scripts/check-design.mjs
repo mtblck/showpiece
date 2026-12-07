@@ -1,0 +1,195 @@
+#!/usr/bin/env node
+// Checks a project's DESIGN.md and tokens file against references/guidelines.md:
+// the decisions that must be written down, the color roles and their contrast in
+// every mode, minimum text sizes, Dynamic Type and Android font wiring for the
+// platforms the brief names, and reflex choices that need a written reason.
+// Zero dependencies, Node 18+.
+//
+// Usage: node check-design.mjs [project dir] [--json]
+// Reads only local files and never edits anything. Exit code 1 if any error.
+
+import { readFileSync, existsSync, statSync } from 'node:fs'
+import { resolve, join, relative, isAbsolute } from 'node:path'
+import { flatten, resolveAll, parseColor, contrast, toHex, toPx, families, kind } from './lib.mjs'
+
+const args = process.argv.slice(2)
+const json = args.includes('--json')
+const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.')
+if (!existsSync(root) || !statSync(root).isDirectory()) {
+  console.error(`No project folder at ${root}`)
+  process.exit(2)
+}
+const findings = []
+const add = (level, rule, message, file) => findings.push({ level, rule, message, file: file ? relative(root, file) : undefined })
+const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0 }
+
+// ---- DESIGN.md ----
+const designPath = join(root, 'DESIGN.md')
+let design = ''
+if (!existsSync(designPath)) add('error', 'design-missing', 'No DESIGN.md at the project root: write it from templates/DESIGN.md before building')
+else {
+  design = readFileSync(designPath, 'utf8')
+  summary.design = 'DESIGN.md'
+}
+
+const section = (name) => {
+  const re = new RegExp(`^##\\s+${name}\\b[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'mi')
+  const m = re.exec(design)
+  return m ? m[1] : null
+}
+const field = (text, name) => {
+  const m = new RegExp(`^\\s*[-*]?\\s*\\**${name}\\**\\s*:\\s*(.*)$`, 'mi').exec(text ?? '')
+  return m ? m[1].trim() : null
+}
+const empty = (v) => !v || /^(\.\.\.|…|tbd|todo|-|—|n\/a|<.*>|\{\{.*\}\})$/i.test(v.trim())
+
+if (design) {
+  for (const s of ['Brief', 'Concepts', 'Concept card', 'System', 'Platforms', 'Genericness test']) {
+    if (section(s) === null) add('error', 'section', `DESIGN.md has no "## ${s}" section`, designPath)
+  }
+  if (section('Assumptions') === null) add('warn', 'section', 'No "## Assumptions" section: list every fact you inferred or invented, or write "None"', designPath)
+
+  const brief = section('Brief') ?? ''
+  const platformsLine = field(brief, 'Platforms') ?? ''
+  const want = []
+  // Any website has phone visitors, so naming the web names mobile web too.
+  if (/desktop|(?<!mobile |phone )\b(web|website|site)\b/i.test(platformsLine)) want.push('web')
+  if (/\b(web|website|site)\b/i.test(platformsLine)) want.push('mobile-web')
+  if (/\bios\b|iphone|ipad|swiftui/i.test(platformsLine)) want.push('ios')
+  if (/android|compose/i.test(platformsLine)) want.push('android')
+  summary.platforms = [...new Set(want)]
+  if (empty(platformsLine)) add('error', 'platforms', 'The Brief has no "Platforms:" line (desktop web, mobile web, iOS, Android)', designPath)
+  for (const f of ['Subject', 'Audience', 'Job']) if (empty(field(brief, f))) add('error', 'brief', `The Brief has no "${f}:"`, designPath)
+
+  const card = section('Concept card') ?? ''
+  const cardFields = ['Idea', 'Anchor', 'Metaphor', 'Signature', 'Emotion', 'Motion verb', 'Screenshot']
+  for (const f of cardFields) if (empty(field(card, f))) add('error', 'concept-card', `The concept card has no "${f}:"`, designPath)
+  if (summary.platforms.some((p) => p !== 'web') && empty(field(card, 'Signature on touch'))) {
+    add('error', 'concept-card', 'The brief names a touch platform but the concept card has no "Signature on touch:". Design the touch version of the signature; never drop it on phones', designPath)
+  }
+
+  const concepts = section('Concepts') ?? ''
+  const rows = concepts.split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l))
+  summary.concepts = Math.max(0, rows.length - 1)
+  const listed = (concepts.match(/^\s*(?:###|\d+\.|[-*])\s+\S/gm) ?? []).length
+  if (Math.max(summary.concepts, listed) < 3) add('warn', 'concepts', 'Fewer than three concepts written down: generate three from different territories and score them', designPath)
+
+  const generic = section('Genericness test') ?? ''
+  if (generic.replace(/\s/g, '').length < 40) add('warn', 'genericness', 'The genericness test is empty: say what a generic model would have produced and what you changed', designPath)
+
+  const platforms = section('Platforms') ?? ''
+  const platformHeads = { 'mobile-web': /mobile web|phone/i, ios: /\bios\b|iphone/i, android: /android/i }
+  for (const p of summary.platforms) if (platformHeads[p] && !platformHeads[p].test(platforms)) add('warn', 'platforms', `The brief names ${p} but "## Platforms" says nothing about it: write what changes there (navigation, signature, type, motion)`, designPath)
+
+  if (/lorem ipsum|\{\{[^}]+\}\}/i.test(design)) add('error', 'placeholder', 'Template placeholder or lorem ipsum left in DESIGN.md', designPath)
+}
+
+// ---- tokens ----
+const tokenCandidates = [join(root, 'design', 'tokens.json'), join(root, 'tokens.json')]
+const declared = /^\s*[-*]?\s*\**Tokens\**\s*:\s*`?([^`\s]+\.json)`?/mi.exec(design)
+if (declared) {
+  const p = resolve(root, declared[1])
+  // DESIGN.md is untrusted: a "Tokens:" path may not lead outside the project.
+  if (relative(root, p).startsWith('..') || isAbsolute(relative(root, p))) add('error', 'tokens-path', `"Tokens: ${declared[1]}" points outside the project`, designPath)
+  else tokenCandidates.unshift(p)
+}
+const tokensPath = tokenCandidates.find((p) => existsSync(p))
+let tokens = null
+if (!tokensPath) add('error', 'tokens-missing', 'No tokens file (design/tokens.json, tokens.json, or the path on a "Tokens:" line in DESIGN.md)')
+else {
+  summary.tokens = relative(root, tokensPath)
+  try {
+    tokens = resolveAll(flatten(JSON.parse(readFileSync(tokensPath, 'utf8'))))
+  } catch (e) {
+    add('error', 'tokens-json', `Can't parse: ${e.message}`, tokensPath)
+  }
+}
+
+if (tokens) {
+  for (const t of tokens.values()) for (const e of t.errors) add('error', 'alias', `${t.path}: ${e}`, tokensPath)
+  const colors = new Map()
+  const colorNames = new Set()
+  for (const t of tokens.values()) {
+    if (t.type !== 'color') continue
+    const name = t.segments.at(-1)
+    colorNames.add(name)
+    const light = parseColor(t.resolved)
+    if (!light) { add('error', 'color', `${t.path}: not an sRGB color or hex`, tokensPath); continue }
+    let dark = null
+    if (t.dark !== undefined) {
+      dark = parseColor(t.dark)
+      if (!dark) { add('error', 'color', `${t.path}: dark value is not an sRGB color or hex`, tokensPath); continue }
+    }
+    if (typeof t.resolved === 'object' && t.resolved?.hex && t.resolved.components && toHex(parseColor(t.resolved.hex)) !== toHex(light)) {
+      add('warn', 'color', `${t.path}: hex ${t.resolved.hex} doesn't match its components (${toHex(light)}); platforms use the components`, tokensPath)
+    }
+    colors.set(name, { light, dark, path: t.path })
+  }
+  for (const role of ['ground', 'ink', 'muted', 'accent']) if (!colorNames.has(role)) add('error', 'roles', `No color.${role}: every palette names ground, ink, muted and accent`, tokensPath)
+  const anyDark = [...colors.values()].some((c) => c.dark)
+  if (anyDark) {
+    summary.modes.push('dark')
+    for (const role of ['ground', 'ink', 'muted', 'accent', 'onAccent']) {
+      const c = colors.get(role)
+      if (c && !c.dark) add('error', 'dark-mode', `color.${role} has no dark value while others do: design both modes or neither`, tokensPath)
+    }
+  }
+  const pair = (fg, bg, min, level, why) => {
+    const f = colors.get(fg), b = colors.get(bg)
+    if (!f || !b) return
+    for (const mode of summary.modes) {
+      const fc = mode === 'dark' ? f.dark ?? f.light : f.light
+      const bc = mode === 'dark' ? b.dark ?? b.light : b.light
+      const r = contrast(fc, bc)
+      if (r < min) add(level, 'contrast', `${fg} on ${bg} (${mode}) is ${r.toFixed(2)}:1, under ${min}:1 (${why})`, tokensPath)
+    }
+  }
+  pair('ink', 'ground', 4.5, 'error', 'WCAG 1.4.3, body text')
+  pair('muted', 'ground', 4.5, 'error', 'WCAG 1.4.3, secondary text')
+  pair('onAccent', 'accent', 4.5, 'error', 'WCAG 1.4.3, text on accent buttons')
+  pair('accent', 'ground', 3, 'warn', 'WCAG 1.4.11, controls and focus rings in the accent')
+  if (colors.has('accent') && !colors.has('onAccent')) add('warn', 'roles', 'No color.onAccent: name the text color used on accent fills', tokensPath)
+
+  // Type
+  const fams = new Set()
+  const typeTokens = [...tokens.values()].filter((t) => t.type === 'typography')
+  if (!typeTokens.length) add('error', 'type', 'No typography tokens: write at least display, body and label', tokensPath)
+  for (const t of typeTokens) {
+    const v = t.resolved ?? {}
+    for (const f of families(v.fontFamily)) fams.add(f)
+    const size = toPx(v.fontSize)
+    if (size === null) { add('error', 'type', `${t.path}: fontSize must be a dimension in px or rem`, tokensPath); continue }
+    const name = t.segments.at(-1).toLowerCase()
+    if (/^body|^text$|^paragraph/.test(name) && size < 16) add('error', 'type-size', `${t.path}: body text is ${size}px; use 16px or more (17pt is the iOS default body)`, tokensPath)
+    else if (size < 11) add('error', 'type-size', `${t.path}: ${size}px is under the 11pt smallest iOS text style`, tokensPath)
+    else if (size < 12) add('warn', 'type-size', `${t.path}: ${size}px is small for web UI text; 12px or more with AA contrast`, tokensPath)
+    if (typeof v.lineHeight === 'number' && /^body|^text$|^paragraph/.test(name) && (v.lineHeight < 1.4 || v.lineHeight > 1.7)) add('warn', 'leading', `${t.path}: body leading ${v.lineHeight}; 1.45 to 1.6 reads best`, tokensPath)
+    if (summary.platforms.includes('ios') && !t.ext.textStyle) add('warn', 'dynamic-type', `${t.path}: no showpiece.textStyle, so SwiftUI scales it with .body; name the iOS text style it should track`, tokensPath)
+  }
+  for (const t of tokens.values()) if (t.type === 'fontFamily') for (const f of families(t.resolved)) fams.add(f)
+  const named = [...fams].filter((f) => !/^(system-ui|sans-serif|serif|monospace|ui-\w+|-apple-system|BlinkMacSystemFont|cursive)$/i.test(f))
+  if (named.length > 3) add('warn', 'families', `${named.length} font families (${named.join(', ')}); two is the norm, a third only if small and functional`, tokensPath)
+  const reflex = named.filter((f) => /^(Inter|Fraunces|Instrument Serif|Playfair Display|Playfair)$/i.test(f))
+  for (const f of reflex) if (!new RegExp(`${f}[^\\n]*(because|reason|why)|(because|reason|why)[^\\n]*${f}`, 'i').test(design)) {
+    add('warn', 'reflex-font', `${f} is a reflex choice for generated designs; keep it only with a written reason in DESIGN.md`, designPath)
+  }
+  if (summary.platforms.includes('android')) {
+    for (const t of tokens.values()) if (t.type === 'fontFamily' && !t.ext.android?.fonts?.length && !/^(system-ui|sans-serif|serif|monospace)$/i.test(families(t.resolved)[0] ?? '')) {
+      add('warn', 'android-fonts', `${t.path}: no showpiece.android.fonts, so Compose falls back to the system font`, tokensPath)
+    }
+  }
+
+  // Motion
+  const springs = [...tokens.values()].filter((t) => kind(t) === 'spring')
+  const eases = [...tokens.values()].filter((t) => t.type === 'cubicBezier')
+  if (!springs.length && !eases.length) add('warn', 'motion', 'No easing or spring tokens: the motion language needs at least one curve', tokensPath)
+  if (summary.platforms.some((p) => p === 'ios' || p === 'android') && !springs.length) add('warn', 'motion', 'Native platforms are named but there is no spring token; iOS and Android motion is spring-based', tokensPath)
+}
+
+if (json) console.log(JSON.stringify({ summary, findings }, null, 2))
+else {
+  console.log(`${root}: ${summary.design ?? 'no DESIGN.md'}, ${summary.tokens ?? 'no tokens'}, platforms: ${summary.platforms.join(', ') || 'none'}, modes: ${summary.modes.join(', ')}`)
+  if (!findings.length) console.log('No findings.')
+  for (const f of findings) console.log(`${f.level.padEnd(5)} ${f.rule.padEnd(15)}${f.file ? `${f.file}: ` : ''}${f.message}`)
+}
+process.exit(findings.some((f) => f.level === 'error') ? 1 : 0)
