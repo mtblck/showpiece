@@ -11,6 +11,10 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- App motion and flows (preview, not yet run on a device): `shoot-app.mjs --motion` records each screen's
+  first seconds and `--flows flows.json` taps through scripted flows (adb input on Android, idb on iOS), with
+  a shot per step; both become strips of 12 timed frames. `strip-video.mjs` turns any recording into such a
+  strip with FFmpeg. (#12)
 - Before and after: `shoot.mjs --pages home,work` re-shoots only those pages of the last crawl and keeps
   the old evidence, and `diff.mjs` lists the measurements that got better or worse and draws
   before | after | changed-pixel images for each screenshot that changed. `site`'s QA loop uses both while

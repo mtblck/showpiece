@@ -8,9 +8,12 @@ websites, so the categories follow the Apple Design Awards' published criteria [
 ## Evidence
 
 `shoot-app.mjs` writes `.jury/app-<id>/` with each screen in light, dark, light at the largest text size,
-dark at the largest text size, and on Android with animations removed, plus `shots.json`. Add by hand: the
-signature moment recorded on a device (a screen recording), and on iOS the same moment with Reduce Motion
-on. Read `check-app.mjs`'s report if you have the source.
+dark at the largest text size, and on Android with animations removed, plus `shots.json`. With `--motion`,
+each screen's first four seconds from launch become a strip of 12 timed frames (`<platform>-<screen>-motion.png`,
+picked where the screen changes most). With `--flows`, each scripted flow leaves one shot per step
+(`<platform>-flow-<name>-NN.png`) and a strip of the whole flow (`<platform>-flow-<name>-motion.png`); the
+times and how much changed are in `shots.json` `strips`. Add by hand: on iOS, the signature moment with
+Reduce Motion on (simctl has no switch for it). Read `check-app.mjs`'s report if you have the source.
 
 ## Categories (1 to 10, with evidence from named shots)
 
@@ -37,7 +40,10 @@ Whatever the rest scores, cap the result at 6 if any of these holds, and list it
 1. Open the light launch shot. Does the first screen say what the app is and what to do?
 2. Flip to dark, then to the largest text. Same app, still designed?
 3. Follow the deep-linked screens in order. Is each state designed, and does each lead somewhere?
-4. Watch the signature recording, then the reduced one. Does the calm version keep the meaning?
+4. Read the motion strips frame by frame, with their times: does each tap answer at once, does the
+   transition carry you from one screen to the next, and does it finish? Then the reduced recording: does
+   the calm version keep the meaning?
+5. Walk each flow's shots in order. Does every step show where you are and what happened?
 5. Would the screens survive having the logo removed? If they could be any brand's, Visuals is a 6.
 
 ## The card

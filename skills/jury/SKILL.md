@@ -30,7 +30,11 @@ For an iOS or Android app, the steps are the same, with different evidence and r
    Simulator) or `--android <package>` (an emulator or device), with `--screens screens.json` listing
    each screen's deep link. `--plan` prints the commands first. It needs Xcode or the Android platform
    tools, and puts every setting it changes back.
-2. Add a screen recording of the signature moment, and on iOS the same with Reduce Motion on.
+   Add `--motion` for a strip of each screen's first seconds, and `--flows flows.json` to tap through
+   the main flows (sign-up, the core task) with a shot per step and a strip of each; the format is at
+   the top of the script. iOS flows need idb (fbidb.io), since simctl can't tap. Strips need FFmpeg.
+2. On iOS, record the signature moment with Reduce Motion on by hand (`node $SKILL/scripts/strip-video.mjs
+   <recording>` turns it into a strip).
 3. Brief a fresh critic with `references/app-rubric.md` and only `.jury/app-<id>/`. Same rules: blind,
    evidence for every point, floors first.
 4. Write `.jury/app-<id>/scorecard.md`.
