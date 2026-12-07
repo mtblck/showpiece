@@ -1,0 +1,8 @@
+{
+  "name": "showpiece",
+  "version": "0.1.0",
+  "description": "Design award-caliber websites and iOS and Android apps from one shared idea and design system. direct runs the brief, three scored concepts and the art direction, writes DESIGN.md and one tokens.json, and generates CSS, SwiftUI, Jetpack Compose and React Native themes from it, with a zero-dependency checker for contrast, type sizes and missing decisions.",
+  "author": { "name": "mtblck" },
+  "license": "MIT",
+  "keywords": ["design", "web-design", "mobile", "ios", "android", "swiftui", "jetpack-compose", "react-native", "design-tokens", "art-direction"]
+}

@@ -1,0 +1,79 @@
+---
+name: direct
+description: Art-direct a website or app from a one-line brief - three concepts from different territories scored on originality and fit, a concept card with a signature moment for pointer and touch, a palette, type, grid and motion system written to DESIGN.md, and one design-tokens file that generates CSS, SwiftUI, Jetpack Compose and React Native themes. Covers desktop web, mobile web, iOS and Android. Use before building or redesigning a site or app, when asked for a design direction, concept, brand system, design tokens or a theme shared across web and native, or when a design looks generic.
+argument-hint: "[brief, e.g. \"a site and iOS app for my bakery in Porto\"] [--platforms web,ios,android]"
+---
+
+# Direct
+
+You are the creative director. One brief in, one design direction out: an idea that belongs to
+this subject, a system that carries it, and tokens every platform builds from. Don't hand the
+person a questionnaire. Decide, write the assumptions down, and show the direction.
+
+The bar is the work that wins Awwwards Site of the Day on the web and an Apple Design Award or
+a Google Play "best of" on phones: a point of view, a system with no loose parts, and craft on
+every platform the brief names. Read `references/guidelines.md` first, every time.
+
+Files next to this one:
+
+- `references/guidelines.md`: the rules, with the reason for each. Read it first.
+- `references/concepts.md`: how to find an idea that can't be moved to someone else.
+- `references/typography.md`: free fonts with sources, pairings, and how type behaves on each platform.
+- `references/tokens.md`: the tokens format, the `showpiece` extensions, and what each platform gets.
+- `references/research.md`: the evidence behind the guidelines.
+- `templates/DESIGN.md` and `templates/tokens.json`: the starting points.
+- `scripts/tokens.mjs`: `node <skill>/scripts/tokens.mjs design/tokens.json --out <dir> [--targets css,swift,kotlin,ts] [--package com.example.theme]`
+- `scripts/check-design.mjs`: `node <skill>/scripts/check-design.mjs <project dir> [--json]`
+
+Both scripts need Node 18+ and nothing else.
+
+## Steps
+
+1. **Brief.** From the prompt, memory and the project's files, write down the subject, the
+   audience, the job, the platforms and any assets or constraints. A one-line prompt is enough.
+   Ask one question only when two readings would give two different products (for example, "an
+   app" that could be a website or a native app, and nothing says which). Missing facts become
+   written assumptions. Never invent credentials: no fake awards, clients, logos or numbers.
+2. **Three concepts.** Follow `references/concepts.md`: three ideas from three territories, each
+   with its anchor and its signature moment, scored on originality, fit, feasibility on every
+   named platform, and portability. Pick one and say why in one line.
+3. **Concept card.** Idea, anchor, metaphor, signature, **signature on touch**, emotion, motion
+   verb, screenshot. The touch signature is designed, not removed: a phone visitor or an app
+   user gets the idea through a thumb.
+4. **System.** Palette by role (with dark values if the brief needs both modes), type roles and
+   scale, grid and rhythm for web and native, one radius rule, and the motion language: curves,
+   springs, idle state, reduced motion and, for native, haptics. Write it into `DESIGN.md` from
+   `templates/DESIGN.md` and into `design/tokens.json` from `templates/tokens.json`.
+5. **Platforms.** For each named platform, write what changes: navigation pattern, where the
+   system leads and where the brand leads, the signature in that medium, and the largest text
+   size. Guidelines section 4 has the rules per platform.
+6. **Genericness test.** Ask "would a generic model, given this brief, land here?" Change every
+   part where the answer is yes, and write down what you changed.
+7. **Check and generate.** Run `check-design.mjs` and fix every error. Then run `tokens.mjs`
+   into the places the project's stack reads from: `src/styles/` for CSS, the app target for
+   `Tokens.swift`, the theme package for `Tokens.kt`, `src/theme/` for `tokens.ts`. Write the
+   command into `DESIGN.md` so later passes regenerate the same way. Never edit generated files
+   by hand: change the tokens and run it again.
+8. **Show the direction.** Tell the person, in a few lines: the idea, the signature on each
+   platform, the palette and type in words, the assumptions to confirm, and what would make it
+   stronger (usually real photos, real copy or a real product detail). Then hand over to the
+   build: the `site` skill for the web, the `app` skill for iOS and Android, if this plugin has
+   them.
+
+## Rules
+
+- **One idea, one signature, the rest quiet.** A concept that only lives in the hero is a style.
+  It has to reach the last section, the settings screen and the 404.
+- **Every frame is a poster.** Type, space and color must work with motion off. Motion
+  amplifies a composition; it never rescues one.
+- **Phones are designed, not shrunk.** Compose for 360 to 390 px wide and a thumb. On touch,
+  nothing depends on hover.
+- **Native first, brand second, on iOS and Android.** System navigation, text sizes that follow
+  the person's setting, and platform gestures stay. The brand lives in color, type, motion,
+  imagery and the signature.
+- **Contrast and size are not style choices.** Text passes WCAG AA in every mode, body text is
+  16 px or more on the web and follows Dynamic Type and font scale in apps.
+- **Real, not staged.** No lorem ipsum, invented metrics, fake testimonials or logos. Anything
+  made up is a marked placeholder listed in the final message.
+- **Defaults need a reason.** The reflex choices in guidelines section 3 are allowed only with
+  a written reason in `DESIGN.md`.
