@@ -16,6 +16,8 @@
 // site-wide parts); --full runs them on every page. Pages are shot --parallel at a time (3), and
 // then each page's throttled phone pass runs alone, so its timings aren't skewed by the others.
 // --quick crawls only the home page and the 404.
+// --pages home,work re-shoots only those pages of an earlier crawl in <out>, keeping the rest of
+// summary.json. The old evidence for each moves to <out>/.before/<page>/ first, for diff.mjs.
 // Motion (home page of a crawl, or the one page): frame strips of the intro from navigation, a
 // wheel scroll and, with --nav, the page transition, each one PNG of timed frames the critic can
 // read, plus how much of the screen changed between frames. --no-motion skips it.
@@ -27,9 +29,9 @@ import { createRequire } from 'node:module';
 import { launch } from './browser.mjs';
 
 const args = process.argv.slice(2);
-const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel'];
+const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages'];
 const url = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n]'); process.exit(1); }
+if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const outRoot = path.resolve(opt('out', '.shots'));
 const steps = parseInt(opt('steps', '6'), 10);
@@ -37,7 +39,8 @@ const tabs = parseInt(opt('tabs', '12'), 10);
 const hovers = parseInt(opt('hovers', '8'), 10);
 const nav = args.includes('--nav');
 const quick = args.includes('--quick');
-const crawl = args.includes('--crawl') || quick;
+const only = opt('pages') ? opt('pages').split(',').map((p) => p.trim()).filter(Boolean) : null;
+const crawl = args.includes('--crawl') || quick || !!only;
 const full = args.includes('--full');
 const parallel = Math.max(1, Math.min(6, parseInt(opt('parallel', '3'), 10) || 1));
 const throttle = !args.includes('--no-throttle');
@@ -811,7 +814,31 @@ const brief = (name, r) => ({
 const browser = await launch();
 const axeSource = await loadAxe();
 if (crawl) {
-  const targets = await pickPages(url, quick ? 1 : parseInt(opt('max', '8'), 10));
+  // With --pages, reuse the earlier crawl's page list so names and URLs match, and keep its entries.
+  const summaryPath = path.join(outRoot, 'summary.json');
+  let earlier = null;
+  if (only && fs.existsSync(summaryPath)) {
+    try { earlier = JSON.parse(fs.readFileSync(summaryPath, 'utf8')); } catch { earlier = null; }
+    if (!Array.isArray(earlier)) earlier = null;
+  }
+  const all = earlier
+    ? earlier.filter((e) => e && typeof e.page === 'string' && typeof e.url === 'string').map((e) => ({ name: e.page.replace(/[^a-z0-9-]/gi, '_'), url: e.url }))
+    : await pickPages(url, quick ? 1 : parseInt(opt('max', '8'), 10));
+  const targets = only ? all.filter((t) => only.includes(t.name)) : all;
+  if (only) {
+    const missing = only.filter((n) => !all.some((t) => t.name === n));
+    if (missing.length) console.error(`not in the crawl: ${missing.join(', ')} (pages: ${all.map((t) => t.name).join(', ')})`);
+    if (!targets.length) { await browser.close(); process.exit(1); }
+    // Keep the last evidence of each page for diff.mjs. Page names only hold [a-z0-9_-], so .before can't clash.
+    for (const t of targets) {
+      const dir = path.join(outRoot, t.name);
+      if (!fs.existsSync(dir)) continue;
+      const keep = path.join(outRoot, '.before', t.name);
+      fs.rmSync(keep, { recursive: true, force: true });
+      fs.mkdirSync(path.dirname(keep), { recursive: true });
+      fs.renameSync(dir, keep);
+    }
+  }
   const reports = new Map();
   const failed = new Map();
   // One page the browser can't get through must not cost the rest of the crawl. A failure closes
@@ -843,12 +870,15 @@ if (crawl) {
     await attempt(t, { desktop: false, extras: full || t.name === 'home' });
   }
   // A page whose phone pass failed keeps the rest of its evidence.
-  const summary = targets.map((t) => (reports.has(t.name)
+  const shot = new Map(targets.map((t) => [t.name, reports.has(t.name)
     ? { ...brief(t.name, reports.get(t.name)), ...(failed.has(t.name) ? { phoneFailed: failed.get(t.name) } : {}) }
-    : { page: t.name, url: t.url, shootFailed: failed.get(t.name) }));
-  fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify(summary, null, 2));
+    : { page: t.name, url: t.url, shootFailed: failed.get(t.name) }]));
+  const summary = earlier ? earlier.map((e) => shot.get(e?.page) || e) : [...shot.values()];
+  for (const [name, entry] of shot) if (!summary.includes(entry)) summary.push(entry);
+  fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary, null, 2));
   console.log(`\n${targets.length} pages shot into ${outRoot}/<page>/ (report.json in each). Read every PNG.`);
+  if (only) console.log(`The earlier evidence is in ${path.join(outRoot, '.before')}/: node diff.mjs ${outRoot} compares them.`);
 } else {
   const report = await shootPage(browser, axeSource, url, outRoot);
   console.log(JSON.stringify({ ...report, files: `${report.files.length} screenshots in ${outRoot}` }, null, 2));

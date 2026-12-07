@@ -186,7 +186,10 @@ Then, in chat only:
 
 Run steps 3 to 5 again with a **new** critic, never the earlier one, and never show it the
 earlier card: it would anchor on the old numbers. Before writing the new card, rename the old
-one to `scorecard-<n>.md`, then show the change per category.
+one to `scorecard-<n>.md`, then show the change per category. To show what moved in the evidence,
+keep the old shots folder and run `node $SKILL/scripts/diff.mjs <old shots> <new shots>` (or
+`shoot.mjs --pages` and `diff.mjs <shots>` for a few pages). That is for you and the user; the new
+critic never sees the diff.
 
 ## Rules
 
