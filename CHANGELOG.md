@@ -32,6 +32,9 @@ version with the date and bumps `plugin.json` to match.
 
 ### Changed
 
+- `shoot.mjs` finds loading screens on any site, not only a `#loader`: a fixed full-screen overlay with
+  a loader-like name or a 0 to 100 readout, including one a script adds after the page loads. It waits for
+  it, reports which element it was in `loader`, and times it in `loaderMs`. (#11)
 - `jury`'s full crawl is about 2.7 times faster: pages are shot three at a time (`--parallel`), the
   throttled phone pass then runs alone per page so its timings hold, and the keyboard, hover and
   page-transition passes run on the home page only (`--full` runs them everywhere). On a 7-page test

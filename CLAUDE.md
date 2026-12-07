@@ -8,7 +8,7 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
   DTCG `tokens.json`, and `tokens.mjs`, which generates CSS, SwiftUI, Compose and React Native themes.
 - `site` (`skills/site/`): builds the website for desktop and mobile web from `DESIGN.md`; adapted from
   /awwwards. Its QA uses the sibling `jury` scripts through `$SKILL/../jury`.
-- `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs`, `audit.mjs`, `serve.mjs` and `browser.mjs`
+- `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs` (with `loader.mjs`), `audit.mjs`, `serve.mjs` and `browser.mjs`
   need Playwright (and axe-core) except `audit.mjs` and `serve.mjs`, which are zero-dependency.
 
 - `media` (`skills/media/`): site loops (capture or drawn explainer scenes), OG cards, and App Store and Play
