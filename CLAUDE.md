@@ -6,9 +6,13 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
 
 - `direct` (`skills/direct/`): brief, three concepts, concept card, art-direction system in `DESIGN.md`, one
   DTCG `tokens.json`, and `tokens.mjs`, which generates CSS, SwiftUI, Compose and React Native themes.
+- `site` (`skills/site/`): builds the website for desktop and mobile web from `DESIGN.md`; adapted from
+  /awwwards. Its QA uses the sibling `jury` scripts through `$SKILL/../jury`.
+- `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs`, `audit.mjs`, `serve.mjs` and `browser.mjs`
+  need Playwright (and axe-core) except `audit.mjs` and `serve.mjs`, which are zero-dependency.
 
-Planned, in this order: `site` (desktop and mobile web, adapted from /awwwards), the web half of `jury`,
-`media` (ported from mtblck/front-door), `app` (SwiftUI, Compose, Expo) and the app half of `jury`.
+Planned, in this order: `media` (ported from mtblck/front-door), `app` (SwiftUI, Compose, Expo) and the app
+half of `jury`.
 The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 ## Commands
@@ -16,7 +20,9 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `claude plugin validate .` (CI runs it) · `node --test "skills/*/scripts/test/*.test.mjs"` ·
 `node skills/direct/scripts/check-design.mjs <project dir>` ·
 `node skills/direct/scripts/tokens.mjs <tokens.json> --out <dir> [--targets css,swift,kotlin,ts] [--package x]` ·
-`claude --plugin-dir .` to try it.
+`node skills/jury/scripts/audit.mjs <url | build dir>` ·
+`node skills/jury/scripts/shoot.mjs <url> [--crawl] [--nav]` (Playwright) ·
+`claude --plugin-dir .` to try it. The shoot test runs only where Playwright resolves, so CI skips it.
 
 ## Rules
 

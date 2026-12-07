@@ -7,8 +7,8 @@ territories, scores them, picks one, and turns it into a design system: palette,
 signature moment designed for both a pointer and a thumb. The system lands in `DESIGN.md` and one design-tokens
 file, which generates themes for CSS, SwiftUI, Jetpack Compose and React Native.
 
-> Status: early. Version 0.1 has the `direct` skill. Building the site and the apps, scoring them blind, and
-> making their explainer graphics come next (see [What's next](#whats-next)).
+> Status: early. Version 0.1 has `direct`, `site` and `jury` for websites. Building and scoring the iOS and
+> Android apps, and making explainer graphics, come next (see [What's next](#whats-next)).
 
 ## Install
 
@@ -45,16 +45,29 @@ node skills/direct/scripts/tokens.mjs design/tokens.json --out app/src/main/java
 
 Both scripts need Node 18+ and nothing else.
 
+### Build and score the website
+
+```
+/showpiece:site build it
+/showpiece:jury https://your-site.com
+/showpiece:jury https://mine.com vs https://theirs.com
+```
+
+`site` builds from `DESIGN.md` on Next.js or Astro and checks itself in a real browser until a blind critic
+scores every category 8 or higher. `jury` scores any site, yours or not, and writes
+`.jury/<host>/scorecard.md` with the screenshots and reports behind every number. Both shoot each page on
+desktop, a throttled phone, a 360 px phone, a phone held sideways and with reduced motion. They need
+Playwright, and axe-core for the accessibility pass.
+
 ## What's next
 
-1. `site`: build the website, desktop and mobile web, with a motion engine and a browser QA loop.
-2. `jury`: a blind critic that scores a site from screenshots and measurements alone.
-3. `media`: explainer scenes and captured loops, OG images, and App Store and Play graphics.
-4. `app`: build screens in SwiftUI, Compose or Expo, and a jury rubric for apps.
+1. `media`: explainer scenes and captured loops, OG images, and App Store and Play graphics.
+2. `app`: build screens in SwiftUI, Compose or Expo, and a jury rubric for apps.
 
 ## Credits
 
-The concept method, the defaults to avoid and the font library adapt [/awwwards and /jury](https://github.com/juliobsz/skills)
+`site` and `jury`, the motion engine, the QA scripts, the rubric and the calibration, and in `direct` the
+concept method, the defaults to avoid and the font library, adapt [/awwwards and /jury](https://github.com/juliobsz/skills)
 by juliobsz, under the MIT license (see [NOTICE](NOTICE)). The explainer renderer will come from
 [front-door](https://github.com/mtblck/front-door).
 

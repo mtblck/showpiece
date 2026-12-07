@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile checks fixture</title>
+<meta name="description" content="A page that blocks zoom, draws under the notch without padding, and sizes its hero in vh.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<section class="hero"><h1>Mobile checks</h1></section>
+<p>This page exists to trip the mobile web checks in the audit: zoom is blocked, the page is drawn under the notch with viewport-fit=cover but never pads itself with safe-area insets, and the hero is sized with 100vh so the phone's toolbar cuts it. Each of those is a finding a visitor on a phone would feel.</p>
+<button aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')">Menu</button>
+</main>
+</body>
+</html>

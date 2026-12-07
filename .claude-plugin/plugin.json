@@ -1,8 +1,26 @@
 {
   "name": "showpiece",
   "version": "0.1.0",
-  "description": "Design award-caliber websites and iOS and Android apps from one shared idea and design system. direct runs the brief, three scored concepts and the art direction, writes DESIGN.md and one tokens.json, and generates CSS, SwiftUI, Jetpack Compose and React Native themes from it, with a zero-dependency checker for contrast, type sizes and missing decisions.",
-  "author": { "name": "mtblck" },
+  "description": "Design and build award-caliber websites and iOS and Android apps from one shared idea and design system. direct runs the brief, three scored concepts and the art direction, writes DESIGN.md and one tokens.json, and generates CSS, SwiftUI, Jetpack Compose and React Native themes from it. site builds the website for desktop and mobile web with a motion engine and a browser QA loop. jury scores any website from screenshots and measurements alone, on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, with a blind critic and a ranked fix list.",
+  "author": {
+    "name": "mtblck"
+  },
   "license": "MIT",
-  "keywords": ["design", "web-design", "mobile", "ios", "android", "swiftui", "jetpack-compose", "react-native", "design-tokens", "art-direction"]
+  "keywords": [
+    "design",
+    "web-design",
+    "mobile",
+    "ios",
+    "android",
+    "swiftui",
+    "jetpack-compose",
+    "react-native",
+    "design-tokens",
+    "art-direction",
+    "awwwards",
+    "website",
+    "mobile-web",
+    "accessibility",
+    "playwright"
+  ]
 }

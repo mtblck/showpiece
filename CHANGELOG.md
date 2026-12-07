@@ -11,6 +11,18 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `site` skill: builds the website from `DESIGN.md` for desktop and mobile web, on Next.js, Astro or the
+  project's stack, with a GSAP, Lenis and OGL motion engine and a QA loop scored by a blind critic. It builds
+  the touch version of the signature moment alongside the pointer one, and its mobile web guide covers
+  zoom, toolbar-safe heights, safe areas, touch and tap latency. (#2)
+- `jury` skill: scores any website the way an Awwwards jury would, from screenshots and measurements alone,
+  with a jury estimate and a ranked fix list. (#2)
+- `shoot.mjs` also shoots a 360 px phone (`s-*`) and a phone in landscape (`l-*`), reports overflow and
+  whether the headline shows on the first landscape screen, and times up to three in-place taps on the
+  throttled phone as a lab stand-in for INP (`mobile.vitals.inpMs`). (#2)
+- `audit.mjs` fails a viewport that blocks zoom, and warns on `viewport-fit=cover` without safe-area insets,
+  full-screen blocks sized with `100vh`, and a missing `theme-color`. (#2)
+
 - `direct` skill: turns a one-line brief into three scored concepts, a concept card with a signature for
   pointer and touch, and a palette, type, grid and motion system in `DESIGN.md`, for desktop web, mobile web,
   iOS and Android. (#1)
