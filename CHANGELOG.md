@@ -11,6 +11,16 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `media` skill: records the running site from a shot list, or draws what happens out of sight as an
+  animated scene in the project's art direction, and renders both to MP4 for the site (GIF where video
+  can't play), with rules for pause controls and reduced motion. Adapted from front-door's media skill. (#3)
+- `render.mjs --preset` renders a scene at the exact size of an OG card, App Store screenshot (iPhone 6.9",
+  6.3", iPad 13") or Google Play graphic, with the alpha channel both stores reject flattened away. (#3)
+- `conform.mjs` turns a screen recording into an App Store app preview: 886 by 1920, 30 fps, H.264 High
+  4.0, 15 to 30 seconds, with the stereo AAC track Apple asks for. (#3)
+- `check-store.mjs` checks a `store/` folder before upload: counts per size, pixel sizes, alpha, file sizes,
+  the Play icon, and each preview's length, frame rate and audio track. (#3)
+
 - `site` skill: builds the website from `DESIGN.md` for desktop and mobile web, on Next.js, Astro or the
   project's stack, with a GSAP, Lenis and OGL motion engine and a QA loop scored by a blind critic. It builds
   the touch version of the signature moment alongside the pointer one, and its mobile web guide covers

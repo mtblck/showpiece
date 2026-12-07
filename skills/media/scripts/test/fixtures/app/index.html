@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger (test app)</title>
+<style>
+  :root { --bg: #f7f5f0; --card: #fff; --ink: #1d1b18; --muted: #6b665d; --line: #e4dfd5; --accent: #2f6fdb; color-scheme: light dark }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16171a; --card: #202227; --ink: #eceae6; --muted: #a09b92; --line: #33363d; --accent: #7aa7ff } }
+  * { box-sizing: border-box }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink) }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 28px; border-bottom: 1px solid var(--line); background: var(--card) }
+  header b { font-size: 20px; margin-right: auto }
+  .who { color: var(--muted) }
+  .menu { position: relative }
+  .menu button, main button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer }
+  .menu ul { display: none; position: absolute; right: 0; top: 100%; margin: 6px 0 0; padding: 6px; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-width: 160px; box-shadow: 0 6px 20px rgba(0,0,0,.12) }
+  .menu:hover ul { display: block }
+  .menu li { padding: 6px 10px; border-radius: 6px }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 28px; max-width: 1100px; margin: 0 auto }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px }
+  .card h2 { margin: 0 0 8px; font-size: 18px }
+  code { font: 14px ui-monospace, monospace; background: var(--bg); padding: 2px 6px; border-radius: 4px }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px }
+  td { padding: 6px 0; border-top: 1px solid var(--line) }
+  .spinner { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin-top: 12px }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  #palette { position: fixed; inset: 0; display: none; place-items: start center; padding-top: 120px; background: rgba(0,0,0,.25) }
+  #palette.open { display: grid }
+  #palette div { width: min(460px, 90vw); background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.3) }
+  #palette input { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink) }
+  .spacer { height: 900px }
+  #pricing { grid-column: 1 / -1 }
+  @media (max-width: 600px) { main { grid-template-columns: 1fr; padding: 16px } header { padding: 12px 16px } .who { display: none } }
+</style>
+</head>
+<body>
+<header><b>Ledger</b><span class="who">Signed in as <span id="email">demo.user@example.com</span></span>
+  <div class="menu"><button id="account">Account ▾</button><ul><li>Profile</li><li>Billing</li><li>Sign out</li></ul></div></header>
+<main>
+  <section class="card"><h2>API key</h2><p>Use this key in your requests:</p><code id="key">sk_test_51Hd8Qx2eZvKYlo2C9f3a7b1c</code></section>
+  <section class="card" id="report"><h2>Monthly report</h2><button id="load">Load report</button><div id="out"></div></section>
+  <div class="spacer"></div>
+  <section class="card" id="pricing"><h2>Plans</h2><p>Free, Team and Business.</p></section>
+</main>
+<div id="palette"><div><input placeholder="Type a command"></div></div>
+<script>
+  document.getElementById('load').onclick = async () => {
+    const out = document.getElementById('out')
+    out.innerHTML = '<div class="spinner"></div>'
+    const rows = await (await fetch('/api/report')).json()
+    out.innerHTML = '<table>' + rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('') + '</table>'
+  }
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('palette').classList.add('open'); document.querySelector('#palette input').focus() }
+    if (e.key === 'Escape') document.getElementById('palette').classList.remove('open')
+  })
+</script>
+</body>
+</html>

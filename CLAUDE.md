@@ -11,8 +11,11 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
 - `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs`, `audit.mjs`, `serve.mjs` and `browser.mjs`
   need Playwright (and axe-core) except `audit.mjs` and `serve.mjs`, which are zero-dependency.
 
-Planned, in this order: `media` (ported from mtblck/front-door), `app` (SwiftUI, Compose, Expo) and the app
-half of `jury`.
+- `media` (`skills/media/`): site loops (capture or drawn explainer scenes), OG cards, and App Store and Play
+  graphics; copied from mtblck/front-door and retargeted. `render.mjs` and `capture.mjs` need Playwright and
+  FFmpeg, `conform.mjs` needs FFmpeg, `check-store.mjs` is zero-dependency. Store sizes live in `presets.mjs`.
+
+Planned, in this order: `app` (SwiftUI, Compose, Expo) and the app half of `jury`.
 The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 ## Commands
@@ -22,7 +25,9 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/direct/scripts/tokens.mjs <tokens.json> --out <dir> [--targets css,swift,kotlin,ts] [--package x]` ·
 `node skills/jury/scripts/audit.mjs <url | build dir>` ·
 `node skills/jury/scripts/shoot.mjs <url> [--crawl] [--nav]` (Playwright) ·
-`claude --plugin-dir .` to try it. The shoot test runs only where Playwright resolves, so CI skips it.
+`node skills/media/scripts/render.mjs <scene.html> [--mp4 | --preset <name>]` · `node skills/media/scripts/conform.mjs <recording>` ·
+`node skills/media/scripts/check-store.mjs <store dir>` ·
+`claude --plugin-dir .` to try it. The shoot, capture and render tests run only where Playwright and FFmpeg resolve, so CI skips them.
 
 ## Rules
 
