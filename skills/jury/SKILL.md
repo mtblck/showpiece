@@ -1,12 +1,12 @@
 ---
 name: jury
-description: Score any website the way an Awwwards jury would, from evidence alone. Screenshots every page type on desktop, a throttled phone, a 360 px phone, a phone in landscape and reduced motion, measures LCP, CLS, tap latency, FPS, axe, keyboard focus and hover feedback, audits SEO, metadata and mobile web basics (zoom, safe areas, toolbar-safe heights), then a fresh critic that never sees the code scores Design, Usability, Creativity, Content and the six developer areas, with a ranked fix list. Use when someone asks to review, critique, score, rate or roast a website, portfolio or landing page, asks whether a site is good enough for Awwwards or Site of the Day, or wants design QA of a live URL or a local build. Not for building or redesigning a site; use the site skill for that. Scoring iOS and Android apps is not here yet.
+description: Score any website the way an Awwwards jury would, from evidence alone. Screenshots every page type on desktop, a throttled phone, a 360 px phone, a phone in landscape and reduced motion, measures LCP, CLS, tap latency, FPS, axe, keyboard focus and hover feedback, audits SEO, metadata and mobile web basics (zoom, safe areas, toolbar-safe heights), then a fresh critic that never sees the code scores Design, Usability, Creativity, Content and the six developer areas, with a ranked fix list. Use when someone asks to review, critique, score, rate or roast a website, portfolio or landing page, asks whether a site is good enough for Awwwards or Site of the Day, or wants design QA of a live URL or a local build. Also scores iOS and Android apps from Simulator and emulator shots (light, dark, largest text, no animations) on an app rubric. Not for building or redesigning; use the site or app skill for that.
 ---
 
 # Jury
 
 <!-- Adapted from juliobsz/skills jury/SKILL.md (MIT, see NOTICE). Showpiece adds the mobile web
-     evidence; an app rubric comes in a later version. -->
+     evidence and the app rubric. -->
 
 Score a website the way the Awwwards jury would: from what a visitor sees and what the browser
 measures, never from the code, the design notes or what the owner meant. Hand back a score card
@@ -20,6 +20,19 @@ commands). The scripts need Node 20+ and Playwright, plus axe-core for the acces
 `references/quality-bar.md` has the system, the rubric and the critic brief.
 `references/calibration.md` has the measured gap between this critic and real juries. It is for
 you, for the score card. Never give it to the critic.
+
+## Apps
+
+For an iOS or Android app, the steps are the same, with different evidence and rubric:
+
+1. Shoot it on the person's Mac: `node $SKILL/scripts/shoot-app.mjs --ios <bundle id>` (a booted
+   Simulator) or `--android <package>` (an emulator or device), with `--screens screens.json` listing
+   each screen's deep link. `--plan` prints the commands first. It needs Xcode or the Android platform
+   tools, and puts every setting it changes back.
+2. Add a screen recording of the signature moment, and on iOS the same with Reduce Motion on.
+3. Brief a fresh critic with `references/app-rubric.md` and only `.jury/app-<id>/`. Same rules: blind,
+   evidence for every point, floors first.
+4. Write `.jury/app-<id>/scorecard.md`.
 
 ## Why blind
 

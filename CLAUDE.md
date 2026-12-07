@@ -15,7 +15,11 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
   graphics; copied from mtblck/front-door and retargeted. `render.mjs` and `capture.mjs` need Playwright and
   FFmpeg, `conform.mjs` needs FFmpeg, `check-store.mjs` is zero-dependency. Store sizes live in `presets.mjs`.
 
-Planned, in this order: `app` (SwiftUI, Compose, Expo) and the app half of `jury`.
+- `app` (`skills/app/`): screens in SwiftUI, Compose or Expo from `DESIGN.md`, with templates per stack and the
+  zero-dependency `check-app.mjs`. `jury`'s `shoot-app.mjs` (xcrun simctl or adb) and `app-rubric.md` score
+  apps. Nothing native compiles or runs in the cloud sandbox: build and shoot on Matt's Mac.
+
+Planned: calibration runs and the first release.
 The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 ## Commands
@@ -26,7 +30,8 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/jury/scripts/audit.mjs <url | build dir>` ·
 `node skills/jury/scripts/shoot.mjs <url> [--crawl] [--nav]` (Playwright) ·
 `node skills/media/scripts/render.mjs <scene.html> [--mp4 | --preset <name>]` · `node skills/media/scripts/conform.mjs <recording>` ·
-`node skills/media/scripts/check-store.mjs <store dir>` ·
+`node skills/media/scripts/check-store.mjs <store dir>` · `node skills/app/scripts/check-app.mjs <app dir>` ·
+`node skills/jury/scripts/shoot-app.mjs --ios <bundle> | --android <package> [--plan]` ·
 `claude --plugin-dir .` to try it. The shoot, capture and render tests run only where Playwright and FFmpeg resolve, so CI skips them.
 
 ## Rules
