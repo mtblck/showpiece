@@ -19,7 +19,7 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
   zero-dependency `check-app.mjs`. `jury`'s `shoot-app.mjs` (xcrun simctl or adb) and `app-rubric.md` score
   apps. Nothing native compiles or runs in the cloud sandbox: build and shoot on Matt's Mac.
 
-Planned: calibration runs and the first release.
+Released through 0.2.0. Planned: the app side on a Mac (templates, `shoot-app.mjs`), then re-calibrating with the motion strips.
 The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 ## Commands

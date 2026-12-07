@@ -7,8 +7,9 @@ territories, scores them, picks one, and turns it into a design system: palette,
 signature moment designed for both a pointer and a thumb. The system lands in `DESIGN.md` and one design-tokens
 file, which generates themes for CSS, SwiftUI, Jetpack Compose and React Native.
 
-> Status: early. Version 0.1 has `direct`, `site`, `jury` and `media` for websites, and `app` as a preview:
-> its native code and Simulator commands haven't been built or run on a device yet (see [What's next](#whats-next)).
+> Status: early. Version 0.2 has `direct`, `site`, `jury` and `media` for websites, and `app` as a preview:
+> its native code, Simulator and emulator commands, motion recordings and scripted flows haven't been built
+> or run on a device yet (see [What's next](#whats-next)).
 
 ## Install
 
@@ -56,8 +57,16 @@ Both scripts need Node 18+ and nothing else.
 `site` builds from `DESIGN.md` on Next.js or Astro and checks itself in a real browser until a blind critic
 scores every category 8 or higher. `jury` scores any site, yours or not, and writes
 `.jury/<host>/scorecard.md` with the screenshots and reports behind every number. Both shoot each page on
-desktop, a throttled phone, a 360 px phone, a phone held sideways and with reduced motion. They need
-Playwright, and axe-core for the accessibility pass.
+desktop, a throttled phone, a 360 px phone, a phone held sideways and with reduced motion, and record the
+intro, scroll and page transition as strips of timed frames. The card leads with two numbers: a jury
+estimate, and a phone visitor score measured against Core Web Vitals and WCAG. They need Playwright, and
+axe-core for the accessibility pass.
+
+```bash
+node skills/jury/scripts/shoot.mjs https://your-site.com --crawl --nav --out .shots   # or --quick for home and 404
+node skills/jury/scripts/shoot.mjs https://your-site.com --pages home,work --out .shots   # after a fix
+node skills/jury/scripts/diff.mjs .shots      # what got better or worse, and before | after images
+```
 
 ### Loops, social cards and store graphics
 
@@ -100,7 +109,9 @@ Building and shooting need Xcode or the Android SDK on your Mac; the checker nee
 
 ## What's next
 
-1. Build and run `app`'s templates and `shoot-app.mjs` on a Mac, then calibrate the app rubric on real apps.
+1. Build and run `app`'s templates and `shoot-app.mjs` (with `--motion` and `--flows`) on a Mac, then
+   calibrate the app rubric on real apps.
+2. Re-measure the jury offset with the motion strips (`calibrate.mjs shoot`), which came after the calibration runs.
 
 ## Credits
 

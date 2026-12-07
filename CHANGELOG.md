@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - App motion and flows (preview, not yet run on a device): `shoot-app.mjs --motion` records each screen's
@@ -105,5 +107,6 @@ been built or run on a device yet.
   WCAG AA contrast in every mode, half-designed dark mode, text sizes, Dynamic Type and Android font wiring,
   and reflex fonts with no reason. (#1)
 
-[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mtblck/showpiece/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mtblck/showpiece/releases/tag/v0.1.0
