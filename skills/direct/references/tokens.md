@@ -60,3 +60,6 @@ All under `$extensions.showpiece` on a token, so other DTCG tools ignore them.
 - Every color that has a `dark` value needs its partners to have one too; `check-design.mjs`
   fails half-designed dark modes.
 - Generated files carry a header saying so. Edit the tokens and run the generator again.
+- Font family names may use letters, digits, spaces and `_ . ' -`; Android font resources look like
+  `R.font.name_weight`; `--package` is a Kotlin package name. The generator refuses anything else, because these
+  values are written into source code. Two tokens that would get the same generated name are refused too.

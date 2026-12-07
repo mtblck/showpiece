@@ -74,3 +74,13 @@ test('the template tokens pass on their own', () => {
   cpSync(join(here, '..', '..', 'templates', 'tokens.json'), join(dir, 'design', 'tokens.json'))
   assert.equal(run(dir).code, 0)
 })
+
+test('a Tokens path that leaves the project is refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'design-'))
+  cpSync(join(here, 'fixtures', 'good'), dir, { recursive: true })
+  writeFileSync(join(dir, 'DESIGN.md'), readFileSync(join(dir, 'DESIGN.md'), 'utf8').replace('Tokens: `design/tokens.json`', 'Tokens: `../../outside.json`'))
+  const r = run(dir)
+  assert.equal(r.code, 1)
+  assert.ok(has(r, 'tokens-path', /outside the project/))
+  assert.equal(r.summary.tokens, 'design/tokens.json')
+})

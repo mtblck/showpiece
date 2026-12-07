@@ -11,8 +11,8 @@ touch, native and tokens.
 - **One signature moment, executed perfectly, everything else quiet.** One unforgettable
   interaction beats ten competent effects. [R1] [R2]
 - **The signature exists on touch.** On a phone, the signature is redesigned for a thumb (tap,
-  drag, long press, tilt, scroll), never removed. Most visits to most sites come from phones, and
-  apps are touch only. [R3]
+  drag, long press, tilt, scroll), never removed. Most web traffic worldwide comes from phones,
+  and apps are touch only. [R3]
 - **The concept reaches the edges.** Footer, 404, empty states, settings, error messages, the
   app icon and the splash screen carry it. A concept that lives only in the hero is a style.
 
@@ -57,8 +57,8 @@ touch, native and tokens.
 - A **motion verb** from the concept decides how things move ("settle like paper", "snap like a
   shutter"). One family of curves; big things move slower than small things. [R2]
 - On the web, curves are cubic Béziers or `linear()` easings. On iOS and Android, motion is
-  spring-based: SwiftUI and Compose both default to springs, and springs carry a gesture's
-  velocity when the finger lifts. Write springs as duration and bounce; `tokens.mjs` turns them
+  spring-based: SwiftUI's default animation and Compose's default animation spec are both
+  springs. Write springs as duration and bounce; `tokens.mjs` turns them
   into each platform's form. [R7] [R8]
 - **Idle state:** say what keeps moving at rest, or write "still, on purpose".
 - **Reduced motion is designed:** every moving thing has a calm replacement. Respect

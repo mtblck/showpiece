@@ -89,3 +89,33 @@ test('contrast and names', () => {
   assert.equal(camel('on-accent'), 'onAccent')
   assert.equal(camel('2xl'), 'n2xl')
 })
+
+const writeTokens = (obj) => {
+  const dir = mkdtempSync(join(tmpdir(), 'tokens-'))
+  const file = join(dir, 'tokens.json')
+  writeFileSync(file, JSON.stringify(obj))
+  return file
+}
+const fails = (file, extra, re) => assert.throws(
+  () => execFileSync(process.execPath, [gen, file, '--stdout', 'kotlin', ...extra], { encoding: 'utf8', stdio: 'pipe' }),
+  (e) => e.status === 1 && re.test(e.stderr),
+)
+
+test('values that would break out of generated code are refused', () => {
+  fails(writeTokens({ font: { $type: 'fontFamily', text: { $value: ['Evil"); exit(1); //'] } } }), [], /font family/)
+  fails(writeTokens({ font: { $type: 'fontFamily', text: { $value: ['Ok'], $extensions: { showpiece: { android: { fonts: [{ res: 'R.font.a); boom(', weight: 400 }] } } } } } }), [], /android font/)
+  fails(template, ['--package', 'com.acme; import evil'], /--package/)
+})
+
+test('keywords are escaped and colliding names are refused', () => {
+  const file = writeTokens({ space: { $type: 'dimension', in: { $value: { value: 4, unit: 'px' } }, default: { $value: { value: 8, unit: 'px' } } } })
+  assert.match(print('swift', file), /static let `in`: CGFloat = 4/)
+  assert.match(print('swift', file), /static let `default`: CGFloat = 8/)
+  assert.match(print('kotlin', file), /val `in` = 4\.dp/)
+  fails(writeTokens({ motion: { duration: { $type: 'duration', quick: { $value: { value: 100, unit: 'ms' } } }, spring: { $type: 'duration', quick: { $value: { value: 300, unit: 'ms' }, $extensions: { showpiece: { bounce: 0 } } } } } }), [], /both become Motion\.quick/)
+})
+
+test('generic CSS families stay unquoted inside typography', () => {
+  const file = writeTokens({ type: { $type: 'typography', body: { $value: { fontFamily: ['Switzer', 'system-ui', 'sans-serif'], fontSize: { value: 16, unit: 'px' }, fontWeight: 400, letterSpacing: { value: 0, unit: 'px' }, lineHeight: 1.5 } } } })
+  assert.match(print('css', file), /--type-body-family: "Switzer", system-ui, sans-serif;/)
+})

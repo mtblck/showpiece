@@ -9,7 +9,7 @@
 // Reads only local files and never edits anything. Exit code 1 if any error.
 
 import { readFileSync, existsSync, statSync } from 'node:fs'
-import { resolve, join, relative } from 'node:path'
+import { resolve, join, relative, isAbsolute } from 'node:path'
 import { flatten, resolveAll, parseColor, contrast, toHex, toPx, families, kind } from './lib.mjs'
 
 const args = process.argv.slice(2)
@@ -87,7 +87,12 @@ if (design) {
 // ---- tokens ----
 const tokenCandidates = [join(root, 'design', 'tokens.json'), join(root, 'tokens.json')]
 const declared = /^\s*[-*]?\s*\**Tokens\**\s*:\s*`?([^`\s]+\.json)`?/mi.exec(design)
-if (declared) tokenCandidates.unshift(resolve(root, declared[1]))
+if (declared) {
+  const p = resolve(root, declared[1])
+  // DESIGN.md is untrusted: a "Tokens:" path may not lead outside the project.
+  if (relative(root, p).startsWith('..') || isAbsolute(relative(root, p))) add('error', 'tokens-path', `"Tokens: ${declared[1]}" points outside the project`, designPath)
+  else tokenCandidates.unshift(p)
+}
 const tokensPath = tokenCandidates.find((p) => existsSync(p))
 let tokens = null
 if (!tokensPath) add('error', 'tokens-missing', 'No tokens file (design/tokens.json, tokens.json, or the path on a "Tokens:" line in DESIGN.md)')

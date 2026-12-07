@@ -77,10 +77,15 @@ oscillator's period and ratio; the tests check a critically damped spring doesn'
 a bouncy one does. Check a converted spring by eye on a device before trusting it for a
 signature moment.
 
+SwiftUI's `Animation.default` is `spring(response:dampingFraction:blendDuration:)` with response
+0.55 and damping fraction 1.0:
+https://developer.apple.com/documentation/swiftui/animation/default (read 2026-12-07).
+
 ## [R8] Compose springs
 
 "spring creates a physics-based animation between start and end values", taking a damping ratio
-and a stiffness. https://developer.android.com/develop/ui/compose/animation/customize
+and a stiffness, and "spring is used as the default AnimationSpec by many animation APIs, such as
+animate*AsState and updateTransition". https://developer.android.com/develop/ui/compose/animation/customize
 (read 2026-12-07).
 
 ## [R9] Viewport units and safe areas on phones
