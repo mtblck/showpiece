@@ -29,6 +29,7 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/direct/scripts/tokens.mjs <tokens.json> --out <dir> [--targets css,swift,kotlin,ts] [--package x]` ·
 `node skills/jury/scripts/audit.mjs <url | build dir>` ·
 `node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n]` (Playwright) ·
+`node skills/jury/scripts/calibrate.mjs report [--write] | shoot [--only host] [--dry-run]` ·
 `node skills/media/scripts/render.mjs <scene.html> [--mp4 | --preset <name>]` · `node skills/media/scripts/conform.mjs <recording>` ·
 `node skills/media/scripts/check-store.mjs <store dir>` · `node skills/app/scripts/check-app.mjs <app dir>` ·
 `node skills/jury/scripts/shoot-app.mjs --ios <bundle> | --android <package> [--plan]` ·

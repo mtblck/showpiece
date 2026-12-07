@@ -19,7 +19,8 @@ with evidence for every number and a ranked list of fixes.
 commands). The scripts need Node 20+ and Playwright, plus axe-core for the accessibility pass.
 `references/quality-bar.md` has the system, the rubric and the critic brief.
 `references/calibration.md` has the measured gap between this critic and real juries. It is for
-you, for the score card. Never give it to the critic.
+you, for the score card. Never give it to the critic. Its runs are in `references/calibration-runs.json`,
+and `scripts/calibrate.mjs` re-shoots them and recomputes the offset; the critic never sees either.
 
 ## Apps
 
@@ -107,7 +108,7 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
 
 - **With subagents:** give a fresh one the critic brief from `references/quality-bar.md`
   ("Critic brief"), with its three paths filled in (the rubric, `.jury/<host>/shots/`,
-  `.jury/<host>/audit.txt`). Give it nothing else, and never `calibration.md`. It reads every
+  `.jury/<host>/audit.txt`). Give it nothing else, and never `calibration.md` or `calibration-runs.json`. It reads every
   screenshot, so your own context stays small.
 - **Without subagents:** score it yourself under the same brief, from the evidence alone, and
   mark the card as a self-score.
@@ -154,7 +155,7 @@ Mobile LCP and CLS, loader time, FPS, serious axe violations, overflow, `noHover
 Not scored: anything stills can't show (how motion feels, sound).
 ```
 
-Take the offset for the jury estimate from `references/calibration.md` (the 1.0 above is the
+Take the offset for the jury estimate from the "Measured offsets" block in `references/calibration.md` (the 1.0 above is the
 offset when this was written) and follow its rules: the critic's own numbers stay as scored, and
 the developer areas get no jury estimate.
 

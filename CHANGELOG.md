@@ -11,6 +11,10 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `jury` has a calibration harness: the runs behind the jury estimate live in
+  `references/calibration-runs.json`, `calibrate.mjs report --write` checks them and recomputes the
+  offset per category with ranking warnings, and `calibrate.mjs shoot` re-shoots every calibration site
+  in one go, so the offset can be re-measured after a change to the scripts. (#8)
 - `jury` sees motion: `shoot.mjs` records the intro from navigation, a wheel scroll and the page
   transition at up to about 25 frames a second, and turns each into one strip of 12 timed frames
   (`d-80-motion-intro`, `d-81-motion-scroll`, `d-90-transition`), picked where the screen changes
