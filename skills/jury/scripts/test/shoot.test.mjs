@@ -26,6 +26,9 @@ test('shoots desktop, a throttled phone, a 360 px phone and landscape', { skip: 
     assert.equal(r.landscape.h1Visible, true)
     assert.equal(r.mobile.vitals.taps, 1, 'the menu button was tapped')
     assert.equal(typeof r.mobile.vitals.inpMs === 'number' || r.mobile.vitals.inpMs === null, true)
+    for (const f of ['d-80-motion-intro', 'd-81-motion-scroll']) assert.ok(existsSync(join(out, `${f}.png`)), f)
+    assert.ok(r.motion.intro.frames > 5 && r.motion.intro.times.length <= 12, 'the intro strip has timed frames')
+    assert.ok(r.motion.scroll.changed.some((c) => c > 0), 'the scroll strip saw the page move')
   } finally {
     server.close()
   }

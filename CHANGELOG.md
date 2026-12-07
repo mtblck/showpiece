@@ -9,17 +9,22 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `jury` sees motion: `shoot.mjs` records the intro from navigation, a wheel scroll and the page
+  transition at up to about 25 frames a second, and turns each into one strip of 12 timed frames
+  (`d-80-motion-intro`, `d-81-motion-scroll`, `d-90-transition`), picked where the screen changes
+  most, with how much changed per frame in `report.json`. The critic reads them for Animations and
+  Creativity. `--no-motion` skips it. (#7)
+- `shoot.mjs --quick` shoots only the home page and the 404, in about a minute and a half on a light
+  site. (#6)
+
 ### Changed
 
 - `jury`'s full crawl is about 2.7 times faster: pages are shot three at a time (`--parallel`), the
   throttled phone pass then runs alone per page so its timings hold, and the keyboard, hover and
   page-transition passes run on the home page only (`--full` runs them everywhere). On a 7-page test
   site, 605 s became 222 s. (#6)
-
-### Added
-
-- `shoot.mjs --quick` shoots only the home page and the 404, in about a minute and a half on a light
-  site. (#6)
 
 ## [0.1.0] - 2026-12-07
 
