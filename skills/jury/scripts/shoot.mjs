@@ -9,7 +9,7 @@
 // rest/hover pairs per pointer target, page-transition frames (--nav clicks an internal link), plus
 // report.json with console errors, failed requests, LCP/CLS, FPS, layout metrics, axe-core
 // violations, the tab order, how each hover target reacts, whether anything moves at rest, and
-// when the first screen stopped changing (an intro without a #loader is waited out, up to a cap).
+// when the first screen stopped changing (an intro without a loading screen is waited out, up to a cap).
 // The hover pass adds about 3 s per target; --hovers 0 skips the targets (idle check still runs).
 // --crawl shoots one page of every type plus the 404 into <out>/<page>/ and writes summary.json.
 // In a crawl the keyboard, hover and --nav passes run on the home page only (they mostly test
@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { launch } from './browser.mjs';
+import { loaderScan } from './loader.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages'];
@@ -90,11 +91,16 @@ async function pickPages(start, max) {
   return [...types].map(([name, href]) => ({ name: name.replace(/[^a-z0-9-]/gi, '_'), url: href }));
 }
 
-// Runs before any page script: records LCP (and its element), load-time CLS, and whether the
-// page has a #loader at all (one that removes itself early would otherwise go unseen).
-const vitalsInit = () => {
-  window.__vitals = { lcpMs: null, lcpElement: null, cls: 0, inpMs: null, hadLoader: false };
-  document.addEventListener('DOMContentLoaded', () => { window.__vitals.hadLoader = !!document.getElementById('loader'); });
+// For page.waitForFunction: true once no loader is showing.
+const loaderGone = `!(${loaderScan})(false)`;
+
+// Runs before any page script: records LCP (and its element), load-time CLS, and the loader, if
+// any: scanned at DOMContentLoaded and every 100 ms for the first 4 s, since one that removes
+// itself early, or that a script adds after parsing, would otherwise go unseen.
+const vitalsInit = (scan) => {
+  window.__vitals = { lcpMs: null, lcpElement: null, cls: 0, inpMs: null, loader: null };
+  const look = () => { if (!window.__vitals.loader) window.__vitals.loader = scan(true); if (!window.__vitals.loader && performance.now() < 4000) setTimeout(look, 100); };
+  document.addEventListener('DOMContentLoaded', look);
   const describe = (e) => !e ? null : e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '');
   try {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__vitals.lcpMs = Math.round(e.startTime); window.__vitals.lcpElement = describe(e.element) || e.url || null; } }).observe({ type: 'largest-contentful-paint', buffered: true });
@@ -103,11 +109,13 @@ const vitalsInit = () => {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId) window.__vitals.inpMs = Math.max(window.__vitals.inpMs || 0, Math.round(e.duration)); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
   } catch {}
 };
+const vitalsScript = { content: `(${vitalsInit})(${loaderScan});` };
 const vitals = (page) => page.evaluate(() => {
-  const { hadLoader, ...v } = window.__vitals;
+  const { loader, ...v } = window.__vitals;
   return { ...v, cls: Math.round(v.cls * 1000) / 1000 };
 });
-const hadLoader = (page) => page.evaluate(() => !!window.__vitals?.hadLoader || !!document.getElementById('loader'));
+// The loader the init script saw, else one showing now; null if the page has none.
+const findLoader = (page) => page.evaluate(`window.__vitals?.loader || (${loaderScan})(true)`);
 
 // Opens a page the way a visitor meets it: as soon as the HTML is parsed, then up to `cap` ms
 // for the load event. A heavy page on the throttled phone can take longer than any timeout to
@@ -117,8 +125,6 @@ async function open(page, url, t0, cap = 30000) {
   return page.waitForLoadState('load', { timeout: cap }).then(() => Date.now() - t0, () => null);
 }
 
-// A loader is any #loader element; it is done when removed or hidden.
-const loaderGone = () => { const l = document.getElementById('loader'); if (!l || l.hidden) return true; const cs = getComputedStyle(l); return cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0; };
 
 // Fraction of pixels that differ between two PNG buffers, decoded on a blank `scratch` page (no
 // CSP). `r` limits the comparison to a region of the images (x, y, width, height in image pixels).
@@ -141,7 +147,7 @@ const pxDiff = (scratch, a, b, r = null) => scratch.evaluate(async ([a, b, r]) =
 }, [a.toString('base64'), b.toString('base64'), r]);
 
 // Waits at least `min` ms, then until the screen stops changing, for at most `max` ms more. Sites
-// without a #loader (most sites not built on the engine) often run an intro that a fixed wait
+// without a loading screen often run an intro that a fixed wait
 // would shoot mid-animation. Small ambient motion (particles, a slow shader) counts as settled.
 // Still means three checks in a row (about 1.2 s) within 1% of the frame that began the run:
 // intros pause between steps, and a single still pair mistook a pause for the end.
@@ -345,7 +351,7 @@ async function hover(page, save) {
     const seen = new Set();
     const picked = [];
     const all = [...document.querySelectorAll(sel)].filter((e) => {
-      if (e.closest('[aria-hidden="true"], [hidden], #cursor, #curtain, #loader')) return false;
+      if (e.closest('[aria-hidden="true"], [hidden], #cursor, #curtain, #loader, [data-shoot-loader]')) return false;
       // An image or cursor zone inside a link is tested through that link.
       if (!e.matches(control) && e.parentElement?.closest(control)) return false;
       const r = e.getBoundingClientRect();
@@ -533,12 +539,13 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
   let introMs = 0; // from the page being ready (loaded, loader gone) to the hero frame
   if (doDesktop) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    await ctx.addInitScript(vitalsInit);
+    await ctx.addInitScript(vitalsScript);
     const page = await ctx.newPage();
     watch(page, 'desktop');
     const t0 = Date.now();
     report.desktop.loadMs = await open(page, url, t0);
-    const loader = await hadLoader(page);
+    const loader = await findLoader(page);
+    report.desktop.loader = loader;
     await page.waitForTimeout(400);
     await shot(page, 'd-00-firstpaint');
     await page.waitForFunction(loaderGone, null, { timeout: 8000 }).catch(() => report.errors.push('[desktop] loader still present after 8s'));
@@ -611,7 +618,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
   }
 
   // Fresh desktop loads below wait as long as the desktop pass did between the page being ready
-  // and the hero frame, so their frames don't land mid-intro either. With a #loader, its end
+  // and the hero frame, so their frames don't land mid-intro either. With a loading screen, its end
   // already marks the intro's end, and the fixed wait covers the hero's entrance.
   const introWait = (fixed) => (report.desktop.loaderMs != null ? fixed : Math.max(fixed, introMs));
 
@@ -673,7 +680,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
   // Mobile, on a mid-range phone: 4x CPU slowdown and slow 4G, like Lighthouse's mobile run.
   if (doMobile) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    await ctx.addInitScript(vitalsInit);
+    await ctx.addInitScript(vitalsScript);
     const page = await ctx.newPage();
     watch(page, 'mobile');
     if (throttle) {
@@ -684,7 +691,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     }
     const t0 = Date.now();
     const loadMs = await open(page, url, t0, 60000);
-    const loader = await hadLoader(page);
+    const loader = await findLoader(page);
     await page.waitForFunction(loaderGone, null, { timeout: 20000 }).catch(() => report.errors.push('[mobile] loader still present after 20s'));
     const loaderMs = loader ? Date.now() - t0 : null;
     const { settledMs } = await settle(page, t0, 1800, 8000);
@@ -709,7 +716,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     if (taps) { await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); }
     const v = await vitals(page);
     v.taps = taps;
-    report.mobile = { throttled: throttle, loadMs, loaderMs, settledMs, vitals: v, ...(await metrics(page)) };
+    report.mobile = { throttled: throttle, loadMs, loader, loaderMs, settledMs, vitals: v, ...(await metrics(page)) };
     report.mobile.scrollFps = await fps(page, 2500, 6);
     await page.evaluate(() => scrollTo(0, 0));
     const max = report.mobile.height - 844;
@@ -777,7 +784,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
   report.notes.push('mobile.vitals.inpMs: the slowest tap-to-next-paint among up to three in-place controls tapped on the throttled phone (mobile.vitals.taps), a lab stand-in for INP; null when nothing was tapped. small (s-*) is 360 x 800 and landscape (l-*) is 844 x 390, both unthrottled');
   report.notes.push('desktop FPS runs headless on a software GPU: treat it as a floor, not a measurement of real hardware');
   if (throttle) report.notes.push('mobile runs at 4x CPU slowdown on slow 4G: mobile.vitals and mobile.scrollFps are the numbers that count');
-  report.notes.push('loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loaderMs: ms until the #loader ended, null when the page has none');
+  report.notes.push('loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loader: the loading screen found (#loader, or a fixed full-screen overlay with a loader-like name or a 0 to 100 readout) and how; loaderMs: ms until it ended, null when there was none. A loader with neither a name nor a readout is not detected: check d-00-firstpaint');
   report.notes.push('settledMs: ms from navigation by which the first screen stopped changing, never before the fixed wait. null: still changing at the cap, either a long intro or continuous motion (a live shader, video); d-01-hero / m-01-hero tell which. reduced.moving: the screen was still changing 1.5 s after load with reduced motion on');
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
   return report;
@@ -793,6 +800,7 @@ const brief = (name, r) => ({
   overflowLandscape: r.landscape?.overflowX ?? null,
   h1HiddenLandscape: r.landscape ? r.landscape.h1Visible === false : null,
   mobileInpMs: r.mobile.vitals?.inpMs ?? null,
+  mobileLoaderMs: r.mobile.loaderMs ?? null,
   smallTargets: r.mobile.smallTargets?.length || 0,
   hiddenTextReduced: r.reduced?.hiddenText ?? null,
   movingReduced: r.reduced?.moving ?? null,
