@@ -9,6 +9,12 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+The first release. `direct`, `site`, `jury` (websites) and `media` are ready to use. `app` and app scoring in
+`jury` are a preview: their SwiftUI, Compose and Expo code and the Simulator and emulator commands haven't
+been built or run on a device yet.
+
 ### Added
 
 - `app` skill: builds an app's screens from `DESIGN.md` in SwiftUI, Jetpack Compose or Expo, with a
@@ -54,4 +60,5 @@ version with the date and bumps `plugin.json` to match.
   WCAG AA contrast in every mode, half-designed dark mode, text sizes, Dynamic Type and Android font wiring,
   and reflex fonts with no reason. (#1)
 
-[Unreleased]: https://github.com/mtblck/showpiece/commits/main
+[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mtblck/showpiece/releases/tag/v0.1.0
