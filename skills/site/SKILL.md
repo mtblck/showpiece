@@ -108,7 +108,13 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
 - If `shoot.mjs` reports no Chromium, run `npx playwright install chromium` once.
 - `--crawl` shoots one page of every type (home, each top-level page, one case page per
   collection) plus the 404, each to its end, into `.shots/<page>/`. Inner pages and end states
-  hide the worst bugs. Pass a single URL without `--crawl` to re-shoot one page while fixing.
+  hide the worst bugs.
+- **While fixing, re-shoot only what you touched:** `shoot.mjs <url> --pages home,work` re-shoots
+  those pages of the last crawl, keeps the rest of `summary.json`, and moves the old evidence to
+  `.shots/.before/`. Then `node $JURY/scripts/diff.mjs .shots` writes `.shots/.diff/diff.md`: the
+  measurements that got better or worse (run-to-run noise left out), and before | after | changed-pixel
+  images for each screenshot that changed. Read it to confirm the fix landed and nothing else moved.
+  Re-run the full crawl before the critic scores it.
 - **Look at every screenshot**: desktop, mobile (`m-*` throttled at 390 px, `s-*` at 360 px,
   `l-*` in landscape), reduced-motion, keyboard-focus (`k-*`),
   hover (`h-*`) and transition frames. Read `.shots/summary.json`, then each `report.json`, for:

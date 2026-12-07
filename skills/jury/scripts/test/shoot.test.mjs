@@ -51,3 +51,29 @@ test('--quick crawls home and the 404, with keyboard and hover on home only', { 
     server.close()
   }
 })
+
+test('--pages re-shoots one page, keeps the rest, and diff.mjs shows what changed', { skip: playwright ? false : 'Playwright is not installed here', timeout: 400000 }, async () => {
+  const { cpSync, appendFileSync } = await import('node:fs')
+  const site = mkdtempSync(join(tmpdir(), 'jury-site-'))
+  cpSync(join(here, 'fixtures', 'mobile'), site, { recursive: true })
+  const server = await serve(site, 0)
+  const out = mkdtempSync(join(tmpdir(), 'jury-pages-'))
+  const run = (script, args, timeout = 280000) => new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', script), ...args], { timeout }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))))
+  const base = `http://127.0.0.1:${server.address().port}/`
+  try {
+    await run('shoot.mjs', [base, '--quick', '--out', out, '--hovers', '0', '--steps', '1', '--no-throttle', '--no-motion'])
+    appendFileSync(join(site, 'style.css'), '\nbody { background: #c00 !important; }\n')
+    await run('shoot.mjs', [base, '--pages', 'home', '--out', out, '--hovers', '0', '--steps', '1', '--no-throttle', '--no-motion'])
+    const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'))
+    assert.deepEqual(summary.map((s) => s.page), ['home', '404'], 'the 404 entry is kept')
+    assert.ok(existsSync(join(out, '.before', 'home', 'report.json')), 'the old home evidence was kept')
+    assert.ok(!existsSync(join(out, '.before', '404')), 'only the re-shot page moved')
+    await run('diff.mjs', [out], 120000)
+    const md = readFileSync(join(out, '.diff', 'diff.md'), 'utf8')
+    assert.match(md, /## home/)
+    assert.match(md, /d-01-hero\.png: [\d.]+% changed/)
+    assert.ok(existsSync(join(out, '.diff', 'home', 'd-01-hero.png')))
+  } finally {
+    server.close()
+  }
+})

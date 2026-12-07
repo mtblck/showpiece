@@ -11,6 +11,10 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- Before and after: `shoot.mjs --pages home,work` re-shoots only those pages of the last crawl and keeps
+  the old evidence, and `diff.mjs` lists the measurements that got better or worse and draws
+  before | after | changed-pixel images for each screenshot that changed. `site`'s QA loop uses both while
+  fixing. (#10)
 - `jury` score cards carry two numbers: the jury estimate, and a phone visitor score from 0 to 10,
   measured on the throttled phone against Core Web Vitals and WCAG reflow and target size, with the
   checks that cost the most and the worst page. `score.mjs` prints both lines and writes `scores.json`. (#9)
