@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  An explainer scene: one claim, drawn and animated, rendered to a looping MP4 (for a site) or
+  GIF by scripts/render.mjs. Copy it to the project's media/ folder (media/<claim>.html) and
+  replace everything marked {{ }}.
+
+  Rules (references/guidelines.md, "Explainer scenes"):
+  - Size: the meta tag below, in CSS pixels. render.mjs renders at 2x.
+  - Animate only with CSS @keyframes or element.animate(). The renderer pauses them and steps
+    each one frame by frame; requestAnimationFrame and timers can't be stepped.
+  - The first frame is what a paused or reduced-motion visitor sees: the caption and the
+    subject must already be on screen at 0 s.
+  - End where you started (the last 0.5 s fades back), so the loop has no jump.
+  - Draw stand-ins for the real thing (a card for a screen, bars for lines of text), but every
+    word, command and output line on screen is real: copied from the repo or from a real run.
+  - This file's layout (a card beside a terminal) is one of many. Give each feature's scene its own
+    composition and background, or a page of loops looks like one GIF repeated.
+  - Colors, fonts and easing come from DESIGN.md and the tokens tokens.mjs generates. Fonts sit next to the scene in fonts/ so it
+    renders offline; keep their license file with them.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x450">
+<title>{{Feature}}: explainer scene</title>
+<style>
+@font-face { font-family: Display; font-weight: 800; src: url(fonts/{{display-800}}.woff2) }
+@font-face { font-family: Display; font-weight: 600; src: url(fonts/{{display-600}}.woff2) }
+@font-face { font-family: Mono; font-weight: 500; src: url(fonts/{{mono-500}}.woff2) }
+:root {
+  /* From the generated tokens (or link the CSS that tokens.mjs writes). */
+  --brand: {{#1d5c4b}};     /* primary: success, the "after" state */
+  --brand-tint: {{#dcefe7}};
+  --accent: {{#f0704f}};    /* the one thing to look at */
+  --accent-tint: {{#fde3da}};
+  --warn: {{#e0a526}};
+  --paper: {{#f6f3ea}};     /* background */
+  --ink: {{#1b2a25}};       /* text */
+  --muted: {{#8a8676}};
+  --line: {{#e9e6dc}};      /* stand-in text lines */
+  --term: {{#17241f}};      /* terminal background */
+  --term-ink: {{#cfe3da}};
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { width: 800px; height: 450px; overflow: hidden }
+body { background: var(--paper); color: var(--ink); font-family: Display, system-ui, sans-serif; position: relative }
+
+/* Caption: on screen from 0 s. Short; the accent marks one or two words. */
+.cap { position: absolute; left: 40px; top: 28px; font-weight: 800; font-size: 22px }
+.cap b { color: var(--accent) }
+.sub { position: absolute; left: 40px; top: 58px; font-weight: 600; font-size: 14px; color: var(--muted) }
+
+/* Parts to build from. */
+.card { position: absolute; background: #fff; border-radius: 18px; padding: 20px 22px; overflow: hidden;
+  box-shadow: 0 1px 0 var(--line), 0 10px 30px -12px rgba(0, 0, 0, .25) }
+.bar { height: 10px; border-radius: 5px; background: var(--line); margin-bottom: 10px }
+.term { position: absolute; background: var(--term); color: var(--term-ink); border-radius: 18px; padding: 16px 18px;
+  font: 500 13px/1.75 Mono, ui-monospace, monospace; overflow: hidden }
+.term .dots { display: flex; gap: 6px; margin-bottom: 12px }
+.term .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .15) }
+.typed { white-space: nowrap; overflow: hidden; width: 0 }     /* animate width with steps(n) */
+.pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff;
+  font: 800 13px/22px Display; text-align: center; transform: scale(0) }
+.pill { position: absolute; background: var(--brand); color: #fff; font: 800 14px Display; padding: 6px 14px;
+  border-radius: 999px; white-space: nowrap; transform: scale(0) }
+
+/* The whole scene fades out at the end so the loop restarts cleanly. Set the delay to length - 0.5 s. */
+.all { position: absolute; inset: 0; animation: out .5s {{5.5}}s both }
+
+@keyframes pop { 0% { transform: scale(0) } 70% { transform: scale(1.2) } 100% { transform: scale(1) } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes out { to { opacity: 0 } }
+@keyframes type { to { width: {{300px}} } }
+</style>
+</head>
+<body>
+<div class="all">
+  <div class="cap">{{What it does, in the site's words}} <b>{{the point}}</b></div>
+  <div class="sub">{{One line on how, or what you get}}</div>
+
+  <!-- {{The subject: build it from the parts above. Give each change its own animation and delay,
+       one beat at a time, about 0.4 s apart; hold the result for at least 1 s before the fade.}} -->
+  <div class="card" style="left: 40px; top: 98px; width: 330px; height: 322px">
+    <div class="bar" style="width: 70%"></div>
+    <div class="bar" style="width: 90%"></div>
+  </div>
+  <div class="term" style="left: 400px; top: 98px; width: 360px; height: 322px">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="typed" style="animation: type .7s .1s steps(30) both">$ {{a real command}}</div>
+    <div style="opacity: 0; animation: rise .25s 1.2s both">{{a real line of its output}}</div>
+  </div>
+</div>
+</body>
+</html>

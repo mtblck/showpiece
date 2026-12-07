@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  A store screenshot: a caption over a real screen of the app, rendered to the store's exact pixel size by
+  scripts/render.mjs --preset <name>. Copy it next to the PNG it makes (store/app-store/iphone-6.3/01.html)
+  and replace everything marked {{ }}.
+
+  Rules (references/guidelines.md, "Store graphics"):
+  - Size: set the meta tag to the preset's scene size from scripts/presets.mjs:
+      app-store-iphone-6.3 402x874 · app-store-iphone-6.9 440x956 · app-store-ipad-13 1032x1376 · play-phone 360x640
+    The layout below is in percentages, so the same file works at each size; render once per preset.
+  - The screen is a real screenshot of the app with test data (xcrun simctl io booted screenshot, or
+    adb exec-out screencap -p), never a mockup, a login screen or a splash screen (Apple 2.3.3, Play).
+  - The caption stays under a fifth of the image (Play's limit for text overlays). No calls to action,
+    rankings, awards, prices, hands or store badges.
+  - Colors and fonts come from DESIGN.md and the tokens tokens.mjs generates. Fonts sit next to the scene
+    in fonts/ with their license, so it renders offline.
+  - render.mjs flattens the alpha channel; check-store.mjs checks the result.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="402x874">
+<title>{{Screen}}: store screenshot</title>
+<style>
+@font-face { font-family: Display; font-weight: 700; src: url(fonts/{{display-700}}.woff2) }
+:root {
+  /* From the generated tokens (color.bg, color.fg, color.accent). */
+  --bg: {{#f4f1ea}};
+  --ink: {{#17181c}};
+  --accent: {{#3a5bd9}};
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { width: 100vw; height: 100vh; overflow: hidden }
+body { background: var(--bg); color: var(--ink); font-family: Display, system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center }
+
+/* Caption: at most 18% of the height, leaving a margin under Play's 20%. Two short lines at most. */
+.cap { height: 18vh; width: 86vw; display: flex; flex-direction: column; justify-content: center; text-align: center;
+  font-weight: 700; font-size: 6.4vw; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance }
+.cap b { color: var(--accent); font-weight: inherit }
+
+/* The screen: the app's real screenshot, scaled to fit what's left, with the device's own corner radius. */
+.screen { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; padding: 0 7vw 5vh }
+.screen img { height: 100%; max-width: 100%; object-fit: contain; border-radius: 5.5vh;
+  box-shadow: 0 2vh 6vh -2vh rgba(0, 0, 0, .25) }
+</style>
+</head>
+<body>
+  <div class="cap"><span>{{What this screen lets you do,}} <b>{{the point}}</b></span></div>
+  <div class="screen"><img src="{{screens/01.png}}" alt=""></div>
+</body>
+</html>

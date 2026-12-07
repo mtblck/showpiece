@@ -160,8 +160,9 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
 ### 4. Ship
 
 Follow `references/ship.md`: production URL in config, OG image
-(`node $SKILL/scripts/og.mjs <url>`), favicon, robots, sitemap. Deploy only after the user
-confirms.
+(`node $SKILL/scripts/og.mjs <url>`), favicon, robots, sitemap. Section loops, a drawn social card, and
+store graphics for a companion app come from the sibling `media` skill (`$SKILL/../media/SKILL.md`). Deploy
+only after the user confirms.
 
 **Final message to the user:**
 - the concept, in one line

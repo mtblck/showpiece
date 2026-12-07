@@ -7,8 +7,8 @@ territories, scores them, picks one, and turns it into a design system: palette,
 signature moment designed for both a pointer and a thumb. The system lands in `DESIGN.md` and one design-tokens
 file, which generates themes for CSS, SwiftUI, Jetpack Compose and React Native.
 
-> Status: early. Version 0.1 has `direct`, `site` and `jury` for websites. Building and scoring the iOS and
-> Android apps, and making explainer graphics, come next (see [What's next](#whats-next)).
+> Status: early. Version 0.1 has `direct`, `site`, `jury` and `media`. Building and scoring the iOS and
+> Android apps comes next (see [What's next](#whats-next)).
 
 ## Install
 
@@ -59,17 +59,36 @@ scores every category 8 or higher. `jury` scores any site, yours or not, and wri
 desktop, a throttled phone, a 360 px phone, a phone held sideways and with reduced motion. They need
 Playwright, and axe-core for the accessibility pass.
 
+### Loops, social cards and store graphics
+
+```
+/showpiece:media plan the loops for the homepage
+/showpiece:media store screenshots for the iPhone and Play
+```
+
+`media` records the running site from a shot list, or draws what happens out of sight as an animated scene
+in the project's art direction, and renders both to MP4 for the site (GIF where video can't play). For an
+app it renders captioned screenshots at the App Store's and Google Play's exact sizes, turns a screen
+recording into an App Store app preview, and checks the `store/` folder before you upload:
+
+```bash
+node skills/media/scripts/render.mjs store/app-store/iphone-6.3/01.html --preset app-store-iphone-6.3
+node skills/media/scripts/conform.mjs recording.mov --out store/app-store/previews/tour.mp4
+node skills/media/scripts/check-store.mjs store          # sizes, counts, alpha, length, audio
+```
+
+Rendering and capture need Playwright and FFmpeg; `conform.mjs` needs FFmpeg; the checker needs only Node.
+
 ## What's next
 
-1. `media`: explainer scenes and captured loops, OG images, and App Store and Play graphics.
-2. `app`: build screens in SwiftUI, Compose or Expo, and a jury rubric for apps.
+1. `app`: build screens in SwiftUI, Compose or Expo, and a jury rubric for apps.
 
 ## Credits
 
 `site` and `jury`, the motion engine, the QA scripts, the rubric and the calibration, and in `direct` the
 concept method, the defaults to avoid and the font library, adapt [/awwwards and /jury](https://github.com/juliobsz/skills)
-by juliobsz, under the MIT license (see [NOTICE](NOTICE)). The explainer renderer will come from
-[front-door](https://github.com/mtblck/front-door).
+by juliobsz, under the MIT license (see [NOTICE](NOTICE)). `media`'s capture and explainer renderer come
+from [front-door](https://github.com/mtblck/front-door).
 
 ## License
 

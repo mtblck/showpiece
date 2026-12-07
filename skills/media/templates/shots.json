@@ -1,0 +1,29 @@
+{
+  "url": "http://localhost:5173",
+  "viewport": { "width": 1280, "height": 800 },
+  "scale": 2,
+  "theme": "light",
+  "$login": "Delete login if the app has no sign-in. The password comes from the DEMO_PASSWORD environment variable.",
+  "login": [
+    { "goto": "/login" },
+    { "type": "input[name=email]", "text": "demo@example.com" },
+    { "type": "input[name=password]", "env": "DEMO_PASSWORD" },
+    { "click": "button[type=submit]", "until": "nav" }
+  ],
+  "redact": ["email", "token"],
+  "shots": [
+    {
+      "name": "add-item",
+      "alt": "Typing a task and pressing Add puts it at the top of the list",
+      "start": "/",
+      "setup": [{ "click": "text=Accept cookies" }],
+      "crop": "main",
+      "pad": 24,
+      "steps": [
+        { "type": "input[name=title]", "text": "Water the plants" },
+        { "click": "button:has-text('Add')", "until": "li:has-text('Water the plants')", "wait": 400 }
+      ],
+      "hold": 1500
+    }
+  ]
+}
