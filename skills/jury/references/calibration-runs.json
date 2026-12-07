@@ -1,0 +1,23 @@
+{
+  "$comment": "Calibration runs for jury estimates. Never give this file to the critic. Each run: a Site of the Day, the jury's scores from its awwwards.com page, and the critic's scores from a blind run. scripts: 'showpiece' runs set the offset; 'original' runs (juliobsz/skills' own scripts) are kept for comparison. jury: null marks a site with no published jury scores, kept only for the ranking check.",
+  "runs": [
+    { "site": "Carter Ogunsola", "url": "https://carterogunsola.com", "award": "sotd", "date": "2026-11-19", "scored": "2026-12-07", "scripts": "showpiece", "pages": 9,
+      "jury": { "overall": 7.51, "design": 7.38, "usability": 7.53, "creativity": 7.79, "content": 7.38, "dev": { "semantics": 7.4, "animations": 8.2, "accessibility": 7.0, "wpo": 7.6, "responsive": 8.0, "markup": 7.8 } },
+      "critic": { "overall": 6.6, "design": 7, "usability": 6, "creativity": 7, "content": 6, "dev": { "semantics": 6, "animations": 6, "accessibility": 5, "wpo": 5, "responsive": 6, "markup": 5 } } },
+    { "site": "Polpharma Biologics", "url": "https://www.polpharmabiologics.com/", "award": "sotd", "date": "2026-11-25", "scored": "2026-12-07", "scripts": "showpiece", "pages": 9,
+      "jury": { "overall": 7.36, "design": 7.31, "usability": 7.33, "creativity": 7.56, "content": 7.27, "dev": { "semantics": 7.2, "animations": 8.0, "accessibility": 7.2, "wpo": 7.4, "responsive": 7.8, "markup": 7.2 } },
+      "critic": { "overall": 6.7, "design": 7, "usability": 6, "creativity": 7, "content": 7, "dev": { "semantics": 5, "animations": 6, "accessibility": 4, "wpo": 5, "responsive": 6, "markup": 5 } } },
+    { "site": "Santal", "url": "https://santalarch.com", "award": "sotd", "date": "2026-11-15", "scored": "2026-12-07", "scripts": "showpiece", "pages": 1,
+      "jury": { "overall": 7.25, "design": 7.42, "usability": 6.89, "creativity": 7.43, "content": 7.29, "dev": { "semantics": 6.8, "animations": 8.6, "accessibility": 7.2, "wpo": 7.6, "responsive": 7.8, "markup": 7.2 } },
+      "critic": { "overall": 5.8, "design": 7, "usability": 4, "creativity": 6, "content": 6, "dev": { "semantics": 4, "animations": 5, "accessibility": 2, "wpo": 2, "responsive": 4, "markup": 5 } } },
+    { "site": "Clinia", "url": "https://clinia.com", "award": "hm", "date": "2026-11-09", "scored": "2026-12-07", "scripts": "showpiece", "pages": 9,
+      "jury": null,
+      "critic": { "overall": 6.4, "design": 7, "usability": 5, "creativity": 7, "content": 7, "dev": { "semantics": 5, "animations": 5, "accessibility": 3, "wpo": 4, "responsive": 6, "markup": 5 } } },
+    { "site": "Maria Vasilyeva portfolio", "url": "https://mariavasilyeva.com", "award": "sotd", "date": "2026-10-09", "scored": "2026-10-15", "scripts": "original",
+      "jury": { "overall": 7.28, "design": 7.31, "usability": 7.02, "creativity": 7.56, "content": 7.33, "dev": { "semantics": 7.2, "animations": 8.0, "accessibility": 6.4, "wpo": 7.6, "responsive": 7.4, "markup": 7.0 } },
+      "critic": { "overall": 6.15, "design": 6.5, "usability": 5.0, "creativity": 7.0, "content": 6.5, "dev": { "semantics": 4, "animations": 6.5, "accessibility": 3, "wpo": 6.5, "responsive": 5, "markup": 6.5 } } },
+    { "site": "LPAS architecture studio", "url": "https://lpas.com", "award": "sotd", "date": "2026-10-10", "scored": "2026-10-15", "scripts": "original",
+      "jury": { "overall": 7.24, "design": 7.19, "usability": 7.19, "creativity": 7.31, "content": 7.5, "dev": { "semantics": 7.8, "animations": 8.0, "accessibility": 7.0, "wpo": 7.6, "responsive": 7.4, "markup": 7.2 } },
+      "critic": { "overall": 6.1, "design": 6.5, "usability": 5.5, "creativity": 6.5, "content": 5.5, "dev": { "semantics": 5, "animations": 5, "accessibility": 4, "wpo": 3.5, "responsive": 6, "markup": 4.5 } } }
+  ]
+}
