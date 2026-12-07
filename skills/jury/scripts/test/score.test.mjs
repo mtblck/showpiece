@@ -86,3 +86,31 @@ test('CLI prints both lines and writes scores.json', () => {
   const bad = spawnSync(process.execPath, [script, dir, '--critic', '12', '--runs', path.join(dir, 'runs.json')], { encoding: 'utf8' });
   assert.equal(bad.status, 1);
 });
+
+test('concept coverage holds Creativity at 7 when the idea shows in under 70% of frames', async () => {
+  const { conceptCoverage } = await import('../score.mjs');
+  assert.equal(conceptCoverage({ overall: 8 }), null);
+  assert.equal(conceptCoverage({ overall: 8, coverage: { frames: 0, carry: 0 } }), null);
+  assert.equal(conceptCoverage({ overall: 8, coverage: { frames: 4, carry: 5 } }), null);
+  const low = conceptCoverage({ overall: 8, creativity: 9, coverage: { frames: 10, carry: 6 } });
+  assert.deepEqual(low, { frames: 10, carry: 6, share: 0.6, capped: true, creativity: 7, overall: 7.6 });
+  const enough = conceptCoverage({ overall: 8, creativity: 9, coverage: { frames: 10, carry: 7 } });
+  assert.equal(enough.capped, false);
+  const already7 = conceptCoverage({ overall: 7, creativity: 7, coverage: { frames: 10, carry: 2 } });
+  assert.equal(already7.capped, false);
+});
+
+test('the capped overall feeds the jury estimate and the card says so', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'score-cov-'));
+  fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(report()));
+  const critic = path.join(dir, 'critic.json');
+  fs.writeFileSync(critic, JSON.stringify({ overall: 8, creativity: 9, coverage: { frames: 10, carry: 5 } }));
+  const r = spawnSync(process.execPath, [script, dir, '--critic', critic, '--json'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.coverage.overall, 7.6);
+  const text = spawnSync(process.execPath, [script, dir, '--critic', critic], { encoding: 'utf8' }).stdout;
+  assert.match(text, /Concept coverage: 5 of 10 frames \(50%\)/);
+  assert.match(text, /held at 7/);
+  assert.match(text, /critic 7\.6 \+/);
+});

@@ -73,6 +73,8 @@ without loader or GL.
    concept as **one driver module**: a single variable (scroll progress, time, pointer, chapter)
    mapped to every visual that carries the concept, so they always agree. Give it an idle
    input so the concept keeps a small motion going at rest. See `references/patterns.md`.
+   Build every section from its row in the concept card's **Carries** map, not only the hero:
+   a section with no carrier is a gap in the plan, so go back to `DESIGN.md` and give it one.
    Build the signature's touch version from the concept card at the same time, behind
    `@media (hover: none)` or a pointer check, and the phone composition for every section
    (`references/layout.md` "Mobile composition", `references/mobile-web.md`).
@@ -144,6 +146,10 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
   same brief, from the screenshots alone and before rereading `DESIGN.md`.
 - Treat the critic's fix list as the work for the next pass. If the critic's one-line reading
   of the idea doesn't match the Concept Card, the concept doesn't come through on screen.
+- Keep every pass's fix list. A fix that comes back in a second pass goes first in the next
+  one, ahead of cheaper fixes, even when it's the biggest change on the list: it is what holds
+  the score. Frames the coverage table marks as not carrying the idea count as one such fix,
+  and so does concept coverage under 70% in `score.mjs`.
   That's a Creativity problem to fix in the site, not in the critic's reading. Don't argue a
   score up; dispute one only by pointing to a screenshot the critic misread.
 - Repeat until you have:
@@ -159,6 +165,7 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
   - no audit WARNs about zoom, safe areas or `100vh` heroes (`references/mobile-web.md`)
   - smooth FPS
   - every critic score at 8 or above, with concrete evidence
+  - concept coverage at 70% or more of frames (`score.mjs` with the critic's JSON)
 - Final pass: "remove one accessory". Cut the weakest decorative effect. Hover, press and
   focus feedback are not accessories; restyle them, never cut them.
 

@@ -21,7 +21,7 @@ if (!existsSync(root) || !statSync(root).isDirectory()) {
 }
 const findings = []
 const add = (level, rule, message, file) => findings.push({ level, rule, message, file: file ? relative(root, file) : undefined })
-const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0 }
+const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, carries: 0 }
 
 // ---- DESIGN.md ----
 const designPath = join(root, 'DESIGN.md')
@@ -66,6 +66,23 @@ if (design) {
   for (const f of cardFields) if (empty(field(card, f))) add('error', 'concept-card', `The concept card has no "${f}:"`, designPath)
   if (summary.platforms.some((p) => p !== 'web') && empty(field(card, 'Signature on touch'))) {
     add('error', 'concept-card', 'The brief names a touch platform but the concept card has no "Signature on touch:". Design the touch version of the signature; never drop it on phones', designPath)
+  }
+
+  // The Carries map: every section or screen, and how the concept shows up there.
+  const carries = section('Carries')
+  if (carries === null) {
+    add('error', 'carries', 'DESIGN.md has no "## Carries" map: name every section or screen in Composition and how the concept shows up there. A concept that only lives in the hero is a style', designPath)
+  } else {
+    const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
+    const tableRows = carries.split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l)).slice(1).map(cells)
+    const filled = tableRows.filter((r) => r[0] && !empty(r[1]))
+    summary.carries = filled.length
+    for (const r of tableRows) if (r[0] && empty(r[1])) add('error', 'carries', `"${r[0]}" carries nothing in the Carries map: give it a layout, component, motion, copy or image move from the concept`, designPath)
+    if (tableRows.length < 3) add('warn', 'carries', 'The Carries map has fewer than three sections or screens: list every one in Composition', designPath)
+    const heroOnly = /hero|first screen|above the fold|splash|landing|intro/i
+    if (filled.length && filled.every((r) => heroOnly.test(r[0]))) add('error', 'carries', 'Only the hero carries the concept in the Carries map: give every later section its own carrier', designPath)
+    const systemOnly = /^(palette|colou?rs?|type|typography|fonts?|accent|tokens?)(\s*(,|and|\+)\s*(palette|colou?rs?|type|typography|fonts?|accent|tokens?))*$/i
+    for (const r of filled) if (r[2] && systemOnly.test(r[2])) add('warn', 'carries', `"${r[0]}" is carried by ${r[2]} alone: palette and type carry the system, not the idea`, designPath)
   }
 
   const concepts = section('Concepts') ?? ''

@@ -40,6 +40,11 @@ Both scripts need Node 18+ and nothing else.
 3. **Concept card.** Idea, anchor, metaphor, signature, **signature on touch**, emotion, motion
    verb, screenshot. The touch signature is designed, not removed: a phone visitor or an app
    user gets the idea through a thumb.
+   Then the **Carries** map: every section or screen you plan, and how the concept shows up
+   there (a layout, a component, a motion, a copy device, an image). Palette and type don't
+   count. If a section has nothing, change the section or find its move now, before the build:
+   the jury's critic marks every frame that doesn't carry the idea, and Creativity stays at 7
+   while under 70% do.
 4. **System.** Palette by role (with dark values if the brief needs both modes), type roles and
    scale, grid and rhythm for web and native, one radius rule, and the motion language: curves,
    springs, idle state, reduced motion and, for native, haptics. Write it into `DESIGN.md` from

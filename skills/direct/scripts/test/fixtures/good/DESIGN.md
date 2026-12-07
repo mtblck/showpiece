@@ -36,6 +36,14 @@ Pick: A, because the waterline is the answer to the job and needs no explanation
 - Motion verb: rise and settle like water
 - Screenshot: the waterline cutting the hour numerals at slack water
 
+## Carries
+
+| Section or screen | How the concept shows up | Through |
+|---|---|---|
+| Today (first screen) | the waterline crosses the whole screen at the current height | layout, motion |
+| Week ahead | each day is a narrow staff with that day's high and low marked | component |
+| Swim times | safe windows read as the band between two waterlines | layout, copy |
+
 ## System
 
 ### Palette
