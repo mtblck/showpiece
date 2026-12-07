@@ -118,7 +118,7 @@ Estimate, not affiliated with Awwwards. <Independent critic | Self-score>, from 
 
 **The idea, as the critic read it:** one sentence
 **Critic overall: 6.2** (0.4 Design + 0.3 Usability + 0.2 Creativity + 0.1 Content, on the critic's strict scale)
-**Jury estimate: about 7.3** (critic + 1.1, measured on two recent Sites of the Day)
+**Jury estimate: about 7.2** (critic + 1.0, measured on three recent Sites of the Day; it can't tell an Honorable Mention from a winner on its own)
 **Band, from the estimate:** below Honorable Mention (under 6.5) | Honorable Mention range (6.5 to 7.1) | Site of the Day range (7.2 and up)
 
 | Criterion | Score | Evidence |
@@ -148,7 +148,7 @@ Mobile LCP and CLS, loader time, FPS, serious axe violations, overflow, `noHover
 Not scored: anything stills can't show (how motion feels, sound).
 ```
 
-Take the offset for the jury estimate from `references/calibration.md` (the 1.1 above is the
+Take the offset for the jury estimate from `references/calibration.md` (the 1.0 above is the
 offset when this was written) and follow its rules: the critic's own numbers stay as scored, and
 the developer areas get no jury estimate.
 

@@ -44,6 +44,9 @@ been built or run on a device yet.
   zoom, toolbar-safe heights, safe areas, touch and tap latency. (#2)
 - `jury` skill: scores any website the way an Awwwards jury would, from screenshots and measurements alone,
   with a jury estimate and a ranked fix list. (#2)
+- The jury estimate is calibrated on Showpiece's own runs: three Sites of the Day from November 2026,
+  where the critic scored 1.0 below the real jury on average. `shoot.mjs --nav` no longer loses the rest
+  of a page's evidence when the page after navigating, or going back, is slow to screenshot. (#5)
 - `shoot.mjs` also shoots a 360 px phone (`s-*`) and a phone in landscape (`l-*`), reports overflow and
   whether the headline shows on the first landscape screen, and times up to three in-place taps on the
   throttled phone as a lab stand-in for INP (`mobile.vitals.inpMs`). (#2)

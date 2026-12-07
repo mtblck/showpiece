@@ -520,11 +520,12 @@ async function shootPage(browser, axeSource, url, out) {
         await shot(page, 'd-90-transition-c');
         await page.waitForURL((u) => u.pathname.startsWith(href.replace(/\/$/, '')), { timeout: 8000 }).catch(() => report.errors.push(`[nav] did not reach ${href}`));
         await page.waitForTimeout(2200);
-        await shot(page, 'd-91-after-nav');
+        // A slow page after navigating must not cost the rest of the run (phone, keyboard, reduced motion).
+        await shot(page, 'd-91-after-nav').catch((e) => report.notes.push(`--nav: no d-91 shot (${e.message.split('\n')[0]})`));
         report.desktop.nav = { href, scrollYAfter: await page.evaluate(() => scrollY), title: await page.title() };
         await page.goBack({ timeout: 10000 }).catch(() => report.notes.push('--nav: going back did not finish loading within 10 s'));
         await page.waitForTimeout(2500);
-        await shot(page, 'd-92-back');
+        await shot(page, 'd-92-back').catch((e) => report.notes.push(`--nav: no d-92 shot after going back (${e.message.split('\n')[0]})`));
       }
     }
     await ctx.close();
