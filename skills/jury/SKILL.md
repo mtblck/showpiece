@@ -86,7 +86,8 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
   collection) plus the 404. For each: desktop at 1440, a phone at 390 throttled to a mid-range
   device (4x CPU, slow 4G) with up to three in-place taps timed, a 360 px phone, a phone in
   landscape and reduced motion. The home page also gets keyboard focus, rest/hover pairs for
-  pointer targets, idle motion and page-transition frames, since those mostly test site-wide
+  pointer targets, idle motion, and motion strips (timed frames of the intro, a scroll and the
+  page transition), since those mostly test site-wide
   parts (`--full` runs them on every page). Pages are shot three at a time (`--parallel`), then
   each throttled phone pass runs alone so its timings hold. On a 7-page test site that took
   3.7 minutes, against 10 before; a heavy live site takes longer.

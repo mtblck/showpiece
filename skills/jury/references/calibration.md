@@ -40,6 +40,9 @@ Also scored: Clinia (clinia.com, Honorable Mention, Nov 9 2026), critic overall 
 Creativity 7, Content 7). Awwwards publishes jury scores only on Site of the Day pages; an Honorable
 Mention's page shows community votes, so there is no jury number to compare it with.
 
+The motion strips (`d-80`, `d-81`, `d-90-transition`) came after these runs. The critic now
+sees how motion plays, which should narrow the Animations gap (2.6); re-run calibration to measure it.
+
 ## Earlier runs (the original author's, Oct 15 2026)
 
 Scored by the author of /jury (juliobsz/skills) with its own scripts, a week after each award.

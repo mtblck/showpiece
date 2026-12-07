@@ -41,7 +41,8 @@ estimate.
 1. Screenshot the hero. Is the static frame strong on its own?
 2. Throttle (4x CPU, slow 4G). Does it still paint quickly and hold its frame rate? `shoot.mjs`
    runs its mobile pass this way: read `mobile.vitals` and `mobile.scrollFps`.
-3. Watch the transitions between states, not just between pages.
+3. Watch the transitions between states, not just between pages: read the motion strips frame
+   by frame, with their times.
 4. Toggle reduced motion. Is the site complete and calm?
 5. Open it at phone width, at 360 px and held sideways. Is it designed, or squished? Does the
    headline still show on the first landscape screen?
@@ -87,7 +88,7 @@ is a Semantics/SEO risk, not a missing element.
 | Area | Evidence | An 8 needs |
 |---|---|---|
 | Semantics/SEO | audit: lang, one `<h1>`, heading order, `<main>`, titles, descriptions, canonical, robots, sitemap, JSON-LD, 404 status | 0 audit FAILs in the area, a unique title and description per page, a real 404 |
-| Animations/Transitions | `d-90`..`d-92` frames, `h-*` pairs, `hover`, `desktop.idleMotion`, `scrollFps` | a continuous transition between pages, no primary target in `noHoverChange` or a text-color-only `colorOnly`, smooth scroll |
+| Animations/Transitions | the motion strips `d-80-motion-intro`, `d-81-motion-scroll` and `d-90-transition` (timed frames, with `motion.*.changed` per frame), `d-91`, `d-92`, `h-*` pairs, `hover`, `desktop.idleMotion`, `scrollFps` | an intro and reveals that build in clear steps and finish, a continuous transition between pages, no primary target in `noHoverChange` or a text-color-only `colorOnly`, smooth scroll |
 | Accessibility | `a11y` (axe), `keyboard`, `k-*` and `r-*` frames, `reduced.hiddenText`, `reduced.moving` | 0 serious or critical axe violations, a skip link first, every focus stop visible, `hiddenText` 0, nothing still moving under reduced motion |
 | WPO | `mobile.vitals` (LCP, CLS, `inpMs`), `mobile.loaderMs` (null: no `#loader` element, which doesn't rule out a loading screen; check `d-00-firstpaint`), `desktop.settledMs` and `mobile.settledMs`, `mobile.loadMs`, `mobile.scrollFps`, the audit's heaviest-page line | throttled mobile LCP under 2.5 s, CLS under 0.05, `inpMs` under 200 ms when taps were measured, a loader or intro done within 2.6 s, JS under 300 KB gzipped, a page under 3 MB. `loadMs` is when the last asset arrived, not when visitors could read: judge waiting by LCP and the loader |
 | Responsive | `m-*`, `s-*` (360 px) and `l-*` (landscape) frames, `overflowX` and `offenders` in `mobile`, `small` and `landscape`, `smallTargets`, `landscape.h1Visible`, the audit's zoom, safe-area and `100vh` lines | no overflow at any phone size, tap targets of at least 24 px, zoom allowed, no full-screen block cut by the phone's toolbar, a phone layout composed rather than squished |
@@ -113,6 +114,10 @@ Screenshots: <absolute path to .shots/>. Each page has its own folder with a rep
              summary.json gives an overview. Prefixes: d- desktop 1440, m- phone 390,
              s- phone 360, l- phone in landscape 844 x 390,
              r- reduced motion, k- keyboard focus, d-90..92 page transition and back.
+             d-80-motion-intro, d-81-motion-scroll, d-90-transition: strips of
+             timed frames (the label gives the time and how much changed), so you
+             can judge how the motion plays, not only where it lands. Read the
+             times: frames cluster where things change.
              h-NN-rest / h-NN-hover: one pointer target, clipped at the same
              coordinates, at rest and under the pointer (report.json hover.targets
              names each target, says whether it is primary and lists what changed).

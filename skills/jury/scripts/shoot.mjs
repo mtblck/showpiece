@@ -16,6 +16,9 @@
 // site-wide parts); --full runs them on every page. Pages are shot --parallel at a time (3), and
 // then each page's throttled phone pass runs alone, so its timings aren't skewed by the others.
 // --quick crawls only the home page and the 404.
+// Motion (home page of a crawl, or the one page): frame strips of the intro from navigation, a
+// wheel scroll and, with --nav, the page transition, each one PNG of timed frames the critic can
+// read, plus how much of the screen changed between frames. --no-motion skips it.
 // Read every PNG it writes.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -38,6 +41,7 @@ const crawl = args.includes('--crawl') || quick;
 const full = args.includes('--full');
 const parallel = Math.max(1, Math.min(6, parseInt(opt('parallel', '3'), 10) || 1));
 const throttle = !args.includes('--no-throttle');
+const motionOn = !args.includes('--no-motion');
 
 // axe-core from the project, else a pinned CDN copy checked against its hash (the same file as in
 // the npm tarball), so runs are reproducible and a changed file is never run; without either the
@@ -431,6 +435,63 @@ async function hover(page, save) {
   };
 }
 
+// Records frames for `ms` while `act` runs, as small JPEGs with their time from `t0`. Screenshots
+// take what they take, so frames are as close as the machine allows, about 8 to 12 a second.
+async function frames(page, ms, t0, act = null) {
+  const out = [];
+  const end = Date.now() + ms;
+  const acting = act ? act() : null;
+  while (Date.now() < end) {
+    const t = Date.now() - t0;
+    const buf = await page.screenshot({ type: 'jpeg', quality: 60, scale: 'css' }).catch(() => null);
+    if (buf) out.push({ t, buf });
+  }
+  await acting;
+  return out;
+}
+
+// One PNG of up to `n` frames, 4 across, each labeled with its time and how much of the screen
+// changed since the previous kept frame. Frames are spread by how much changed, not by time, so a
+// 0.9 s entrance inside a 4 s recording gets most of the cells; with nothing changing, by time.
+// Drawn on a blank scratch page.
+async function strip(scratch, recorded, n = 12, cellW = 480) {
+  const every = Math.max(1, Math.ceil(recorded.length / 60));
+  const all = recorded.filter((_, i) => i % every === 0 || i === recorded.length - 1);
+  const cum = [0];
+  for (let i = 1; i < all.length; i++) cum.push(cum[i - 1] + await pxDiff(scratch, all[i - 1].buf, all[i].buf));
+  const total = cum.at(-1);
+  const k = Math.min(n, all.length);
+  const idx = new Set([0, all.length - 1]);
+  for (let j = 1; idx.size < k && j < k - 1; j++) {
+    const target = total > 0.005 ? (total * j) / (k - 1) : null;
+    idx.add(target === null ? Math.round((j * (all.length - 1)) / (k - 1)) : cum.findIndex((c) => c >= target));
+  }
+  for (let i = 1; idx.size < k && i < all.length; i++) idx.add(i);
+  const picked = [...idx].sort((a, b) => a - b).map((i) => all[i]);
+  const changes = [0];
+  for (let i = 1; i < picked.length; i++) changes.push(await pxDiff(scratch, picked[i - 1].buf, picked[i].buf));
+  const b64 = await scratch.evaluate(async ([frames, cellW]) => {
+    const imgs = await Promise.all(frames.map(async (f) => { const i = new Image(); i.src = `data:image/jpeg;base64,${f.b64}`; await i.decode(); return i; }));
+    const cellH = Math.round(cellW * imgs[0].height / imgs[0].width);
+    const cols = 4, rows = Math.ceil(imgs.length / cols), label = 22, gap = 6;
+    const c = new OffscreenCanvas(cols * (cellW + gap) + gap, rows * (cellH + label + gap) + gap);
+    const x = c.getContext('2d');
+    x.fillStyle = '#111'; x.fillRect(0, 0, c.width, c.height);
+    x.font = '14px monospace'; x.textBaseline = 'middle';
+    imgs.forEach((img, i) => {
+      const cx = gap + (i % cols) * (cellW + gap), cy = gap + Math.floor(i / cols) * (cellH + label + gap);
+      x.fillStyle = '#eee';
+      x.fillText(`${(frames[i].t / 1000).toFixed(2)} s   changed ${(frames[i].change * 100).toFixed(1)}%`, cx + 4, cy + label / 2);
+      x.drawImage(img, cx, cy + label, cellW, cellH);
+    });
+    const blob = await c.convertToBlob({ type: 'image/png' });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }, [picked.map((f, i) => ({ t: f.t, b64: f.buf.toString('base64'), change: changes[i] })), cellW]);
+  return { png: Buffer.from(b64, 'base64'), times: picked.map((f) => f.t), changes: changes.map((c) => Math.round(c * 1000) / 1000) };
+}
+
 // `desktop`: every pass except the throttled phone; `mobile`: the throttled phone; `extras`: the
 // keyboard, hover and --nav passes. A crawl calls this twice per page: first without the phone (in
 // parallel with other pages), then with only the phone, passing the first call's report.
@@ -525,12 +586,14 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
       }
       if (!href) report.notes.push(`--nav: no link to another page could be clicked (tried ${links.map((l) => l.path).join(', ') || 'none found'})`);
       if (href) {
-        await page.waitForTimeout(300);
-        await shot(page, 'd-90-transition-a');
-        await page.waitForTimeout(400);
-        await shot(page, 'd-90-transition-b');
-        await page.waitForTimeout(500);
-        await shot(page, 'd-90-transition-c');
+        // The transition as a strip of timed frames from the click (d-90-transition.png).
+        const tr = await frames(page, 1600, Date.now());
+        if (tr.length >= 2) {
+          const scratch = await ctx.newPage();
+          const st = await strip(scratch, tr).finally(() => scratch.close());
+          save('d-90-transition', st.png);
+          report.motion = { ...report.motion, transition: { frames: tr.length, spanMs: tr.at(-1).t - tr[0].t, times: st.times, changed: st.changes } };
+        }
         await page.waitForURL((u) => u.pathname.startsWith(href.replace(/\/$/, '')), { timeout: 8000 }).catch(() => report.errors.push(`[nav] did not reach ${href}`));
         await page.waitForTimeout(2200);
         // A slow page after navigating must not cost the rest of the run (phone, keyboard, reduced motion).
@@ -573,6 +636,34 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     report.desktop.idleMotion = idleMotion;
     report.desktop.idleAt = idleAt;
     report.hover = h;
+    await ctx.close();
+  }
+
+  // Motion: the intro as it plays from navigation, then a wheel scroll, as frame strips.
+  if (doDesktop && extras && motionOn) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const scratch = await ctx.newPage();
+    watch(page, 'motion');
+    try {
+      const t0 = Date.now();
+      await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
+      const intro = await frames(page, 4000, t0);
+      await page.waitForFunction(loaderGone, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(introWait(1000));
+      await page.mouse.move(720, 450);
+      const s0 = Date.now();
+      const scroll = await frames(page, 2600, s0, async () => { for (let i = 0; i < 16; i++) { await page.mouse.wheel(0, 110); await page.waitForTimeout(90); } });
+      report.motion = { ...report.motion };
+      for (const [name, file, all] of [['intro', 'd-80-motion-intro', intro], ['scroll', 'd-81-motion-scroll', scroll]]) {
+        if (all.length < 2) { report.notes.push(`motion: too few ${name} frames to make a strip`); continue; }
+        const st = await strip(scratch, all);
+        save(file, st.png);
+        report.motion[name] = { frames: all.length, spanMs: all.at(-1).t - all[0].t, times: st.times, changed: st.changes };
+      }
+    } catch (e) {
+      report.notes.push(`motion: skipped (${e.message.split('\n')[0]})`);
+    }
     await ctx.close();
   }
 
