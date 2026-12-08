@@ -31,6 +31,9 @@ version with the date and bumps `plugin.json` to match.
 - `shoot.mjs --phase desktop|phone` splits a crawl so several sites can share a machine without skewing the
   phone timings. (#17)
 
+- `calibrate.mjs critic` scores every shot site with several fresh, blind critics side by side through
+  headless Claude Code, keeps each pass with its model, time and tokens, reuses passes until the evidence
+  or the brief changes, and with `--apply` writes them into the runs file. (#19)
 - `pack.mjs` (on trial) lays a crawl's frames out on labeled contact sheets, about a fifth as many images
   for the critic to open, with the measurements beside them. It isn't yet measured against full frames. (#18)
 - `dev.mjs` scores Semantics/SEO, WPO and Markup/Meta-data from the audit and the throttled phone, the same

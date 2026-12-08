@@ -140,7 +140,14 @@ Neither file goes to the critic.
    `verify.mjs` found: a bot wall, an error page, a blank hero), its seconds, and a hash of the capture
    scripts and of the evidence. A failed site gets one more try; `--resume` skips what is already shot with
    the same scripts, so a batch that stops can be started again. Only score sites marked shot.
-3. Score it with one fresh critic, given only the critic brief and that folder, as in step 4 of the skill.
+3. Score it. `node $SKILL/scripts/calibrate.mjs critic --passes 3 --parallel 4 --apply` runs three fresh,
+   blind critics on every site the manifest marks shot, four at a time, through headless Claude Code
+   (`claude -p`, so it needs a machine where Claude Code is signed in; a cloud session's container isn't).
+   Each critic works inside the site's folder with a copy of the rubric and the same brief the skill uses,
+   and can't see the runs file or this one. Passes are kept in `<host>/critics/` with their model, seconds
+   and tokens, and reused until the evidence or the brief changes. `--pack` scores from a critic pack;
+   `--apply` writes the passes into the runs file. Without the CLI, score each site with a fresh critic as
+   in step 4 of the skill.
 4. Add the run to `calibration-runs.json` with the jury's scores, the critic's scores, the date scored, and
    `"scripts": "showpiece"`. Record `"model"` (the model that scored it: an offset measured with one model
    doesn't carry to the next) and, when you have them, `"rubric"` and `"shoot"` versions. For several blind

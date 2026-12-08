@@ -174,7 +174,8 @@ too. Do not suggest a new concept; judge the one on screen. End with one line of
 
 `node scripts/pack.mjs <shots> --audit <audit.txt>` lays the same frames out on labeled contact
 sheets, about a fifth as many images to open. Use the brief above with these two lines in place of
-its `Screenshots:` and `Audit:` lines, and nothing else changed:
+its `Screenshots:` and `Audit:` lines, and step 1 opening "every sheet and every full-size frame in
+the pack" instead of every screenshot:
 
 ```
 Pack:        <absolute path to the pack folder>. Start with index.md: it lists every sheet and
