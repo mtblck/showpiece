@@ -94,3 +94,26 @@ test('--nav: the transition strip starts on the page being left', { skip: playwr
     server.close()
   }
 })
+
+test('--phase desktop then --phase phone leaves the same evidence as one crawl', { skip: playwright ? false : 'Playwright is not installed here', timeout: 300000 }, async () => {
+  const server = await serve(join(here, 'fixtures', 'mobile'), 0)
+  const out = mkdtempSync(join(tmpdir(), 'jury-phase-'))
+  const shoot = (phase) => new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${server.address().port}/`, '--quick', '--out', out, '--hovers', '0', '--steps', '1', '--no-throttle', '--no-motion', '--phase', phase], { timeout: 140000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))))
+  try {
+    await shoot('desktop')
+    assert.ok(existsSync(join(out, 'home', 'd-01-hero.png')))
+    assert.equal(existsSync(join(out, 'home', 'm-01-hero.png')), false, 'no phone frames after the desktop phase')
+    assert.equal(JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8')).length, 2)
+    await shoot('phone')
+    assert.ok(existsSync(join(out, 'home', 'd-01-hero.png')), 'the desktop frames are kept')
+    assert.ok(existsSync(join(out, 'home', 'm-01-hero.png')))
+    const r = JSON.parse(readFileSync(join(out, 'home', 'report.json'), 'utf8'))
+    assert.equal(typeof r.desktop.title, 'string')
+    assert.ok(r.mobile.vitals && r.small && r.keyboard, 'one report holds both phases')
+    const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'))
+    assert.deepEqual(summary.map((p) => p.page), ['home', '404'])
+    assert.ok(summary.every((p) => !p.shootFailed && !p.phoneFailed))
+  } finally {
+    server.close()
+  }
+})

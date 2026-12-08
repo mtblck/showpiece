@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, compute, markdown, replaceBlock, criticOf, estimate } from '../calibrate.mjs';
+import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -69,7 +69,8 @@ test('CLI: report --write, shoot --dry-run, and a bad file', () => {
 
   const dry = spawnSync(process.execPath, [script, 'shoot', runs, '--only', 'b.example', '--dry-run', '--out', dir], { encoding: 'utf8' });
   assert.equal(dry.status, 0, dry.stderr);
-  assert.match(dry.stdout, /shoot\.mjs https:\/\/b\.example\/ --crawl --nav --out/);
+  assert.match(dry.stdout, /shoot\.mjs https:\/\/b\.example\/ --crawl --nav --out \S+ --phase desktop/);
+  assert.match(dry.stdout, /--phase phone/);
   assert.doesNotMatch(dry.stdout, /a\.example/);
   assert.equal(fs.existsSync(path.join(dir, 'b.example')), false);
 
@@ -129,4 +130,70 @@ test('the report says so when the estimate does no better than the mean jury sco
   assert.ok(r.error.offset > r.error.mean);
   assert.match(markdown(r), /says little about where a winner falls among winners/);
   assert.equal(r.ranking.pairs, 3);
+});
+
+// A 2 x 2 PNG in two colors, so the evidence check sees a frame with something on it.
+const HERO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP8z8Dwn4GBgYmBgQEADRMCAchVdWYAAAAASUVORK5CYII=', 'base64');
+
+// A stand-in for shoot.mjs and audit.mjs: writes the files a real run leaves, and records the order.
+function fakeExec(calls, { failOnce = new Set(), wall = new Set() } = {}) {
+  const failed = new Set();
+  return async (args) => {
+    const script = path.basename(args[0]);
+    const url = args[1];
+    const host = new URL(url).hostname;
+    if (script === 'audit.mjs') { calls.push(`audit ${host}`); return { status: 1, stdout: 'FAIL something\n', stderr: '' }; }
+    const shots = args[args.indexOf('--out') + 1];
+    const phase = args[args.indexOf('--phase') + 1];
+    calls.push(`${phase} ${host}`);
+    if (phase === 'desktop' && failOnce.has(host) && !failed.has(host)) { failed.add(host); return { status: 1, stdout: '', stderr: 'net::ERR_TIMED_OUT' }; }
+    await new Promise((r) => setTimeout(r, 5));
+    fs.mkdirSync(path.join(shots, 'home'), { recursive: true });
+    fs.writeFileSync(path.join(shots, 'summary.json'), JSON.stringify([{ page: 'home' }, { page: '404' }]));
+    fs.writeFileSync(path.join(shots, 'home', 'report.json'), JSON.stringify({ url, failed: [], desktop: { title: wall.has(host) ? 'Just a moment...' : 'A site', h1: [] } }));
+    fs.writeFileSync(path.join(shots, 'home', 'd-01-hero.png'), HERO);
+    return { status: 0, stdout: '', stderr: '' };
+  };
+}
+
+test('a batch shoots desktops side by side, phones alone, and keeps a manifest', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-'));
+  const runs = ['a', 'b', 'c'].map((s) => run(s, 'sotd', scores(7, 7), scores(6, 5)));
+  const calls = [];
+  const m = await runBatch({ runs, out, sites: 2, exec: fakeExec(calls, { failOnce: new Set(['b.example']), wall: new Set(['c.example']) }), log: () => {} });
+  assert.equal(m.sites['a.example'].state, 'shot');
+  assert.equal(m.sites['b.example'].state, 'shot', 'a failed site gets one more try');
+  assert.equal(m.sites['c.example'].state, 'unscorable');
+  assert.match(m.sites['c.example'].problems[0], /bot challenge/);
+  assert.equal(m.sites['a.example'].pages, 2);
+  assert.match(m.sites['a.example'].evidence, /^[0-9a-f]{12}$/);
+  assert.equal(fs.readFileSync(path.join(out, 'a.example', 'audit.txt'), 'utf8'), 'FAIL something\n');
+  // No desktop pass starts once the first phone pass of a round has begun.
+  const firstPhone = calls.findIndex((c) => c.startsWith('phone'));
+  const lastDesktopOfRound = calls.lastIndexOf('desktop c.example');
+  assert.ok(lastDesktopOfRound < firstPhone, calls.join(', '));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')).sites, m.sites);
+
+  // --resume leaves what was shot with the same scripts alone; without it everything runs again.
+  const again = [];
+  await runBatch({ runs, out, resume: true, exec: fakeExec(again), log: () => {} });
+  assert.deepEqual(again, []);
+  await runBatch({ runs: runs.slice(0, 1), out, exec: fakeExec(again), log: () => {} });
+  assert.deepEqual(again, ['desktop a.example', 'audit a.example', 'phone a.example']);
+  // The evidence hash follows the reports, not the folder's dotfiles.
+  const before = evidenceHash(path.join(out, 'a.example'));
+  fs.writeFileSync(path.join(out, 'a.example', '.note'), 'x');
+  assert.equal(evidenceHash(path.join(out, 'a.example')), before);
+  fs.writeFileSync(path.join(out, 'a.example', 'audit.txt'), 'changed');
+  assert.notEqual(evidenceHash(path.join(out, 'a.example')), before);
+});
+
+test('a site that fails twice stays failed, with the reason', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-'));
+  const calls = [];
+  const exec = async (args) => { calls.push(path.basename(args[0])); return { status: 1, stdout: '', stderr: 'boom\nlast line' }; };
+  const m = await runBatch({ runs: [run('a', 'sotd', scores(7, 7), scores(6, 5))], out, exec, log: () => {} });
+  assert.equal(m.sites['a.example'].state, 'failed');
+  assert.equal(m.sites['a.example'].error, 'shoot.mjs: last line');
+  assert.equal(calls.length, 2);
 });

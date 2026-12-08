@@ -129,9 +129,12 @@ Neither file goes to the critic.
    awwwards.com page lists the jury scores. Honorable Mentions have no published jury scores, so they only
    count toward the ranking check (`"jury": null`).
 2. Shoot it: `node $SKILL/scripts/calibrate.mjs shoot --only <host>` runs `shoot.mjs --crawl --nav` and
-   `audit.mjs` into `.jury/calibration/<host>/`. Leave out `--only` to re-shoot every run in the file, one
-   site at a time. A full crawl took 7 to 33 minutes a site on a Mac before the parallel
-   crawl, which cut a local benchmark site from 605 s to 222 s.
+   `audit.mjs` into `.jury/calibration/<host>/`. Leave out `--only` to shoot every run in the file: two
+   sites side by side (`--sites`, up to 4), then each site's throttled phone passes alone so their timings
+   hold. `manifest.json` in the output folder records each site as shot, failed or unscorable (what
+   `verify.mjs` found: a bot wall, an error page, a blank hero), its seconds, and a hash of the capture
+   scripts and of the evidence. A failed site gets one more try; `--resume` skips what is already shot with
+   the same scripts, so a batch that stops can be started again. Only score sites marked shot.
 3. Score it with one fresh critic, given only the critic brief and that folder, as in step 4 of the skill.
 4. Add the run to `calibration-runs.json` with the jury's scores, the critic's scores, the date scored, and
    `"scripts": "showpiece"`. Record `"model"` (the model that scored it: an offset measured with one model

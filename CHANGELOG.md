@@ -23,6 +23,14 @@ version with the date and bumps `plugin.json` to match.
   site left out of the fit, beside the miss from answering the mean jury score for every site, the swing
   between passes, the share of sites ranked in award order, and the gap on fresh against old captures. (#16)
 
+- `calibrate.mjs shoot` runs as a batch: `--sites` shoots up to four sites side by side and then times each
+  throttled phone alone, a manifest records every site as shot, failed or unscorable with its timings,
+  a failed site gets one more try, and `--resume` picks up a batch that stopped. (#17)
+- `verify.mjs` checks that a shots folder holds a real site before anyone scores it: bot challenges, login
+  walls, error pages, a blank hero, or every page failing. (#17)
+- `shoot.mjs --phase desktop|phone` splits a crawl so several sites can share a machine without skewing the
+  phone timings. (#17)
+
 ### Changed
 
 - The critic scores in half points, so one category no longer moves the overall by 0.4 on its own. (#16)

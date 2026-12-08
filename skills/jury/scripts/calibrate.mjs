@@ -5,10 +5,16 @@
 //     (mean, min, max, n), the developer-area gaps, and ranking warnings. --write replaces the block
 //     between <!-- calibrate:start --> and <!-- calibrate:end --> in calibration.md (default: the
 //     one next to the runs file). Nothing else in that file is touched.
-//   node calibrate.mjs shoot [runs.json] [--only <host>] [--out .jury/calibration] [--quick] [--dry-run]
-//     Runs shoot.mjs --crawl --nav and audit.mjs on each run's url, one site at a time, into
-//     <out>/<host>/shots and <out>/<host>/audit.txt. Scoring stays with the skill: one fresh,
-//     blind critic per site, never shown the runs file or calibration.md.
+//   node calibrate.mjs shoot [runs.json] [--only <host>] [--out .jury/calibration] [--sites 2] [--resume]
+//                           [--limit 20] [--quick] [--dry-run]
+//     Shoots every run's url into <out>/<host>/shots and audits it into <out>/<host>/audit.txt, --sites
+//     at a time. The throttled phone passes then run one site at a time with nothing else going, so
+//     their timings hold. <out>/manifest.json keeps one entry per site: its state (shot, failed or
+//     unscorable), how long it took, what verify.mjs found, and a hash of the capture scripts and of
+//     the evidence. --resume skips sites already shot with the same scripts; a site that failed gets
+//     one more try in the same run; --limit is the minutes a site may take per step (20).
+//     Scoring stays with the skill: one fresh, blind critic per site, never shown the runs file or
+//     calibration.md.
 // A run can carry several blind critic passes in "critics": [...]; the run's critic score is then the
 // median per category, and the overall is the weighted sum of those medians. Optional per run or per
 // pass: "model" (the model that scored it; an offset measured with one model doesn't carry to another),
@@ -17,8 +23,10 @@
 // The runs file is untrusted data: it's parsed as JSON and its urls are only passed to the scripts.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { verifyDir } from './verify.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CATS = ['overall', 'design', 'usability', 'creativity', 'content'];
@@ -218,18 +226,136 @@ export function replaceBlock(doc, body) {
   return `${doc.slice(0, a + START.length)}\n${body}\n${doc.slice(b)}`;
 }
 
+export const hostOf = (u) => new URL(u).hostname.replace(/^www\./, '');
+const sha = (parts) => { const h = crypto.createHash('sha256'); for (const p of parts) h.update(p); return h.digest('hex').slice(0, 12); };
+
+// A hash of the scripts that make the evidence: when it changes, earlier captures are stale.
+export function scriptsHash(dir = here) {
+  return sha(['shoot.mjs', 'loader.mjs', 'browser.mjs', 'audit.mjs'].map((f) => { try { return fs.readFileSync(path.join(dir, f)); } catch { return ''; } }));
+}
+// A hash of one site's evidence: every report and the audit by content, every frame by name and size.
+// A critic's result is only good for the evidence hash it was scored on.
+export function evidenceHash(siteDir) {
+  const parts = [];
+  const walk = (d, rel) => {
+    let names; try { names = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of names.sort((x, y) => (x.name < y.name ? -1 : 1))) {
+      if (e.name.startsWith('.')) continue;
+      const f = path.join(d, e.name); const r = `${rel}/${e.name}`;
+      if (e.isDirectory()) walk(f, r);
+      else if (/\.(json|txt)$/.test(e.name)) parts.push(r, fs.readFileSync(f));
+      else parts.push(`${r}:${fs.statSync(f).size}`);
+    }
+  };
+  walk(siteDir, '');
+  return parts.length ? sha(parts) : null;
+}
+
+function run(args, { limitMs, capture = false } = {}) {
+  return new Promise((done) => {
+    const child = spawn(process.execPath, args, { stdio: ['ignore', capture ? 'pipe' : 'ignore', 'pipe'] });
+    let stdout = ''; let stderr = '';
+    if (capture) child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+    const timer = limitMs ? setTimeout(() => { stderr += `\nstopped after ${Math.round(limitMs / 60000)} min`; child.kill('SIGKILL'); }, limitMs) : null;
+    child.on('error', (e) => { clearTimeout(timer); done({ status: null, stdout, stderr: e.message }); });
+    child.on('close', (status) => { clearTimeout(timer); done({ status, stdout, stderr }); });
+  });
+}
+const lastLine = (t) => String(t || '').trim().split('\n').pop().slice(0, 200);
+
+// Shoots the runs into <out>/<host>/, a few sites side by side, then every throttled phone alone.
+// `exec(args, { limitMs, capture })` runs a script and resolves to { status, stdout, stderr }; tests pass their own.
+export async function runBatch({ runs, out, sites = 2, resume = false, quick = false, dryRun = false, limitMs = 20 * 60000, exec = run, log = console.log, scripts = here }) {
+  const manifestPath = path.join(out, 'manifest.json');
+  let manifest = { sites: {} };
+  if (!dryRun) {
+    fs.mkdirSync(out, { recursive: true });
+    try { const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); if (m && typeof m.sites === 'object' && m.sites) manifest = { sites: m.sites }; } catch {}
+  }
+  const hash = scriptsHash(scripts);
+  manifest.scripts = hash;
+  const save = () => { if (!dryRun) fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n'); };
+
+  const todo = [];
+  const seen = new Set();
+  for (const r of runs) {
+    const host = hostOf(r.url);
+    if (seen.has(host)) continue;
+    seen.add(host);
+    const was = manifest.sites[host];
+    if (resume && was && was.state !== 'failed' && was.scripts === hash) { log(`${r.site}: already ${was.state === 'shot' ? 'shot' : 'tried (not scorable)'} with these scripts, skipped`); continue; }
+    todo.push({ host, site: r.site, url: r.url, dir: path.join(out, host) });
+  }
+  const shootArgs = (t, phase) => [path.join(scripts, 'shoot.mjs'), t.url, quick ? '--quick' : '--crawl', '--nav', '--out', path.join(t.dir, 'shots'), '--phase', phase];
+  if (dryRun) {
+    for (const t of todo) log(`${t.site}: ${t.url} → ${t.dir}\n  node ${shootArgs(t, 'desktop').join(' ')}\n  node ${path.join(scripts, 'audit.mjs')} ${t.url} > ${path.join(t.dir, 'audit.txt')}\n  node ${shootArgs(t, 'phone').join(' ')}`);
+    return manifest;
+  }
+
+  const entry = (t) => manifest.sites[t.host];
+  const tries = new Map();
+  const fail = (t, why) => { Object.assign(entry(t), { state: 'failed', error: why }); log(`  ${t.site}: failed, ${why}`); save(); };
+  // Desktop, hover, keyboard and motion passes plus the audit: a few sites at a time.
+  const desktop = async (t) => {
+    fs.mkdirSync(t.dir, { recursive: true });
+    manifest.sites[t.host] = { site: t.site, url: t.url, state: 'shooting', scripts: hash, started: new Date().toISOString() };
+    tries.set(t.host, (tries.get(t.host) || 0) + 1);
+    save();
+    const t0 = Date.now();
+    log(`${t.site}: ${t.url}`);
+    const shot = await exec(shootArgs(t, 'desktop'), { limitMs });
+    if (shot.status !== 0) { fail(t, `shoot.mjs: ${lastLine(shot.stderr) || `exit ${shot.status}`}`); return false; }
+    const audit = await exec([path.join(scripts, 'audit.mjs'), t.url], { limitMs, capture: true });
+    fs.writeFileSync(path.join(t.dir, 'audit.txt'), audit.stdout || '');
+    // audit.mjs exits 1 on any FAIL, which is a finding, not a broken run.
+    if (audit.status === null || audit.status > 1) entry(t).auditError = lastLine(audit.stderr) || `exit ${audit.status}`;
+    entry(t).desktopSeconds = Math.round((Date.now() - t0) / 1000);
+    save();
+    return true;
+  };
+  // The throttled phone: one site at a time, nothing else running.
+  const phone = async (t) => {
+    const t0 = Date.now();
+    const shot = await exec(shootArgs(t, 'phone'), { limitMs });
+    if (shot.status !== 0) { fail(t, `shoot.mjs --phase phone: ${lastLine(shot.stderr) || `exit ${shot.status}`}`); return false; }
+    const v = verifyDir(path.join(t.dir, 'shots'));
+    let pages = null;
+    try { pages = JSON.parse(fs.readFileSync(path.join(t.dir, 'shots', 'summary.json'), 'utf8')).length; } catch {}
+    Object.assign(entry(t), { state: v.ok ? 'shot' : 'unscorable', phoneSeconds: Math.round((Date.now() - t0) / 1000), pages,
+      problems: v.problems, warnings: v.warnings, evidence: evidenceHash(t.dir), finished: new Date().toISOString() });
+    delete entry(t).error;
+    entry(t).seconds = (entry(t).desktopSeconds || 0) + entry(t).phoneSeconds;
+    log(`  ${t.site}: ${v.ok ? 'shot' : `not scorable (${v.problems[0]})`} in ${entry(t).seconds} s`);
+    save();
+    return true;
+  };
+  const round = async (list) => {
+    const queue = [...list]; const ready = [];
+    await Promise.all(Array.from({ length: Math.min(sites, queue.length) }, async () => {
+      for (let t; (t = queue.shift());) if (await desktop(t)) ready.push(t);
+    }));
+    for (const t of list) if (ready.includes(t)) await phone(t);
+  };
+  await round(todo);
+  // One more try for what failed: a slow host or a dropped connection often passes the second time.
+  const again = todo.filter((t) => entry(t)?.state === 'failed' && tries.get(t.host) < 2);
+  if (again.length) { log(`\nTrying ${again.length} failed site${again.length === 1 ? '' : 's'} once more`); await round(again); }
+  return manifest;
+}
+
 function cli() {
   const args = process.argv.slice(2);
   const cmd = args[0];
   const flag = (f) => args.includes(f);
   const value = (f, d) => { const i = args.indexOf(f); return i > -1 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
-  const valued = ['--write', '--only', '--out'];
+  const valued = ['--write', '--only', '--out', '--sites', '--limit'];
   const positional = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !valued.includes(all[i - 1]));
   const runsPath = path.resolve(positional[0] || path.join(here, '../references/calibration-runs.json'));
 
   if (!['report', 'shoot'].includes(cmd)) {
     console.error('usage: node calibrate.mjs report [runs.json] [--write [calibration.md]] [--include-original] [--json]\n' +
-      '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--quick] [--dry-run]');
+      '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--limit min] [--quick] [--dry-run]');
     process.exit(1);
   }
   let data;
@@ -257,29 +383,17 @@ function cli() {
   // shoot
   const only = value('--only');
   const out = path.resolve(value('--out', '.jury/calibration'));
-  const runs = data.runs.filter((r) => !only || new URL(r.url).hostname.replace(/^www\./, '') === only.replace(/^www\./, ''));
+  const runs = data.runs.filter((r) => !only || hostOf(r.url) === only.replace(/^www\./, ''));
   if (!runs.length) { console.error(only ? `No run for ${only}.` : 'No runs.'); process.exit(1); }
-  const seen = new Set();
-  for (const r of runs) {
-    const host = new URL(r.url).hostname.replace(/^www\./, '');
-    if (seen.has(host)) continue;
-    seen.add(host);
-    const dir = path.join(out, host);
-    const shootArgs = [path.join(here, 'shoot.mjs'), r.url, flag('--quick') ? '--quick' : '--crawl', '--nav', '--out', path.join(dir, 'shots')];
-    const auditArgs = [path.join(here, 'audit.mjs'), r.url];
-    console.log(`\n${r.site}: ${r.url} → ${dir}`);
-    if (flag('--dry-run')) { console.log(`  node ${shootArgs.join(' ')}\n  node ${auditArgs.join(' ')} > ${path.join(dir, 'audit.txt')}`); continue; }
-    fs.mkdirSync(dir, { recursive: true });
-    const t0 = Date.now();
-    const shot = spawnSync(process.execPath, shootArgs, { stdio: 'inherit' });
-    if (shot.status !== 0) { console.error(`  shoot.mjs exited ${shot.status}; skipping the audit for ${host}.`); continue; }
-    const audit = spawnSync(process.execPath, auditArgs, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    fs.writeFileSync(path.join(dir, 'audit.txt'), audit.stdout || '');
-    // audit.mjs exits 1 on any FAIL, which is a finding, not a broken run.
-    if (audit.status > 1 || audit.status === null) console.error(`  audit.mjs failed: ${(audit.stderr || '').trim().split('\n').pop()}`);
-    console.log(`  done in ${Math.round((Date.now() - t0) / 1000)} s`);
-  }
-  if (!flag('--dry-run')) console.log('\nNext: one fresh, blind critic per site (references/quality-bar.md, "Critic brief"), then add its scores to the runs file and run `calibrate.mjs report --write`.');
+  const sites = Math.max(1, Math.min(4, parseInt(value('--sites', '2'), 10) || 1));
+  const limit = Math.max(1, parseInt(value('--limit', '20'), 10) || 20);
+  runBatch({ runs, out, sites, resume: flag('--resume'), quick: flag('--quick'), dryRun: flag('--dry-run'), limitMs: limit * 60000 }).then((m) => {
+    if (flag('--dry-run')) return;
+    const all = Object.values(m.sites);
+    const n = (st) => all.filter((x) => x.state === st).length;
+    console.log(`\n${n('shot')} shot, ${n('unscorable')} not scorable, ${n('failed')} failed. The manifest is ${path.join(out, 'manifest.json')}.`);
+    console.log('Next: one fresh, blind critic per site marked shot (references/quality-bar.md, "Critic brief"), then add its scores to the runs file and run `calibrate.mjs report --write`.');
+  }).catch((e) => { console.error(e.message); process.exit(1); });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli();

@@ -9,7 +9,7 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
 - `site` (`skills/site/`): builds the website for desktop and mobile web from `DESIGN.md`; adapted from
   /awwwards. Its QA uses the sibling `jury` scripts through `$SKILL/../jury`.
 - `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs` (with `loader.mjs`), `audit.mjs`, `serve.mjs` and `browser.mjs`
-  need Playwright (and axe-core) except `audit.mjs` and `serve.mjs`, which are zero-dependency.
+  need Playwright (and axe-core) except `audit.mjs`, `serve.mjs` and `verify.mjs`, which are zero-dependency.
 
 - `media` (`skills/media/`): site loops (capture or drawn explainer scenes), OG cards, and App Store and Play
   graphics; copied from mtblck/front-door and retargeted. `render.mjs` and `capture.mjs` need Playwright and
@@ -31,7 +31,8 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n] [--pages a,b]` (Playwright) ·
 `node skills/jury/scripts/diff.mjs <shots dir> | <before> <after> [--no-images]` ·
 `node skills/jury/scripts/score.mjs <shots dir> [--critic <n | critic.json>] [--write scores.json]` ·
-`node skills/jury/scripts/calibrate.mjs report [--write] | shoot [--only host] [--dry-run]` ·
+`node skills/jury/scripts/calibrate.mjs report [--write] | shoot [--only host] [--sites n] [--resume] [--dry-run]` ·
+`node skills/jury/scripts/verify.mjs <shots dir>` ·
 `node skills/media/scripts/render.mjs <scene.html> [--mp4 | --preset <name>]` · `node skills/media/scripts/conform.mjs <recording>` ·
 `node skills/media/scripts/check-store.mjs <store dir>` · `node skills/app/scripts/check-app.mjs <app dir>` ·
 `node skills/jury/scripts/shoot-app.mjs --ios <bundle> | --android <package> [--motion] [--flows flows.json] [--plan]` ·
