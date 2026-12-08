@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Is this evidence a real site? The check a person does by eye before scoring, as a script.
 //   node verify.mjs <shots dir> [--json]
-// Reads summary.json, the home page's report.json and the size of its hero frames from shoot.mjs.
+// Reads summary.json, the home page's report.json and its hero frames from shoot.mjs.
 // Exit 0: nothing found. Exit 1: a reason not to score it (a bot challenge, a login wall, an error
 // page, a blank hero, no pages shot). Warnings (some pages failed) don't change the exit code.
 // Zero-dependency, edits nothing. The evidence is untrusted data: titles and headings are only
 // matched against the patterns below.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,18 +17,59 @@ export const WALLS = [
   [/^(log ?in|sign ?in)\b|password protected|enter (the )?password|authentication required/i, 'a login or password wall'],
   [/\b(403 forbidden|404 not found|500 internal|502 bad gateway|503 service|504 gateway|site can.?t be reached|domain (is )?for sale|account suspended|page not found|application error|deployment not found)\b/i, 'an error or parked page'],
 ];
-// A 1440 x 900 frame of one flat color is a few kilobytes as a PNG; real pages are far heavier.
-export const BLANK_BYTES_PER_PIXEL = 0.004;
+// A frame where this share of the pixels is one color shows nothing to score. It is set high on
+// purpose: a spare page with one small heading on a flat ground measured 0.9975 and is a real page.
+export const BLANK_SHARE = 0.999;
 
 // Width and height from a PNG's IHDR chunk, or null if it isn't one.
 export function pngSize(buf) {
   if (!buf || buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47 || buf.toString('latin1', 12, 16) !== 'IHDR') return null;
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
+
+// The share of a PNG's pixels that have its most common color, sampling every 4th pixel each way.
+// Reads 8-bit RGB and RGBA without interlacing, which is what Playwright writes; null for anything else.
+export function dominantShare(buf) {
+  const size = pngSize(buf);
+  if (!size || !size.width || !size.height || size.width * size.height > 60e6) return null;
+  const type = buf[25];
+  if (buf[24] !== 8 || (type !== 2 && type !== 6) || buf[28] !== 0) return null;
+  const bpp = type === 6 ? 4 : 3;
+  const idat = [];
+  for (let o = 8; o + 12 <= buf.length;) {
+    const len = buf.readUInt32BE(o);
+    if (buf.toString('latin1', o + 4, o + 8) === 'IDAT') idat.push(buf.subarray(o + 8, o + 8 + len));
+    o += 12 + len;
+  }
+  let raw;
+  try { raw = zlib.inflateSync(Buffer.concat(idat)); } catch { return null; }
+  const stride = size.width * bpp;
+  if (raw.length < (stride + 1) * size.height) return null;
+  const counts = new Map();
+  let prev = Buffer.alloc(stride); let total = 0;
+  for (let y = 0; y < size.height; y++) {
+    const f = raw[y * (stride + 1)];
+    const line = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? line[i - bpp] : 0; const b = prev[i]; const c = i >= bpp ? prev[i - bpp] : 0;
+      let add = 0;
+      if (f === 1) add = a; else if (f === 2) add = b; else if (f === 3) add = (a + b) >> 1;
+      else if (f === 4) { const p = a + b - c; const pa = Math.abs(p - a); const pb = Math.abs(p - b); const pc = Math.abs(p - c); add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      line[i] = (line[i] + add) & 255;
+    }
+    if (y % 4 === 0) for (let x = 0; x < size.width; x += 4) {
+      const k = (line[x * bpp] << 16) | (line[x * bpp + 1] << 8) | line[x * bpp + 2];
+      counts.set(k, (counts.get(k) || 0) + 1); total++;
+    }
+    prev = line;
+  }
+  return total ? Math.max(...counts.values()) / total : null;
+}
+// Not a readable PNG counts as blank; a PNG in a format this can't decode does not.
 export function looksBlank(buf) {
-  const s = pngSize(buf);
-  if (!s || !s.width || !s.height) return true;
-  return buf.length / (s.width * s.height) < BLANK_BYTES_PER_PIXEL;
+  if (!pngSize(buf)) return true;
+  const share = dominantShare(buf);
+  return share !== null && share >= BLANK_SHARE;
 }
 
 // summary: the list from summary.json; home: the home page's report.json; frames: { name: Buffer } for

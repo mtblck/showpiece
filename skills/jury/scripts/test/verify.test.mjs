@@ -6,25 +6,41 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { verify, verifyDir, looksBlank, pngSize } from '../verify.mjs';
+import { verify, verifyDir, looksBlank, pngSize, dominantShare } from '../verify.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// A valid PNG header for w x h, padded to `bytes` in all. Only the header and the size are read.
-function png(w, h, bytes) {
-  const head = Buffer.alloc(33);
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(head);
-  head.writeUInt32BE(13, 8); head.write('IHDR', 12, 'latin1'); head.writeUInt32BE(w, 16); head.writeUInt32BE(h, 20);
-  return Buffer.concat([head, zlib.deflateSync(Buffer.alloc(8)), Buffer.alloc(Math.max(0, bytes - 60))]);
+// An RGB PNG of w x h: one flat color, with `marks` of its rows drawn in another (every filter type used).
+function png(w, h, marks = 0) {
+  const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+  const chunk = (t, d) => { const o = Buffer.alloc(12 + d.length); o.writeUInt32BE(d.length); o.write(t, 4, 'latin1'); d.copy(o, 8); o.writeUInt32BE(crc(o.subarray(4, 8 + d.length)), 8 + d.length); return o; };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const rows = [];
+  let prev = Buffer.alloc(w * 3);
+  for (let y = 0; y < h; y++) {
+    const px = Buffer.alloc(w * 3, y < marks ? 200 : 17);
+    const f = y % 5; const line = Buffer.alloc(w * 3);
+    for (let i = 0; i < px.length; i++) {
+      const a = i >= 3 ? px[i - 3] : 0; const b = prev[i]; const c = i >= 3 ? prev[i - 3] : 0;
+      const p = a + b - c; const pa = Math.abs(p - a); const pb = Math.abs(p - b); const pc = Math.abs(p - c);
+      const sub = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f];
+      line[i] = (px[i] - sub) & 255;
+    }
+    rows.push(Buffer.from([f]), line); prev = px;
+  }
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))]);
 }
-const real = png(1440, 900, 200000);
-const flat = png(1440, 900, 4000);
+const real = png(400, 300, 60);
+const flat = png(400, 300, 0);
 const home = (over = {}) => ({ url: 'https://site.example/', failed: [], desktop: { title: 'Studio Example', h1: ['We make things'] }, ...over });
 const summary = [{ page: 'home' }, { page: 'work' }, { page: '404' }];
 
 test('a real site passes, and a flat frame is told from a heavy one', () => {
-  assert.deepEqual(pngSize(real), { width: 1440, height: 900 });
+  assert.deepEqual(pngSize(real), { width: 400, height: 300 });
+  assert.equal(dominantShare(real), 0.8);
+  assert.equal(dominantShare(flat), 1);
   assert.equal(looksBlank(real), false);
+  assert.equal(looksBlank(png(400, 300, 1)), false, 'one line on a flat ground is a spare page, not a blank one');
   assert.equal(looksBlank(flat), true);
   assert.equal(looksBlank(Buffer.from('not a png')), true);
   assert.deepEqual(verify({ summary, home: home(), frames: { 'd-01-hero': real, 'm-01-hero': real } }), { ok: true, problems: [], warnings: [] });

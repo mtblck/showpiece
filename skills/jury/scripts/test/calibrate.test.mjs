@@ -132,6 +132,9 @@ test('the report says so when the estimate does no better than the mean jury sco
   assert.equal(r.ranking.pairs, 3);
 });
 
+// A 2 x 2 PNG in two colors, so the evidence check sees a frame with something on it.
+const HERO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP8z8Dwn4GBgYmBgQEADRMCAchVdWYAAAAASUVORK5CYII=', 'base64');
+
 // A stand-in for shoot.mjs and audit.mjs: writes the files a real run leaves, and records the order.
 function fakeExec(calls, { failOnce = new Set(), wall = new Set() } = {}) {
   const failed = new Set();
@@ -148,7 +151,7 @@ function fakeExec(calls, { failOnce = new Set(), wall = new Set() } = {}) {
     fs.mkdirSync(path.join(shots, 'home'), { recursive: true });
     fs.writeFileSync(path.join(shots, 'summary.json'), JSON.stringify([{ page: 'home' }, { page: '404' }]));
     fs.writeFileSync(path.join(shots, 'home', 'report.json'), JSON.stringify({ url, failed: [], desktop: { title: wall.has(host) ? 'Just a moment...' : 'A site', h1: [] } }));
-    fs.writeFileSync(path.join(shots, 'home', 'd-01-hero.png'), Buffer.concat([Buffer.from('89504e470d0a1a0a0000000d49484452000005a000000384', 'hex'), Buffer.alloc(100000)]));
+    fs.writeFileSync(path.join(shots, 'home', 'd-01-hero.png'), HERO);
     return { status: 0, stdout: '', stderr: '' };
   };
 }
