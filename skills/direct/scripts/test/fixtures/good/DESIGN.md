@@ -10,6 +10,23 @@ Tokens: `design/tokens.json`
 - Platforms: mobile web, iOS, Android
 - Assets given: none
 - Constraints: none
+- Field: tide and surf forecasts for cold-water swimmers (Awwwards: sports)
+- Offer: a free app with a small paid tier for more stations
+- Compared with: the NOAA tides page, Surfline, Magicseaweed's old tide charts
+- Tone: calm, exact, early
+- Must keep: none
+
+## Precedents
+
+| Site | Pool | What it does | What visitors get from it |
+|---|---|---|---|
+| NOAA Tides & Currents | competitor | white tables and a line chart, station picker first | the next high and low, by station |
+| Surfline | competitor | dark UI, camera stills, a colored rating per spot | whether to go now, in one color |
+| A 2026 sports SOTD | award | full-bleed photography, huge condensed type, scroll chapters | a mood, then the product |
+
+Keep: the next high and low and the station name above the fold; times in the local clock.
+
+Break: dark dashboards with colored ratings; the field's stock wave photos.
 
 ## Assumptions
 

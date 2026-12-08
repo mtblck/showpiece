@@ -8,6 +8,11 @@ touch, native and tokens.
 
 - **One idea from the subject's world**, found with the method in `concepts.md`. Winning sites
   are built around a point of view, and juries score Creativity separately from Design. [R1]
+- **Know the field, then leave it on purpose.** Before the concepts, profile the site and read
+  three to five sites in its business space (`precedents.md`). Keep what the field's visitors
+  rely on, because Usability is 30% of the score [R1] and visitors expect a site to work like
+  the others they use [R14]. Break at least one habit of the field's look, because Creativity
+  is scored on originality [R1]. Never take a precedent's signature, palette or type pairing.
 - **One signature moment, executed perfectly, everything else quiet.** One unforgettable
   interaction beats ten competent effects. [R1] [R2]
 - **The signature exists on touch.** On a phone, the signature is redesigned for a thumb (tap,
@@ -139,7 +144,8 @@ reach for first. [R2]
 phone is in scope, missing wireframes or a Carries row without one, a wireframe with no family or
 carrier, a web section with no phone composition, a layout family repeated on one page, a
 missing color role, AA contrast failures in any mode, half-designed dark mode, body text under
-16 px, broken aliases, and leftover placeholders. It warns on fewer than three concepts, a
+16 px, broken aliases, and leftover placeholders. It warns on no Precedents section, fewer than
+three precedents, no Keep or Break line, a Brief with no Field or Compared with, fewer than three concepts, a
 wireframed section missing from the Carries map, an empty genericness test, platforms named but not described, reflex fonts with
 no reason, iOS styles with no Dynamic Type style, Android families with no font files, and no
 springs when apps are in scope.

@@ -43,7 +43,7 @@ writes both. Run `node $SKILL/../direct/scripts/check-design.mjs .` and fix its 
 building. Read the concept card's **Signature on touch** and the "Mobile web" platform notes:
 you build both versions of the signature, not one. Look at the wireframes in `design/wireframes/`
 (`design/wireframes.html` is the source): they are the plan for every section's layout, carrier
-and phone composition. No wireframes means `direct` stopped early; make them with its step 4
+and phone composition. No wireframes means `direct` stopped early; make them with its step 5
 before you write a component. Then read `references/mobile-web.md`.
 
 Scale the theatre to the brief: a portfolio or launch earns a loader, WebGL and a signature

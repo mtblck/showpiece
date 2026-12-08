@@ -136,3 +136,19 @@ https://github.com/design-tokens/community-group, `technical-reports/format/` an
 Secondhand: summaries of both papers at https://measuringu.com/prototype-fidelity/ and the CHI 1996
 paper's page at chi1996.acm.org, via a web search on 2026-12-08. Neither page could be fetched from
 the sandbox this was written in; re-read the papers before leaning on a number.
+
+## [R14] Visitors expect a site to work like the sites they already use
+
+Jakob's Law, from Nielsen Norman Group: users spend most of their time on other sites, so they
+prefer yours to work the same way as the ones they already know. Secondhand: the page
+https://www.nngroup.com/videos/jakobs-law-internet-ux/ couldn't be fetched from the sandbox on
+2026-12-08 (the host is blocked there), so this is the law as widely quoted, not as re-read.
+Re-check it before leaning on it further.
+
+Awwwards lists sites by category at https://www.awwwards.com/websites/<category>/, with 27
+categories from architecture to web-interactive, read in a browser on 2026-12-08.
+`/websites/sites_of_the_day/<category>/` returns 404, so a category page mixes winners and
+nominees; a site's own page shows whether it won. The approach of studying real references
+before designing comes from ethanplusai/designtaste's design-taste skill (MIT), read
+2026-12-08. That skill clones one reference's whole system, and Showpiece deliberately
+doesn't (see guidelines section 1).

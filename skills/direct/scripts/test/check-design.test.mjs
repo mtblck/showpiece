@@ -37,6 +37,9 @@ test('problems in DESIGN.md are each reported', () => {
   assert.ok(has(r, 'concepts', /three concepts/))
   assert.ok(has(r, 'placeholder', /lorem ipsum/))
   assert.ok(has(r, 'genericness', /empty/))
+  assert.ok(has(r, 'precedents', /No "## Precedents" section/))
+  assert.ok(has(r, 'profile', /Field:/))
+  assert.ok(has(r, 'profile', /Compared with:/))
   assert.deepEqual(r.summary.platforms, ['web', 'mobile-web', 'ios'])
 })
 

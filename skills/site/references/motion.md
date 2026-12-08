@@ -1,4 +1,5 @@
-<!-- Adapted from juliobsz/skills awwwards/references/motion.md (MIT, see NOTICE). -->
+<!-- Adapted from juliobsz/skills awwwards/references/motion.md (MIT, see NOTICE). "Studying an effect on a live
+     site" adapts ethanplusai/designtaste references/studying-live-sites.md (MIT, see NOTICE). -->
 
 # Motion: choreography and recipes
 
@@ -453,6 +454,104 @@ list view toggle for accessibility.
 ### Sound (only when the concept is about sound)
 Off by default, a visible toggle with state ("Sound off/on"), Web Audio with a user gesture,
 short UI sounds under 30 KB each, respect reduced motion as a hint to keep it off.
+
+## Studying an effect on a live site
+
+When the person points at an effect ("the hover on that site's nav") or the critic asks for one
+you don't have, work out how it's built before you write your own. You take the mechanism and
+rebuild it in this concept's motion verb, on the engine's one clock. Never copy the site's code,
+assets or signature.
+
+**The tour.** Open the page at 1440 × 900 and let it settle. Scroll a screen at a time and watch
+what appears or moves. Hover each kind of target (headline, button, card, nav item, inline link)
+and capture mid-hover, because many effects only show while they run. Open one thing that
+changes state (a menu, a tab, an accordion). Then repeat a short scroll at 390 px to see what
+they cut or simplify on touch. Look, don't scrape: never fill in forms, sign up, or click
+anything that sends data.
+
+**Timing from the jury.** `node $JURY/scripts/shoot.mjs <their url> --quick --out <dir>` gives
+rest and hover pairs for their pointer targets, plus timed strips of the intro, a scroll and the
+page transition (`d-90-*.png`). That is the same evidence the critic reads for your site, so
+you can compare like for like.
+
+**What the element is doing.** Run this in any browser tool (Playwright `page.evaluate`, the
+built-in browser, devtools) with the element's selector:
+
+```js
+((sel) => {
+  const el = document.querySelector(sel)
+  const keys = ['transform', 'transition', 'animation', 'clipPath', 'maskImage', 'filter',
+    'backdropFilter', 'mixBlendMode', 'backgroundImage', 'boxShadow', 'borderRadius']
+  const dump = (cs) => keys.map((k) => `${k}: ${cs[k]}`).join('\n')
+  return ['ELEMENT\n' + dump(getComputedStyle(el)),
+    '::before\n' + dump(getComputedStyle(el, '::before')),
+    '::after\n' + dump(getComputedStyle(el, '::after')),
+    'HTML\n' + el.outerHTML.slice(0, 1200)].join('\n\n')
+})('REPLACE_WITH_SELECTOR')
+```
+
+**Hover states and keyframes** live in the stylesheets, not in computed style. Pull every rule
+that mentions the element's class:
+
+```js
+((pattern) => {
+  const re = new RegExp(pattern), out = []
+  for (const sheet of document.styleSheets) {
+    let rules
+    try { rules = sheet.cssRules } catch { continue } // cross-origin sheets can't be read
+    for (const r of rules) if (re.test(r.cssText) && r.cssText.length < 1500) out.push(r.cssText)
+  }
+  return out.join('\n').slice(0, 8000)
+})('REPLACE_WITH_CLASS|keyframes')
+```
+
+**Running animations, with their timing.** Trigger the effect (hover, scroll), then read what
+the Web Animations API sees. This catches CSS animations and transitions and anything built on
+`element.animate()`; GSAP and other JavaScript tweens don't show up here. A CSS animation
+reports `linear` because its curve sits on the keyframes: read it from the element's
+`animationTimingFunction` or the `@keyframes` rule.
+
+```js
+document.getAnimations().slice(0, 30).map((a) => {
+  const t = a.effect.getTiming(), el = a.effect.target
+  return `${el?.tagName.toLowerCase()}.${[...(el?.classList ?? [])].join('.')} ${a.animationName ?? a.transitionProperty ?? 'script'} ${t.duration}ms ${t.easing} delay ${t.delay}`
+}).join('\n')
+```
+
+**Which library drives it.** Script-driven motion usually comes from a library:
+
+```js
+({ gsap: !!window.gsap && window.gsap.version, scrollTrigger: !!window.ScrollTrigger,
+   lenis: !!window.lenis || document.documentElement.classList.contains('lenis'),
+   three: window.__THREE__ ?? false, lottie: !!(window.lottie || window.bodymovin || document.querySelector('lottie-player, dotlottie-player')),
+   framer: !!document.querySelector('[data-framer-name], [data-framer-component-type]'),
+   webflow: !!document.querySelector('[data-w-id]'), barba: !!document.querySelector('[data-barba]'),
+   canvases: [...document.querySelectorAll('canvas')].map((c) => `${c.width}x${c.height}`) })
+```
+
+**Per-letter hover effects** only show while the cursor moves. With Playwright, sweep the
+cursor across the headline's letters, then capture:
+
+```js
+const points = await page.locator('h1').evaluate((h) => [...h.querySelectorAll('span')]
+  .filter((s) => s.textContent.trim().length === 1)
+  .map((s) => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }))
+for (const [x, y] of points.slice(0, 16)) { await page.mouse.move(x, y); await page.waitForTimeout(60) }
+await page.screenshot({ path: 'headline-sweep.png' })
+```
+
+**Write it down** before you build, one entry per effect:
+
+```
+<Site> (<url>), <element>
+Take: <the mechanism>, which works because <principle>.
+How: <structure, CSS or library, durations and curve>.
+In our verb: <how it changes to fit this concept, and its touch version>.
+Don't take: <the part that is their identity>.
+```
+
+Then build it from the recipes above, with the system's durations and curves. `drift.mjs` flags
+any duration or curve that isn't a token.
 
 ## Pitfalls
 

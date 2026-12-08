@@ -1,6 +1,6 @@
 ---
 name: direct
-description: Art-direct a website or app from a one-line brief - three concepts from different territories scored on originality and fit, a concept card with a signature moment for pointer and touch, grey-box wireframes of every section or screen reviewed before any color, a palette, type, grid and motion system written to DESIGN.md, and one design-tokens file that generates CSS, SwiftUI, Jetpack Compose and React Native themes. Covers desktop web, mobile web, iOS and Android. Use before building or redesigning a site or app, when asked for a design direction, wireframes, concept, brand system, design tokens or a theme shared across web and native, or when a design looks generic.
+description: Art-direct a website or app from a one-line brief - a profile of the site and a read of the best sites in its business space, three concepts from different territories scored on originality and fit, a concept card with a signature moment for pointer and touch, grey-box wireframes of every section or screen reviewed before any color, a palette, type, grid and motion system written to DESIGN.md, and one design-tokens file that generates CSS, SwiftUI, Jetpack Compose and React Native themes. Covers desktop web, mobile web, iOS and Android. Use before building or redesigning a site or app, when asked for a design direction, wireframes, concept, brand system, design tokens or a theme shared across web and native, or when a design looks generic.
 argument-hint: "[brief, e.g. \"a site and iOS app for my bakery in Porto\"] [--platforms web,ios,android]"
 ---
 
@@ -23,6 +23,7 @@ Files next to this one:
   reading tokens off a live site and checking a build against them.
 - `references/research.md`: the evidence behind the guidelines.
 - `references/wireframes.md`: grey-box wireframes and their review, before the system.
+- `references/precedents.md`: the site's profile, and reading its field before the concepts.
 - `templates/DESIGN.md`, `templates/tokens.json` and `templates/wireframes.html`: the starting points.
 - `scripts/tokens.mjs`: `node <skill>/scripts/tokens.mjs design/tokens.json --out <dir> [--targets css,swift,kotlin,ts] [--package com.example.theme]`
 - `scripts/check-design.mjs`: `node <skill>/scripts/check-design.mjs <project dir> [--json]`
@@ -46,10 +47,17 @@ and `extract.mjs` also need Playwright's Chromium, and say so and stop without i
    mode. Write down what has to survive (logo, brand color, a typeface people know) and what
    the person dislikes. The current system is evidence, not the answer: the concepts still
    decide the new one, and the extracted tokens show what changed (`references/tokens.md`).
-2. **Three concepts.** Follow `references/concepts.md`: three ideas from three territories, each
+2. **Precedents.** Follow `references/precedents.md`: add the site's profile to the Brief (field,
+   offer, visitor, the sites it's compared with, tone, what must survive), then read three to
+   five sites in the same business space, from the award category and from real competitors,
+   with `extract.mjs`. Write the Precedents table, what the field's visitors rely on (Keep), and
+   the habits the concept will leave behind (Break). For an app, use the App Store and Play
+   listings and screenshots of its competitors.
+3. **Three concepts.** Follow `references/concepts.md`: three ideas from three territories, each
    with its anchor and its signature moment, scored on originality, fit, feasibility on every
-   named platform, and portability. Pick one and say why in one line.
-3. **Concept card.** Idea, anchor, metaphor, signature, **signature on touch**, emotion, motion
+   named platform, and portability, with originality scored against the Precedents table. Pick
+   one and say why in one line.
+4. **Concept card.** Idea, anchor, metaphor, signature, **signature on touch**, emotion, motion
    verb, screenshot. The touch signature is designed, not removed: a phone visitor or an app
    user gets the idea through a thumb.
    Then the **Carries** map: every section or screen you plan, and how the concept shows up
@@ -57,28 +65,34 @@ and `extract.mjs` also need Playwright's Chromium, and say so and stop without i
    count. If a section has nothing, change the section or find its move now, before the build:
    the jury's critic marks every frame that doesn't carry the idea, and Creativity stays at 7
    while under 70% do.
-4. **Wireframes.** Follow `references/wireframes.md`: grey boxes for every row of the Carries map
+5. **Wireframes.** Follow `references/wireframes.md`: grey boxes for every row of the Carries map
    in `design/wireframes.html` (from `templates/wireframes.html`), with real headlines, at 1440
-   and 390 px for the web and 390 px for app screens. Each section names its layout family and
+   and 390 px for the web and 390 px for app screens, keeping the field's Keep list in the
+   order visitors expect. Each section names its layout family and
    its carrier; on a web page no family repeats. Run `check-design.mjs` for the wireframe
    errors, then `scripts/wireframes.mjs` and review the unlabeled crops, through a fresh subagent
    if you can launch one. Fix every frame that carries nothing or repeats its neighbor before
    you choose a color.
-5. **System.** Palette by role (with dark values if the brief needs both modes), type roles and
+6. **System.** Palette by role (with dark values if the brief needs both modes), type roles and
    scale, grid and rhythm for web and native, one radius rule, and the motion language: curves,
    springs, idle state, reduced motion and, for native, haptics. Write it into `DESIGN.md` from
    `templates/DESIGN.md` and into `design/tokens.json` from `templates/tokens.json`.
-6. **Platforms.** For each named platform, write what changes: navigation pattern, where the
+7. **Platforms.** For each named platform, write what changes: navigation pattern, where the
    system leads and where the brand leads, the signature in that medium, and the largest text
    size. Guidelines section 4 has the rules per platform.
-7. **Genericness test.** Ask "would a generic model, given this brief, land here?" Change every
-   part where the answer is yes, and write down what you changed.
-8. **Check and generate.** Run `check-design.mjs` and fix every error. Then run `tokens.mjs`
+8. **Genericness test.** Ask "would a generic model, given this brief, land here?" Change every
+   part where the answer is yes, and write down what you changed. Then ask the same of the
+   Precedents: if the design could sit among them unnoticed, it hasn't left any item on the
+   Break list behind yet.
+9. **Check and generate.** Run `check-design.mjs` and fix every error. Then run `tokens.mjs`
    into the places the project's stack reads from: `src/styles/` for CSS, the app target for
    `Tokens.swift`, the theme package for `Tokens.kt`, `src/theme/` for `tokens.ts`. Write the
    command into `DESIGN.md` so later passes regenerate the same way. Never edit generated files
-   by hand: change the tokens and run it again.
-9. **Show the direction.** Tell the person, in a few lines: the idea, the wireframes
+   by hand: change the tokens and run it again. Point later sessions at the direction: add one
+   line to the project's `CLAUDE.md` or `AGENTS.md` (or start `AGENTS.md` if it has neither):
+   "Read DESIGN.md before you design, build or write copy. Change design/tokens.json, never the
+   generated theme files, and regenerate with <the command>."
+10. **Show the direction.** Tell the person, in a few lines: the idea, the wireframes
    (`design/wireframes/desktop.png` and `phone.png`), the signature on each platform, the
    palette and type in words, the assumptions to confirm, and what would make it stronger (usually real photos, real copy or a real product detail). Then hand over to the
    build: the `site` skill for the web, the `app` skill for iOS and Android, if this plugin has

@@ -11,6 +11,16 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `direct` profiles the site and reads its field before the concepts. The Brief gains Field, Offer, Compared
+  with, Tone and Must keep. A new Precedents step reads three to five sites in the same business space, from
+  the Awwwards category and from real competitors, with `extract.mjs`. It writes what visitors rely on (Keep)
+  and the field's habits the concept leaves behind (Break). Originality is scored against those sites.
+  `check-design.mjs` warns when the profile or precedents are missing. (#24)
+- `site/references/motion.md` has a method for studying an effect on a live site: a tour, reading the
+  element's styles, its rules and keyframes, running animations with their timing, and which library drives
+  it. It also covers a cursor sweep for letter-by-letter hovers and the jury's strips for timing. (#24)
+- `direct` adds a line to the project's `CLAUDE.md` or `AGENTS.md` telling later sessions to read `DESIGN.md` first
+  and to regenerate the theme from the tokens. (#24)
 - `direct`'s new `extract.mjs` (Playwright) reads the design system a page really renders, at 1440 and 390 px
   and in dark mode: fonts, every text style, colors by share, radii, motion, custom properties and sections.
   With `--tokens` it drafts a tokens file in Showpiece's roles, so a redesign or a change to a site without
