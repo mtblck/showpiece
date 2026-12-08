@@ -174,6 +174,9 @@ Mobile LCP and CLS, loader time, FPS, serious axe violations, overflow, `noHover
 Not scored: anything stills can't show (how motion feels, sound).
 ```
 
+The critic scores in half points, so the card's criteria can read 6.5. `score.mjs` also prints how far the
+estimate was off on calibration sites left out of the fit; keep that on the card.
+
 `score.mjs` takes the offset from `references/calibration-runs.json`, the same runs as the "Measured
 offsets" block in `references/calibration.md` (the 1.0 above is the offset when this was written). Follow
 that file's rules: the critic's own numbers stay as scored, and

@@ -18,8 +18,16 @@ version with the date and bumps `plugin.json` to match.
   `score.mjs` shows concept coverage beside the jury estimate, and under 70% holds Creativity at 7 and lowers
   the overall to match. (#15)
 
+- Calibration runs can hold several blind critic passes (`"critics"`), the model that scored them, and
+  Site of the Month and unawarded sites. `calibrate.mjs report` now shows how far the estimate misses on a
+  site left out of the fit, beside the miss from answering the mean jury score for every site, the swing
+  between passes, the share of sites ranked in award order, and the gap on fresh against old captures. (#16)
+
 ### Changed
 
+- The critic scores in half points, so one category no longer moves the overall by 0.4 on its own. (#16)
+- The jury estimate line on a score card says how far off it was on calibration sites left out of the fit.
+  From 8 scored sites, a line per category replaces the flat offset when it predicts those sites better. (#16)
 - `site` builds every section from its Carries row, and a fix the critic raises in two passes now goes first
   in the next one, ahead of cheaper fixes. Concept coverage of 70% or more joins the QA bar. (#15)
 

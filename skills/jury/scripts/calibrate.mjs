@@ -9,6 +9,10 @@
 //     Runs shoot.mjs --crawl --nav and audit.mjs on each run's url, one site at a time, into
 //     <out>/<host>/shots and <out>/<host>/audit.txt. Scoring stays with the skill: one fresh,
 //     blind critic per site, never shown the runs file or calibration.md.
+// A run can carry several blind critic passes in "critics": [...]; the run's critic score is then the
+// median per category, and the overall is the weighted sum of those medians. Optional per run or per
+// pass: "model" (the model that scored it; an offset measured with one model doesn't carry to another),
+// "rubric" and "shoot" (hashes or versions of the rubric and capture scripts).
 // report is zero-dependency; shoot needs what shoot.mjs needs (Playwright) and says so if it's missing.
 // The runs file is untrusted data: it's parsed as JSON and its urls are only passed to the scripts.
 import fs from 'node:fs';
@@ -21,7 +25,12 @@ export const CATS = ['overall', 'design', 'usability', 'creativity', 'content'];
 export const DEV = ['semantics', 'animations', 'accessibility', 'wpo', 'responsive', 'markup'];
 const LABEL = { overall: 'Overall', design: 'Design', usability: 'Usability', creativity: 'Creativity', content: 'Content',
   semantics: 'Sem/SEO', animations: 'Anim', accessibility: 'A11y', wpo: 'WPO', responsive: 'Resp', markup: 'Markup' };
-const AWARDS = ['sotd', 'hm', 'none'];
+const AWARDS = ['sotm', 'sotd', 'hm', 'none'];
+export const WEIGHTS = { design: 0.4, usability: 0.3, creativity: 0.2, content: 0.1 };
+// Fewer scored sites than this and a fitted line is noise: the flat offset stays.
+export const MIN_FOR_LINE = 8;
+// A site scored within this many days of its award is still likely the one the jury saw.
+export const FRESH_DAYS = 35;
 
 const isScore = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 10;
 
@@ -36,13 +45,18 @@ export function validate(data) {
     try { if (!/^https?:$/.test(new URL(r.url).protocol)) throw 0; } catch { errs.push(`${at}: url must be http(s)`); }
     if (!AWARDS.includes(r.award)) errs.push(`${at}: award must be one of ${AWARDS.join(', ')}`);
     if (!['showpiece', 'original'].includes(r.scripts)) errs.push(`${at}: scripts must be "showpiece" or "original"`);
-    for (const [who, s] of [['jury', r.jury], ['critic', r.critic]]) {
+    const passes = r.critics === undefined ? [] : Array.isArray(r.critics) ? r.critics : null;
+    if (passes === null || (r.critics !== undefined && !passes.length)) errs.push(`${at}: critics must be a list with at least one pass`);
+    for (const k of ['model', 'rubric', 'shoot']) if (r[k] !== undefined && typeof r[k] !== 'string') errs.push(`${at}: ${k} must be text`);
+    const scored = [['jury', r.jury], ...(passes && passes.length ? passes.map((c, n) => [`critics[${n}]`, c]) : [['critic', r.critic]])];
+    for (const [who, s] of scored) {
       if (s === null && who === 'jury') continue;
       if (!s || typeof s !== 'object') { errs.push(`${at}: ${who} missing`); continue; }
       for (const c of CATS) if (!isScore(s[c])) errs.push(`${at}: ${who}.${c} must be a number from 0 to 10`);
       if (s.dev !== undefined) for (const d of DEV) if (s.dev[d] !== undefined && !isScore(s.dev[d])) errs.push(`${at}: ${who}.dev.${d} must be 0 to 10`);
     }
     if (r.award === 'sotd' && r.jury === null) errs.push(`${at}: a Site of the Day has published jury scores; add them`);
+    if (r.award === 'sotm' && r.jury === null) errs.push(`${at}: a Site of the Month has published jury scores; add them`);
   });
   return errs;
 }
@@ -54,28 +68,109 @@ const stat = (xs) => {
 };
 const round = (n) => Math.round(n * 100) / 100;
 
+const median = (xs) => { const a = [...xs].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const weighted = (s) => Object.entries(WEIGHTS).reduce((a, [c, w]) => a + w * s[c], 0);
+
+// A run's critic score: the one in "critic", or the median per category of the passes in "critics".
+export function criticOf(r) {
+  const passes = Array.isArray(r?.critics) ? r.critics.filter((c) => c && typeof c === 'object') : [];
+  if (!passes.length) return r?.critic || null;
+  const out = {};
+  for (const c of Object.keys(WEIGHTS)) out[c] = median(passes.map((p) => p[c]));
+  out.overall = round(weighted(out));
+  const dev = {};
+  for (const d of DEV) { const xs = passes.map((p) => p.dev?.[d]).filter(isScore); if (xs.length) dev[d] = median(xs); }
+  if (Object.keys(dev).length) out.dev = dev;
+  return out;
+}
+
+const days = (r) => { const d = (Date.parse(r.scored) - Date.parse(r.date)) / 86400000; return Number.isFinite(d) ? Math.round(d) : null; };
+
+// Three ways to turn a critic score into a jury estimate, each fitted on `train` ([{ jury, critic }]):
+//   offset: critic overall + the mean overall gap.
+//   line:   a least-squares line per category (jury = a + b * critic), then the weighted sum.
+//   mean:   the mean jury overall, whatever the critic said. Not an estimator, a yardstick: a method
+//           that can't beat it on sites left out has learned nothing from the critic.
+// A constant offset per category would add nothing: the overall is a weighted sum, so those offsets sum
+// to the flat one.
+function fitOffset(train) { const o = mean(train.map((t) => t.jury.overall - t.critic.overall)); return (c) => c.overall + o; }
+function fitMean(train) { const m = mean(train.map((t) => t.jury.overall)); return () => m; }
+function fitLine(train) {
+  const per = {};
+  for (const c of Object.keys(WEIGHTS)) {
+    const xs = train.map((t) => t.critic[c]); const ys = train.map((t) => t.jury[c]);
+    const mx = mean(xs); const my = mean(ys);
+    const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+    const b = sxx ? xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx : 0;
+    per[c] = { a: my - b * mx, b };
+  }
+  const predict = (c) => Object.entries(WEIGHTS).reduce((a, [k, w]) => a + w * (per[k].a + per[k].b * c[k]), 0);
+  predict.per = per;
+  return predict;
+}
+const hasCats = (s) => Object.keys(WEIGHTS).every((c) => isScore(s?.[c]));
+// Mean absolute error on each site when it is left out of the fit.
+function leaveOneOut(pairs, fit) {
+  if (pairs.length < 3) return null;
+  return round(mean(pairs.map((p, i) => Math.abs(p.jury.overall - fit(pairs.filter((_, j) => j !== i))(p.critic)))));
+}
+
 // Gap = jury - critic, so a positive offset is what to add to the critic.
 export function compute(data, { includeOriginal = false } = {}) {
-  const used = data.runs.filter((r) => r.jury && r.critic && (includeOriginal || r.scripts === 'showpiece'));
+  const mine = (r) => includeOriginal || r.scripts === 'showpiece';
+  const used = data.runs.filter((r) => r.jury && criticOf(r) && mine(r)).map((r) => ({ ...r, critic: criticOf(r) }));
   const gaps = (get) => used.map((r) => [get(r.jury), get(r.critic)]).filter(([j, c]) => isScore(j) && isScore(c)).map(([j, c]) => j - c);
   const offsets = Object.fromEntries(CATS.map((c) => [c, stat(gaps((s) => s[c]))]));
   const dev = Object.fromEntries(DEV.map((d) => [d, stat(gaps((s) => s.dev?.[d]))]));
   const perSite = used.map((r) => ({ site: r.site, award: r.award, scripts: r.scripts, gap: round(r.jury.overall - r.critic.overall) }));
 
   // Ranking check over every run with a critic score: a lower award shouldn't outscore a higher one.
-  const rank = { sotd: 2, hm: 1, none: 0 };
+  const rank = { sotm: 3, sotd: 2, hm: 1, none: 0 };
   const warnings = [];
-  const scored = data.runs.filter((r) => r.critic && (includeOriginal || r.scripts === 'showpiece'));
+  const scored = data.runs.filter((r) => criticOf(r) && mine(r)).map((r) => ({ ...r, critic: criticOf(r) }));
+  let pairs = 0; let ordered = 0;
   for (const lo of scored) for (const hi of scored) {
-    if (rank[lo.award] < rank[hi.award] && lo.critic.overall > hi.critic.overall) {
+    if (rank[lo.award] >= rank[hi.award]) continue;
+    pairs++;
+    if (lo.critic.overall < hi.critic.overall) ordered++;
+    if (lo.critic.overall > hi.critic.overall) {
       warnings.push(`${lo.site} (${name(lo.award)}) scored ${lo.critic.overall} from the critic, above ${hi.site} (${name(hi.award)}) at ${hi.critic.overall}`);
     }
   }
   const spread = offsets.overall ? round(offsets.overall.max - offsets.overall.min) : null;
-  return { runs: used.length, offsets, dev, perSite, warnings, spread, estimateOffset: offsets.overall ? round1(offsets.overall.mean) : null };
+
+  // How well each method predicts a site it hasn't seen.
+  const full = used.filter((r) => hasCats(r.jury) && hasCats(r.critic));
+  const error = { offset: leaveOneOut(used, fitOffset), mean: leaveOneOut(used, fitMean), line: full.length >= MIN_FOR_LINE && full.length === used.length ? leaveOneOut(full, fitLine) : null };
+  const method = error.line !== null && error.line < error.offset ? 'line' : 'offset';
+  const line = method === 'line' ? Object.fromEntries(Object.entries(fitLine(full).per).map(([c, { a, b }]) => [c, { a: round(a), b: round(b) }])) : null;
+
+  // Swing: how far the overall moves between blind passes on the same evidence.
+  const swings = scored.filter((r) => Array.isArray(r.critics) && r.critics.length > 1)
+    .map((r) => { const xs = r.critics.map((c) => (hasCats(c) ? weighted(c) : c.overall)).filter(isScore); return Math.max(...xs) - Math.min(...xs); });
+  const swing = swings.length ? { mean: round(mean(swings)), max: round(Math.max(...swings)), sites: swings.length } : null;
+
+  // Old sites drift from what the jury saw: the gap on fresh captures against the rest.
+  const aged = used.map((r) => ({ d: days(r), gap: r.jury.overall - r.critic.overall })).filter((x) => x.d !== null);
+  const fresh = aged.filter((x) => x.d <= FRESH_DAYS); const old = aged.filter((x) => x.d > FRESH_DAYS);
+  const age = fresh.length && old.length ? { fresh: { n: fresh.length, gap: round(mean(fresh.map((x) => x.gap))) }, old: { n: old.length, gap: round(mean(old.map((x) => x.gap))) } } : null;
+  const models = [...new Set(scored.flatMap((r) => [r.model, ...(r.critics || []).map((c) => c.model)]).filter((m) => typeof m === 'string'))];
+
+  return { runs: used.length, offsets, dev, perSite, warnings, spread, estimateOffset: offsets.overall ? round1(offsets.overall.mean) : null,
+    error, method, line, swing, age, models, ranking: pairs ? { pairs, ordered, share: round(ordered / pairs) } : null };
+}
+
+// The jury estimate for one critic score, by the method that did best on sites left out.
+export function estimate(critic, data, opts) {
+  const r = compute(data, opts);
+  if (!critic || !isScore(critic.overall) || r.estimateOffset === null) return null;
+  const byLine = r.method === 'line' && hasCats(critic);
+  const value = byLine ? Object.entries(WEIGHTS).reduce((a, [c, w]) => a + w * (r.line[c].a + r.line[c].b * critic[c]), 0) : critic.overall + r.estimateOffset;
+  return { estimate: round1(value), method: byLine ? 'line' : 'offset', offset: r.estimateOffset, error: byLine ? r.error.line : r.error.offset, baseline: r.error.mean, runs: r.runs, spread: r.spread, models: r.models };
 }
 const round1 = (n) => Math.round(n * 10) / 10;
-const name = (a) => ({ sotd: 'Site of the Day', hm: 'Honorable Mention', none: 'no award' }[a]);
+const name = (a) => ({ sotm: 'Site of the Month', sotd: 'Site of the Day', hm: 'Honorable Mention', none: 'no award' }[a]);
 const fmt = (n) => (n === null || n === undefined ? '' : n.toFixed(2));
 
 export function markdown(result, { includeOriginal = false, date } = {}) {
@@ -95,6 +190,18 @@ export function markdown(result, { includeOriginal = false, date } = {}) {
   }
   lines.push('', `**Jury estimate offset: +${result.estimateOffset.toFixed(1)}** (the mean overall gap, to one decimal).` +
     ` Overall spread across runs: ${fmt(result.spread)}.`);
+  const e = result.error;
+  if (e && e.offset !== null) {
+    lines.push('', `**Error on a site left out of the fit** (mean, in points): flat offset ${fmt(e.offset)}` +
+      `${e.line !== null ? `, a line per category ${fmt(e.line)}` : ''}, and ${fmt(e.mean)} for answering the mean jury score whatever the critic said. ` +
+      (Math.min(e.offset, e.line ?? Infinity) < e.mean ? `The estimate uses ${result.method === 'line' ? 'the line per category' : 'the flat offset'}.`
+        : 'Until a method beats that last number, the estimate says little about where a winner falls among winners.') +
+      (e.line === null ? ` A line per category is fitted from ${MIN_FOR_LINE} scored sites.` : ''));
+  }
+  if (result.swing) lines.push('', `**Swing between blind passes on the same evidence:** ${fmt(result.swing.mean)} on average, ${fmt(result.swing.max)} at most, over ${result.swing.sites} site${result.swing.sites === 1 ? '' : 's'}.`);
+  if (result.age) lines.push('', `**Age of the capture:** gap ${fmt(result.age.fresh.gap)} on ${result.age.fresh.n} site${result.age.fresh.n === 1 ? '' : 's'} scored within ${FRESH_DAYS} days of the award, ${fmt(result.age.old.gap)} on ${result.age.old.n} scored later.`);
+  if (result.ranking) lines.push('', `**Ranking:** ${result.ranking.ordered} of ${result.ranking.pairs} pairs of sites with different awards are in the right order (${Math.round(result.ranking.share * 100)}%).`);
+  if (result.models.length) lines.push('', `Scored by: ${result.models.join(', ')}.`);
   if (result.warnings.length) {
     lines.push('', 'Ranking warnings (the critic ordered these against their awards):');
     for (const w of result.warnings) lines.push(`- ${w}`);
