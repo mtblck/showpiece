@@ -164,7 +164,9 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
   - mobile LCP under 2.5 s, CLS under 0.05 and `inpMs` under 200 ms
   - no audit WARNs about zoom, safe areas or `100vh` heroes (`references/mobile-web.md`)
   - smooth FPS
-  - every critic score at 8 or above, with concrete evidence
+  - every critic score at 8 or above, with concrete evidence, and the three scripted developer scores
+    at 8 or above (`node $JURY/scripts/score.mjs .shots --critic critic.json --audit .shots/audit.txt`;
+    `node $JURY/scripts/dev.mjs .shots .shots/audit.txt` lists each miss)
   - concept coverage at 70% or more of frames (`score.mjs` with the critic's JSON)
 - Final pass: "remove one accessory". Cut the weakest decorative effect. Hover, press and
   focus feedback are not accessories; restyle them, never cut them.

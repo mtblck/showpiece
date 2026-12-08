@@ -1,6 +1,6 @@
 ---
 name: jury
-description: Score any website the way an Awwwards jury would, from evidence alone. Screenshots every page type on desktop, a throttled phone, a 360 px phone, a phone in landscape and reduced motion, measures LCP, CLS, tap latency, FPS, axe, keyboard focus and hover feedback, audits SEO, metadata and mobile web basics (zoom, safe areas, toolbar-safe heights), then a fresh critic that never sees the code scores Design, Usability, Creativity, Content and the six developer areas, with a ranked fix list. Use when someone asks to review, critique, score, rate or roast a website, portfolio or landing page, asks whether a site is good enough for Awwwards or Site of the Day, or wants design QA of a live URL or a local build. Also scores iOS and Android apps from Simulator and emulator shots (light, dark, largest text, no animations) on an app rubric. Not for building or redesigning; use the site or app skill for that.
+description: Score any website the way an Awwwards jury would, from evidence alone. Screenshots every page type on desktop, a throttled phone, a 360 px phone, a phone in landscape and reduced motion, measures LCP, CLS, tap latency, FPS, axe, keyboard focus and hover feedback, audits SEO, metadata and mobile web basics (zoom, safe areas, toolbar-safe heights), then a fresh critic that never sees the code scores Design, Usability, Creativity and Content, with the six developer areas scored by script where they are measured and by the critic where they need the frames, and a ranked fix list. Use when someone asks to review, critique, score, rate or roast a website, portfolio or landing page, asks whether a site is good enough for Awwwards or Site of the Day, or wants design QA of a live URL or a local build. Also scores iOS and Android apps from Simulator and emulator shots (light, dark, largest text, no animations) on an app rubric. Not for building or redesigning; use the site or app skill for that.
 ---
 
 # Jury
@@ -116,6 +116,11 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
   ("Critic brief"), with its three paths filled in (the rubric, `.jury/<host>/shots/`,
   `.jury/<host>/audit.txt`). Give it nothing else, and never `calibration.md` or `calibration-runs.json`. It reads every
   screenshot, so your own context stays small.
+- **Faster, on trial:** `node $SKILL/scripts/pack.mjs <abs>/.jury/<host>/shots --audit <abs>/.jury/<host>/audit.txt`
+  puts the frames on labeled contact sheets in `.jury/<host>/pack/`, about a fifth as many images, and the
+  critic gets the pack brief in `references/quality-bar.md` ("With a critic pack"). It is not yet measured
+  against full frames, so use it for a first look or a re-score during a fix loop, and say on the card that
+  the critic read a pack.
 - **Without subagents:** score it yourself under the same brief, from the evidence alone, and
   mark the card as a self-score.
 - **If you built or edited this site in this conversation**, a self-score isn't blind. Use a
@@ -128,8 +133,12 @@ Save the critic's numbers as `.jury/<host>/critic.json`, in the shape `calibrati
 `accessibility`, `wpo`, `responsive`, `markup`), then get the card's two headline numbers:
 
 ```bash
-node $SKILL/scripts/score.mjs <abs>/.jury/<host>/shots --critic <abs>/.jury/<host>/critic.json --write <abs>/.jury/<host>/scores.json
+node $SKILL/scripts/score.mjs <abs>/.jury/<host>/shots --critic <abs>/.jury/<host>/critic.json --audit <abs>/.jury/<host>/audit.txt --write <abs>/.jury/<host>/scores.json
 ```
+
+With `--audit` it also scores Semantics/SEO, WPO and Markup/Meta-data from the measurements (`scripts/dev.mjs`;
+`node $SKILL/scripts/dev.mjs <shots> <audit.txt>` lists each miss, which is the evidence for those three rows).
+The critic scores Animations/Transitions, Accessibility and Responsive.
 
 It prints both lines ready to paste. The **jury estimate** is what a jury browsing on a desktop would
 likely give (the critic plus the offset from `calibration.md`). The **phone visitor** score is measured,

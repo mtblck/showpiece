@@ -48,6 +48,39 @@ from the Understanding documents in https://github.com/w3c/wcag (`understanding/
 phone (4x CPU slowdown, slow 4G), not the 75th percentile of real visits the thresholds are written for,
 so a site can pass in the field and miss here, or the other way around.
 
+## Usability is scored from the desktop
+
+On the three Sites of the Day in `calibration.md` (Dec 7 2026), the critic's Usability ran 1.92 below the
+jury's on average, against 0.37 for Design. The widest miss was Santal: a 43.5 s throttled phone LCP, a
+1168 ms tap and 9 fps scrolling, and 6.89 for Usability from the jury. The jury's own page lists no device
+or throttling; that it judges mostly on desktop hardware is inferred from that gap, not documented by
+Awwwards. So the rubric scores Usability from the desktop and the phone layouts, and the throttled phone's
+timings count once, in WPO and the phone visitor score. Re-check the gap when the calibration is re-run.
+
+## Scripted developer scores
+
+`scripts/dev.mjs` scores Semantics/SEO, WPO and Markup/Meta-data, the three developer areas whose rubric
+rows are all measurements. Each starts at 8, the rubric's "everything in its row", and loses 1 per kind of
+audit FAIL or missed threshold and 0.5 per kind of WARN, counted once however many pages repeat it, with a
+floor of 2. WPO loses 1, 2 or 3 for a median throttled LCP over 2.5 s, 4 s or 8 s (the first two are the
+Core Web Vitals cut-offs above; 8 s is Showpiece's own), and reaches 9 only with no miss, a median LCP
+under 1.25 s, layout shift under 0.025 and taps under 100 ms (half the "good" cut-offs, Showpiece's own).
+The scale is Showpiece's own reading of the rubric, not an Awwwards formula: Awwwards publishes developer
+scores but not how jurors reach them. A script gives the same number for the same evidence, which a critic
+doesn't. `calibrate.mjs report` shows how far these land from the jury's.
+
+## Critic packs
+
+`scripts/pack.mjs` draws the frames on contact sheets no larger than 1568 px a side, with desktop frames at
+about 54% and phone frames at 75%. Claude scales an image down past a long-edge limit or a visual-token
+limit (28 px patches), whichever comes first: 2576 px and 4784 tokens on Claude 4.7 and later, 1568 px and
+1568 tokens on earlier models (https://platform.claude.com/docs/en/build-with-claude/vision, from a search
+summary on 2026-12-08; the sandbox can't open the page, so this is secondhand). A full sheet is about 3136
+tokens, inside the newer limit and scaled down on older models; a 1440 x 900 frame alone is about 1650.
+Whether the tool a critic reads files with scales images again was not checked. On the 3-page test
+fixture, 68 frames became 18 images. Whether critics score the same from sheets is not yet measured: packs
+stay on trial until the calibration pilot compares them with full frames.
+
 ## Toolbar-safe heights and safe areas
 
 The small, large and dynamic viewport units (`svh`, `lvh`, `dvh`) and `env(safe-area-inset-*)`:
