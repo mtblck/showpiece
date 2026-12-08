@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash } from '../calibrate.mjs';
+import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash, criticBrief, parseCritic, runCritics, applyCritics } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -196,4 +196,75 @@ test('a site that fails twice stays failed, with the reason', async () => {
   assert.equal(m.sites['a.example'].state, 'failed');
   assert.equal(m.sites['a.example'].error, 'shoot.mjs: last line');
   assert.equal(calls.length, 2);
+});
+
+test('the critic brief and rubric are cut from quality-bar.md, with paths inside the site folder', () => {
+  const bar = fs.readFileSync(path.join(here, '../../references/quality-bar.md'), 'utf8');
+  const full = criticBrief(bar);
+  assert.match(full.rubric, /^## Score rubric/);
+  assert.doesNotMatch(full.rubric, /Critic brief/);
+  assert.match(full.brief, /^You are an Awwwards juror/);
+  assert.match(full.brief, /Rubric: {6}rubric\.md in this folder\nScreenshots: shots\/ in this folder/);
+  assert.match(full.brief, /Audit: {7}audit\.txt in this folder\n\n1\. Open every screenshot/);
+  assert.doesNotMatch(full.brief, /<absolute path|calibration/);
+  const packed = criticBrief(bar, { pack: true });
+  assert.match(packed.brief, /Pack: {8}pack\/ in this folder/);
+  assert.match(packed.brief, /1\. Open every sheet and every full-size frame in the pack\./);
+  assert.doesNotMatch(packed.brief, /Screenshots:|<absolute path/);
+  assert.notEqual(packed.hash, full.hash);
+  assert.throws(() => criticBrief('nothing here'), /no "Score rubric"/);
+});
+
+test('a critic reply is read from its last valid score line, and the overall is recomputed', () => {
+  const good = '{"overall": 9.9, "design": 7, "usability": 6.5, "creativity": 7, "content": 6, "coverage": {"frames": 20, "carry": 15}, "dev": {"animations": 6, "accessibility": 5, "responsive": 6, "wpo": 11}}';
+  const c = parseCritic(`Some prose with {"overall": "x"}\n\n\`${good}\``);
+  assert.equal(c.overall, 6.75);
+  assert.deepEqual(c.dev, { animations: 6, accessibility: 5, responsive: 6 });
+  assert.deepEqual(c.coverage, { frames: 20, carry: 15 });
+  assert.equal(parseCritic('{"overall": 7, "design": 7}'), null);
+  assert.equal(parseCritic('no json'), null);
+});
+
+test('critics run per site and pass, are reused while the evidence and brief hold, and land in the runs file', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'critics-'));
+  const runs = ['a', 'b'].map((s) => run(s, 'sotd', scores(7, 7), scores(6, 5)));
+  await runBatch({ runs, out, exec: fakeExec([], { wall: new Set(['b.example']) }), log: () => {} });
+  const bar = fs.readFileSync(path.join(here, '../../references/quality-bar.md'), 'utf8');
+  const asked = [];
+  let n = 0;
+  const ask = async (args, { cwd }) => {
+    asked.push({ args, cwd }); n++;
+    if (n === 2) return { status: 0, stdout: JSON.stringify({ result: 'I could not decide.' }), stderr: '' };
+    const d = 6 + n * 0.5;
+    return { status: 0, stderr: '', stdout: JSON.stringify({ result: `Idea: x\n{"overall": 1, "design": ${d}, "usability": 6, "creativity": 7, "content": 6, "dev": {"animations": 5}}`,
+      usage: { input_tokens: 10, cache_read_input_tokens: 90, output_tokens: 7 }, modelUsage: { 'model-x': { outputTokens: 7 }, 'model-small': { outputTokens: 1 } } }) };
+  };
+  const opts = { out, passes: 3, parallel: 1, ask, qualityBar: bar, log: () => {} };
+  const res = await runCritics(opts);
+  assert.equal(res.length, 3, 'only the site marked shot is scored');
+  assert.ok(asked.every((a) => a.cwd === path.join(out, 'a.example') && a.args[0] === '-p' && a.args.includes('Read')));
+  assert.deepEqual(res.map((r) => r.scores?.design ?? null), [6.5, null, 7.5]);
+  assert.match(res[1].error, /no score line/);
+  assert.equal(res[0].model, 'model-x');
+  assert.deepEqual(res[0].tokens, { input: 100, output: 7 });
+  assert.ok(fs.existsSync(path.join(out, 'a.example', 'rubric.md')) && fs.existsSync(path.join(out, 'a.example', 'critics', 'pass-1.md')));
+  // Again: the two good passes are reused, the failed one is asked once more.
+  const before = asked.length;
+  const again = await runCritics(opts);
+  assert.equal(asked.length, before + 1);
+  assert.deepEqual(again.map((r) => !!r.reused), [true, false, true]);
+  // New evidence: nothing is reused.
+  fs.writeFileSync(path.join(out, 'a.example', 'audit.txt'), 'changed');
+  await runCritics(opts);
+  assert.equal(asked.length, before + 4);
+
+  const data = { runs: structuredClone(runs) };
+  assert.equal(applyCritics(data, again), 1);
+  assert.equal(data.runs[0].critics.length, 3);
+  assert.equal(data.runs[0].critic, undefined);
+  assert.equal(data.runs[0].model, 'model-x');
+  assert.deepEqual(validate(data), []);
+  assert.ok(data.runs[1].critic, 'a site with no passes keeps its score');
+  await assert.rejects(runCritics({ ...opts, only: 'b.example' }), /not marked shot/);
+  await assert.rejects(runCritics({ ...opts, out: os.tmpdir() + '/nope' }), /run calibrate\.mjs shoot first/);
 });

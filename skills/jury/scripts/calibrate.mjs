@@ -15,6 +15,16 @@
 //     one more try in the same run; --limit is the minutes a site may take per step (20).
 //     Scoring stays with the skill: one fresh, blind critic per site, never shown the runs file or
 //     calibration.md.
+//   node calibrate.mjs critic [runs.json] [--out .jury/calibration] [--passes 3] [--parallel 4] [--pack]
+//                            [--only <host>] [--model <id>] [--apply] [--dry-run]
+//     Scores every site the manifest marks shot, --passes fresh blind critics each, --parallel at a
+//     time, through headless Claude Code (`claude -p`), the way the skill's own critic runs. Each critic
+//     works inside the site's folder with a copy of the rubric and the brief from quality-bar.md, and can
+//     read nothing else: not this file's runs, not calibration.md. --pack builds a critic pack first
+//     (pack.mjs) and uses the pack brief. A pass is kept in <out>/<host>/critics/pass-N.json with its
+//     model, seconds, tokens and the hashes of the evidence and brief it read, and is reused while those
+//     hashes hold. --apply writes the passes into the runs file as "critics". Needs the `claude` CLI,
+//     signed in: a person's own machine has that, a cloud session's container does not.
 // A run can carry several blind critic passes in "critics": [...]; the run's critic score is then the
 // median per category, and the overall is the weighted sum of those medians. Optional per run or per
 // pass: "model" (the model that scored it; an offset measured with one model doesn't carry to another),
@@ -344,18 +354,154 @@ export async function runBatch({ runs, out, sites = 2, resume = false, quick = f
   return manifest;
 }
 
+
+// The rubric a critic may read, and the brief it is given, both cut from quality-bar.md so the
+// runner and the skill can't drift apart.
+export function criticBrief(qualityBar, { pack = false } = {}) {
+  const from = qualityBar.indexOf('## Score rubric'); const to = qualityBar.indexOf('## Critic brief');
+  if (from < 0 || to < from) throw new Error('quality-bar.md has no "Score rubric" section before "Critic brief"');
+  const rubric = qualityBar.slice(from, to).trim() + '\n';
+  const block = /```\n(You are an Awwwards juror[\s\S]*?)\n```/.exec(qualityBar.slice(to));
+  if (!block) throw new Error('quality-bar.md has no critic brief block');
+  const lines = block[1].split('\n');
+  const at = (label) => lines.findIndex((l) => l.startsWith(label));
+  const [r, sh, au] = [at('Rubric:'), at('Screenshots:'), at('Audit:')];
+  if (r < 0 || sh < r || au < sh) throw new Error('the critic brief has no Rubric, Screenshots and Audit lines');
+  const paths = pack
+    ? ['Pack:        pack/ in this folder. Start with pack/index.md: it lists every sheet and the frames on it.',
+      '             Each tile is labeled with its file name (d- desktop 1440, m- phone 390, s- phone 360,',
+      '             l- phone in landscape, r- reduced motion, k- keyboard focus, h-NN-rest / h-NN-hover one',
+      '             pointer target at rest and under the pointer). The home hero and the motion strips',
+      '             (d-80-motion-intro, d-81-motion-scroll, d-90-transition: timed frames) are full size.',
+      '             Each page has its report.json; pack/audit.txt is the audit and pack/dev.md lists what was measured.',
+      'Originals:   shots/ in this folder. A sheet shows frames at about half size. When a score turns on a',
+      '             detail you can\'t read (small type, a focus ring, a hover change), open that frame there.']
+    : [...lines.slice(sh, au).map((l, i) => (i ? l : 'Screenshots: shots/ in this folder. Each page has its own folder with a report.json;')), 'Audit:       audit.txt in this folder'];
+  let brief = [...lines.slice(0, r), 'Rubric:      rubric.md in this folder', ...paths, ...lines.slice(au + 1)].join('\n');
+  if (pack) brief = brief.replace('1. Open every screenshot.', '1. Open every sheet and every full-size frame in the pack.');
+  return { rubric, brief, hash: sha([rubric, brief]) };
+}
+
+// The critic's last JSON line, checked: every criterion a score, the overall recomputed from them.
+export function parseCritic(text) {
+  const lines = String(text || '').split('\n').map((l) => l.trim().replace(/^`+|`+$/g, '')).filter((l) => l.startsWith('{') && l.includes('"overall"'));
+  for (const line of lines.reverse()) {
+    let c; try { c = JSON.parse(line); } catch { continue; }
+    if (!c || typeof c !== 'object' || !Object.keys(WEIGHTS).every((k) => isScore(c[k]))) continue;
+    const out = { overall: round(weighted(c)) };
+    for (const k of Object.keys(WEIGHTS)) out[k] = c[k];
+    if (c.coverage && Number.isInteger(c.coverage.frames) && Number.isInteger(c.coverage.carry)) out.coverage = { frames: c.coverage.frames, carry: c.coverage.carry };
+    const dev = {};
+    for (const d of DEV) if (isScore(c.dev?.[d])) dev[d] = c.dev[d];
+    if (Object.keys(dev).length) out.dev = dev;
+    return out;
+  }
+  return null;
+}
+
+function runClaude(args, { cwd, limitMs }) {
+  return new Promise((done) => {
+    const child = spawn('claude', args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = ''; let stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-2000); });
+    const timer = setTimeout(() => { stderr += '\nstopped: over the time limit'; child.kill('SIGKILL'); }, limitMs);
+    child.on('error', (e) => { clearTimeout(timer); done({ status: null, stdout, stderr: e.code === 'ENOENT' ? 'the `claude` CLI was not found: install Claude Code or run the critics from the skill' : e.message }); });
+    child.on('close', (status) => { clearTimeout(timer); done({ status, stdout, stderr }); });
+  });
+}
+
+// One fresh, blind critic per site and pass. `ask(args, { cwd, limitMs })` runs Claude Code headless and
+// resolves to { status, stdout, stderr }; tests pass their own. Returns one entry per site and pass.
+export async function runCritics({ out, passes = 3, parallel = 4, pack = false, only, model, dryRun = false, limitMs = 45 * 60000, ask = runClaude, exec = run, log = console.log, scripts = here,
+  qualityBar = fs.readFileSync(path.join(scripts, '../references/quality-bar.md'), 'utf8') }) {
+  let manifest;
+  try { manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')); } catch { throw new Error(`no manifest.json in ${out}: run calibrate.mjs shoot first`); }
+  const { rubric, brief, hash: briefHash } = criticBrief(qualityBar, { pack });
+  const hosts = Object.entries(manifest.sites || {}).filter(([h, s]) => s && s.state === 'shot' && h === path.basename(h) && (!only || h === only.replace(/^www\./, ''))).map(([h]) => h);
+  if (!hosts.length) throw new Error(only ? `${only} is not marked shot in the manifest` : 'no site in the manifest is marked shot');
+  const args = ['-p', brief, '--output-format', 'json', '--tools', 'Read', 'Glob', ...(model ? ['--model', model] : [])];
+  if (dryRun) {
+    for (const h of hosts) log(`${h}: ${passes} pass${passes === 1 ? '' : 'es'} in ${path.join(out, h)}${pack ? ' (from a pack)' : ''}\n  claude -p <brief> ${args.slice(2).join(' ')}`);
+    return [];
+  }
+  const jobs = [];
+  for (const host of hosts) {
+    const dir = path.join(out, host);
+    fs.writeFileSync(path.join(dir, 'rubric.md'), rubric);
+    const evidence = evidenceHashOf(dir);
+    if (pack) {
+      const made = await exec([path.join(scripts, 'pack.mjs'), path.join(dir, 'shots'), '--out', path.join(dir, 'pack'), '--audit', path.join(dir, 'audit.txt')], { limitMs: 10 * 60000 });
+      if (made.status !== 0) { log(`${host}: pack.mjs failed, ${lastLine(made.stderr)}`); for (let n = 1; n <= passes; n++) jobs.push({ host, pass: n, failed: `pack.mjs: ${lastLine(made.stderr)}` }); continue; }
+    }
+    fs.mkdirSync(path.join(dir, 'critics'), { recursive: true });
+    for (let n = 1; n <= passes; n++) jobs.push({ host, pass: n, dir, evidence });
+  }
+  const results = [];
+  const one = async (j) => {
+    if (j.failed) { results.push({ host: j.host, pass: j.pass, error: j.failed }); return; }
+    const file = path.join(j.dir, 'critics', `pass-${j.pass}.json`);
+    try {
+      const kept = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (kept.scores && kept.evidence === j.evidence && kept.brief === briefHash && kept.pack === pack && (!model || kept.model === model)) { results.push({ ...kept, reused: true }); return; }
+    } catch {}
+    const t0 = Date.now();
+    const res = await ask(args, { cwd: j.dir, limitMs });
+    const seconds = Math.round((Date.now() - t0) / 1000);
+    let reply = null; try { reply = JSON.parse(res.stdout); } catch {}
+    const text = typeof reply?.result === 'string' ? reply.result : res.stdout;
+    const scores = res.status === 0 ? parseCritic(text) : null;
+    const used = reply?.modelUsage && typeof reply.modelUsage === 'object' ? Object.keys(reply.modelUsage) : [];
+    const u = reply?.usage || {};
+    const entry = { host: j.host, pass: j.pass, scores, model: model || used.sort((a, b) => (reply.modelUsage[b]?.outputTokens || 0) - (reply.modelUsage[a]?.outputTokens || 0))[0] || null,
+      seconds, tokens: { input: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), output: u.output_tokens || 0 },
+      evidence: j.evidence, brief: briefHash, pack, scored: new Date().toISOString().slice(0, 10) };
+    if (!scores) entry.error = res.status === 0 ? 'the reply had no score line with all four criteria' : lastLine(res.stderr) || lastLine(typeof reply?.result === 'string' ? reply.result : '') || `exit ${res.status}`;
+    fs.writeFileSync(path.join(j.dir, 'critics', `pass-${j.pass}.md`), text || '');
+    fs.writeFileSync(file, JSON.stringify(entry, null, 2) + '\n');
+    log(`${j.host} pass ${j.pass}: ${scores ? `overall ${scores.overall}` : `failed, ${entry.error}`} in ${seconds} s`);
+    results.push(entry);
+  };
+  const queue = [...jobs];
+  await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async () => { for (let j; (j = queue.shift());) await one(j); }));
+  return results.sort((a, b) => (a.host < b.host ? -1 : a.host > b.host ? 1 : a.pass - b.pass));
+}
+// The shots and audit only: packs and critic passes sit beside them and must not change the hash.
+function evidenceHashOf(dir) {
+  const parts = [evidenceHash(path.join(dir, 'shots')) || ''];
+  try { parts.push(fs.readFileSync(path.join(dir, 'audit.txt'))); } catch {}
+  return sha(parts);
+}
+
+// Writes each site's passes into its run as "critics". Returns how many runs changed.
+export function applyCritics(data, results) {
+  let n = 0;
+  for (const r of data.runs) {
+    const mine = results.filter((x) => x.scores && x.host === hostOf(r.url));
+    if (!mine.length) continue;
+    r.critics = mine.map((x) => ({ ...x.scores, ...(x.model ? { model: x.model } : {}) }));
+    delete r.critic;
+    r.scored = mine[0].scored; r.scripts = 'showpiece'; r.rubric = mine[0].brief;
+    const models = [...new Set(mine.map((x) => x.model).filter(Boolean))];
+    if (models.length === 1) r.model = models[0]; else delete r.model;
+    n++;
+  }
+  return n;
+}
+
 function cli() {
   const args = process.argv.slice(2);
   const cmd = args[0];
   const flag = (f) => args.includes(f);
   const value = (f, d) => { const i = args.indexOf(f); return i > -1 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
-  const valued = ['--write', '--only', '--out', '--sites', '--limit'];
+  const valued = ['--write', '--only', '--out', '--sites', '--limit', '--passes', '--parallel', '--model'];
   const positional = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !valued.includes(all[i - 1]));
   const runsPath = path.resolve(positional[0] || path.join(here, '../references/calibration-runs.json'));
 
-  if (!['report', 'shoot'].includes(cmd)) {
+  if (!['report', 'shoot', 'critic'].includes(cmd)) {
     console.error('usage: node calibrate.mjs report [runs.json] [--write [calibration.md]] [--include-original] [--json]\n' +
-      '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--limit min] [--quick] [--dry-run]');
+      '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--limit min] [--quick] [--dry-run]\n' +
+      '       node calibrate.mjs critic [runs.json] [--only <host>] [--out dir] [--passes n] [--parallel n] [--pack] [--model id] [--apply] [--dry-run]');
     process.exit(1);
   }
   let data;
@@ -377,6 +523,24 @@ function cli() {
       fs.writeFileSync(target, next);
       console.error(`\nWrote the block in ${target}.`);
     }
+    return;
+  }
+
+  if (cmd === 'critic') {
+    const out = path.resolve(value('--out', '.jury/calibration'));
+    const passes = Math.max(1, Math.min(5, parseInt(value('--passes', '3'), 10) || 3));
+    const parallel = Math.max(1, Math.min(8, parseInt(value('--parallel', '4'), 10) || 4));
+    runCritics({ out, passes, parallel, pack: flag('--pack'), only: value('--only'), model: value('--model'), dryRun: flag('--dry-run'), limitMs: 45 * 60000 }).then((res) => {
+      if (flag('--dry-run')) return;
+      const ok = res.filter((r) => r.scores); const bad = res.filter((r) => !r.scores);
+      const secs = ok.filter((r) => !r.reused).map((r) => r.seconds);
+      console.log(`\n${ok.length} critic passes kept${secs.length ? `, ${Math.round(secs.reduce((a, b) => a + b, 0) / secs.length)} s each on average` : ''}${bad.length ? `; ${bad.length} failed: ${bad.map((b) => `${b.host} pass ${b.pass}`).join(', ')}` : ''}.`);
+      if (flag('--apply')) {
+        const n = applyCritics(data, res);
+        fs.writeFileSync(runsPath, JSON.stringify(data, null, 2) + '\n');
+        console.log(`Wrote the passes of ${n} site${n === 1 ? '' : 's'} into ${runsPath}. Next: calibrate.mjs report --write.`);
+      }
+    }).catch((e) => { console.error(e.message); process.exit(1); });
     return;
   }
 
