@@ -14,10 +14,10 @@ version with the date and bumps `plugin.json` to match.
 - `direct`'s new `extract.mjs` (Playwright) reads the design system a page really renders, at 1440 and 390 px
   and in dark mode: fonts, every text style, colors by share, radii, motion, custom properties and sections.
   With `--tokens` it drafts a tokens file in Showpiece's roles, so a redesign or a change to a site without
-  `DESIGN.md` starts from what exists. (#PR)
+  `DESIGN.md` starts from what exists. (#23)
 - `direct`'s new `drift.mjs` checks a build against `design/tokens.json`: fonts no token names, sizes off the
   type scale at each width, colors outside the palette, and radii, durations and curves that aren't tokens.
-  `site` runs it in every QA pass and stops at zero drift errors. (#PR)
+  `site` runs it in every QA pass and stops at zero drift errors. (#23)
 
 - `direct` has a wireframe step before the system: grey boxes for every section or screen in the Carries map,
   in `design/wireframes.html` from the new template, with real headlines at 1440 and 390 px, each naming its
