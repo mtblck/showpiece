@@ -1,23 +1,1244 @@
 {
   "$comment": "Calibration runs for jury estimates. Never give this file to the critic. Each run: a Site of the Day, the jury's scores from its awwwards.com page, and the critic's scores from a blind run. scripts: 'showpiece' runs set the offset; 'original' runs (juliobsz/skills' own scripts) are kept for comparison. jury: null marks a site with no published jury scores, kept only for the ranking check.",
   "runs": [
-    { "site": "Carter Ogunsola", "url": "https://carterogunsola.com", "award": "sotd", "date": "2026-11-19", "scored": "2026-12-07", "scripts": "showpiece", "pages": 9,
-      "jury": { "overall": 7.51, "design": 7.38, "usability": 7.53, "creativity": 7.79, "content": 7.38, "dev": { "semantics": 7.4, "animations": 8.2, "accessibility": 7.0, "wpo": 7.6, "responsive": 8.0, "markup": 7.8 } },
-      "critic": { "overall": 6.6, "design": 7, "usability": 6, "creativity": 7, "content": 6, "dev": { "semantics": 6, "animations": 6, "accessibility": 5, "wpo": 5, "responsive": 6, "markup": 5 } } },
-    { "site": "Polpharma Biologics", "url": "https://www.polpharmabiologics.com/", "award": "sotd", "date": "2026-11-25", "scored": "2026-12-07", "scripts": "showpiece", "pages": 9,
-      "jury": { "overall": 7.36, "design": 7.31, "usability": 7.33, "creativity": 7.56, "content": 7.27, "dev": { "semantics": 7.2, "animations": 8.0, "accessibility": 7.2, "wpo": 7.4, "responsive": 7.8, "markup": 7.2 } },
-      "critic": { "overall": 6.7, "design": 7, "usability": 6, "creativity": 7, "content": 7, "dev": { "semantics": 5, "animations": 6, "accessibility": 4, "wpo": 5, "responsive": 6, "markup": 5 } } },
-    { "site": "Santal", "url": "https://santalarch.com", "award": "sotd", "date": "2026-11-15", "scored": "2026-12-07", "scripts": "showpiece", "pages": 1,
-      "jury": { "overall": 7.25, "design": 7.42, "usability": 6.89, "creativity": 7.43, "content": 7.29, "dev": { "semantics": 6.8, "animations": 8.6, "accessibility": 7.2, "wpo": 7.6, "responsive": 7.8, "markup": 7.2 } },
-      "critic": { "overall": 5.8, "design": 7, "usability": 4, "creativity": 6, "content": 6, "dev": { "semantics": 4, "animations": 5, "accessibility": 2, "wpo": 2, "responsive": 4, "markup": 5 } } },
-    { "site": "Clinia", "url": "https://clinia.com", "award": "hm", "date": "2026-11-09", "scored": "2026-12-07", "scripts": "showpiece", "pages": 9,
+    {
+      "scripts": "showpiece",
+      "site": "premotio",
+      "url": "https://premotio.com/",
+      "award": "sotd",
+      "date": "2026-12-07",
+      "jury": {
+        "overall": 7.67,
+        "design": 7.63,
+        "usability": 7.56,
+        "creativity": 7.94,
+        "content": 7.63,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 9.2,
+          "accessibility": 7,
+          "wpo": 8.2,
+          "responsive": 8.4,
+          "markup": 7.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/premotio"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Monet 100",
+      "url": "https://100yearsmonet.com/",
+      "award": "sotd",
+      "date": "2026-12-06",
+      "jury": {
+        "overall": 7.26,
+        "design": 7.36,
+        "usability": 6.81,
+        "creativity": 7.67,
+        "content": 7.36,
+        "dev": {
+          "semantics": 6.2,
+          "animations": 7.4,
+          "accessibility": 6.6,
+          "wpo": 7.4,
+          "responsive": 7,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/monet-100"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Conor Rafferty Motion Design",
+      "url": "https://www.iamconorrafferty.com/",
+      "award": "none",
+      "date": "2026-12-02",
       "jury": null,
-      "critic": { "overall": 6.4, "design": 7, "usability": 5, "creativity": 7, "content": 7, "dev": { "semantics": 5, "animations": 5, "accessibility": 3, "wpo": 4, "responsive": 6, "markup": 5 } } },
-    { "site": "Maria Vasilyeva portfolio", "url": "https://mariavasilyeva.com", "award": "sotd", "date": "2026-10-09", "scored": "2026-10-15", "scripts": "original",
-      "jury": { "overall": 7.28, "design": 7.31, "usability": 7.02, "creativity": 7.56, "content": 7.33, "dev": { "semantics": 7.2, "animations": 8.0, "accessibility": 6.4, "wpo": 7.6, "responsive": 7.4, "markup": 7.0 } },
-      "critic": { "overall": 6.15, "design": 6.5, "usability": 5.0, "creativity": 7.0, "content": 6.5, "dev": { "semantics": 4, "animations": 6.5, "accessibility": 3, "wpo": 6.5, "responsive": 5, "markup": 6.5 } } },
-    { "site": "LPAS architecture studio", "url": "https://lpas.com", "award": "sotd", "date": "2026-10-10", "scored": "2026-10-15", "scripts": "original",
-      "jury": { "overall": 7.24, "design": 7.19, "usability": 7.19, "creativity": 7.31, "content": 7.5, "dev": { "semantics": 7.8, "animations": 8.0, "accessibility": 7.0, "wpo": 7.6, "responsive": 7.4, "markup": 7.2 } },
-      "critic": { "overall": 6.1, "design": 6.5, "usability": 5.5, "creativity": 6.5, "content": 5.5, "dev": { "semantics": 5, "animations": 5, "accessibility": 4, "wpo": 3.5, "responsive": 6, "markup": 4.5 } } }
+      "source": "https://www.awwwards.com/sites/conor-rafferty-motion-design"
+    },
+    {
+      "site": "Polpharma Biologics",
+      "url": "https://www.polpharmabiologics.com/",
+      "award": "sotd",
+      "date": "2026-11-25",
+      "scored": "2026-12-07",
+      "scripts": "showpiece",
+      "pages": 9,
+      "jury": {
+        "overall": 7.36,
+        "design": 7.31,
+        "usability": 7.33,
+        "creativity": 7.56,
+        "content": 7.27,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 8,
+          "accessibility": 7.2,
+          "wpo": 7.4,
+          "responsive": 7.8,
+          "markup": 7.2
+        }
+      },
+      "critic": {
+        "overall": 6.7,
+        "design": 7,
+        "usability": 6,
+        "creativity": 7,
+        "content": 7,
+        "dev": {
+          "semantics": 5,
+          "animations": 6,
+          "accessibility": 4,
+          "wpo": 5,
+          "responsive": 6,
+          "markup": 5
+        }
+      }
+    },
+    {
+      "site": "Carter Ogunsola",
+      "url": "https://carterogunsola.com",
+      "award": "sotd",
+      "date": "2026-11-19",
+      "scored": "2026-12-07",
+      "scripts": "showpiece",
+      "pages": 9,
+      "jury": {
+        "overall": 7.51,
+        "design": 7.38,
+        "usability": 7.53,
+        "creativity": 7.79,
+        "content": 7.38,
+        "dev": {
+          "semantics": 7.4,
+          "animations": 8.2,
+          "accessibility": 7,
+          "wpo": 7.6,
+          "responsive": 8,
+          "markup": 7.8
+        }
+      },
+      "critic": {
+        "overall": 6.6,
+        "design": 7,
+        "usability": 6,
+        "creativity": 7,
+        "content": 6,
+        "dev": {
+          "semantics": 6,
+          "animations": 6,
+          "accessibility": 5,
+          "wpo": 5,
+          "responsive": 6,
+          "markup": 5
+        }
+      }
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Chef Masa",
+      "url": "https://www.chefmasanyc.com/",
+      "award": "none",
+      "date": "2026-11-18",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/chef-masa"
+    },
+    {
+      "site": "Santal",
+      "url": "https://santalarch.com",
+      "award": "sotd",
+      "date": "2026-11-15",
+      "scored": "2026-12-07",
+      "scripts": "showpiece",
+      "pages": 1,
+      "jury": {
+        "overall": 7.25,
+        "design": 7.42,
+        "usability": 6.89,
+        "creativity": 7.43,
+        "content": 7.29,
+        "dev": {
+          "semantics": 6.8,
+          "animations": 8.6,
+          "accessibility": 7.2,
+          "wpo": 7.6,
+          "responsive": 7.8,
+          "markup": 7.2
+        }
+      },
+      "critic": {
+        "overall": 5.8,
+        "design": 7,
+        "usability": 4,
+        "creativity": 6,
+        "content": 6,
+        "dev": {
+          "semantics": 4,
+          "animations": 5,
+          "accessibility": 2,
+          "wpo": 2,
+          "responsive": 4,
+          "markup": 5
+        }
+      }
+    },
+    {
+      "scripts": "showpiece",
+      "site": "S/C Labs",
+      "url": "https://sc-aesthetic-labs.com/",
+      "award": "hm",
+      "date": "2026-11-14",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/s-c-labs"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "ZIRKA Interceptor",
+      "url": "https://www.zrk.technology/",
+      "award": "sotd",
+      "date": "2026-11-09",
+      "jury": {
+        "overall": 7.6,
+        "design": 7.73,
+        "usability": 7.3,
+        "creativity": 7.81,
+        "content": 7.53,
+        "dev": {
+          "semantics": 7,
+          "animations": 7.6,
+          "accessibility": 6.6,
+          "wpo": 7.2,
+          "responsive": 7.6,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/zirka-interceptor"
+    },
+    {
+      "site": "Clinia",
+      "url": "https://clinia.com",
+      "award": "hm",
+      "date": "2026-11-09",
+      "scored": "2026-12-07",
+      "scripts": "showpiece",
+      "pages": 9,
+      "jury": null,
+      "critic": {
+        "overall": 6.4,
+        "design": 7,
+        "usability": 5,
+        "creativity": 7,
+        "content": 7,
+        "dev": {
+          "semantics": 5,
+          "animations": 5,
+          "accessibility": 3,
+          "wpo": 4,
+          "responsive": 6,
+          "markup": 5
+        }
+      }
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Extrafazant",
+      "url": "https://www.extrafazant.nl/",
+      "award": "sotd",
+      "date": "2026-11-08",
+      "jury": {
+        "overall": 7.24,
+        "design": 7.23,
+        "usability": 7.23,
+        "creativity": 7.28,
+        "content": 7.22,
+        "dev": {
+          "semantics": 7.4,
+          "animations": 7.8,
+          "accessibility": 7.2,
+          "wpo": 8,
+          "responsive": 7.6,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/extrafazant"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "King River Wagyu",
+      "url": "https://kingriver.com.au/",
+      "award": "hm",
+      "date": "2026-11-05",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/king-river-wagyu"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Grids",
+      "url": "https://grids03.obys.agency/",
+      "award": "sotm",
+      "date": "2026-11-02",
+      "jury": {
+        "overall": 7.63,
+        "design": 7.67,
+        "usability": 7.54,
+        "creativity": 7.72,
+        "content": 7.5,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 8.4,
+          "accessibility": 7.6,
+          "wpo": 7.8,
+          "responsive": 7,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/grids-1"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Astro",
+      "url": "https://www.mapadoastro.com.br/",
+      "award": "none",
+      "date": "2026-10-18",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/astro"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Bettr Academy",
+      "url": "https://bettr.academy/",
+      "award": "hm",
+      "date": "2026-10-18",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/bettr-academy"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Heron AI",
+      "url": "https://heronaiapp.com/",
+      "award": "sotd",
+      "date": "2026-10-12",
+      "jury": {
+        "overall": 7.7,
+        "design": 7.75,
+        "usability": 7.48,
+        "creativity": 7.85,
+        "content": 7.81,
+        "dev": {
+          "semantics": 7,
+          "animations": 7.6,
+          "accessibility": 6.8,
+          "wpo": 7,
+          "responsive": 7,
+          "markup": 6.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/heron-ai"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Santioni Spirits",
+      "url": "https://santionispirits.com/",
+      "award": "sotm",
+      "date": "2026-10-05",
+      "jury": {
+        "overall": 8.09,
+        "design": 8.25,
+        "usability": 7.54,
+        "creativity": 8.5,
+        "content": 8.28,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 9.4,
+          "accessibility": 6.6,
+          "wpo": 7,
+          "responsive": 8.2,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/santioni-spirits"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "EDOLUS",
+      "url": "https://edolus.com/",
+      "award": "sotd",
+      "date": "2026-10-04",
+      "jury": {
+        "overall": 7.2,
+        "design": 7.09,
+        "usability": 7.05,
+        "creativity": 7.59,
+        "content": 7.34,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 8.8,
+          "accessibility": 7.2,
+          "wpo": 7.8,
+          "responsive": 7.8,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/edolus"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Jesper Landberg",
+      "url": "http://jesperlandberg.com/",
+      "award": "sotd",
+      "date": "2026-09-29",
+      "jury": {
+        "overall": 7.73,
+        "design": 7.72,
+        "usability": 7.52,
+        "creativity": 8.04,
+        "content": 7.77,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 9,
+          "accessibility": 7,
+          "wpo": 8.6,
+          "responsive": 8.4,
+          "markup": 8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/jesper-landberg-4"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Realevate",
+      "url": "https://realevate.agency/",
+      "award": "sotd",
+      "date": "2026-09-27",
+      "jury": {
+        "overall": 7.22,
+        "design": 7.41,
+        "usability": 6.88,
+        "creativity": 7.28,
+        "content": 7.34,
+        "dev": {
+          "semantics": 7,
+          "animations": 7.6,
+          "accessibility": 6.6,
+          "wpo": 7.4,
+          "responsive": 7.4,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/realevate"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "studiors",
+      "url": "https://studiors.be/",
+      "award": "hm",
+      "date": "2026-09-21",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/studiors"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Why Zero",
+      "url": "https://why.zero.university/",
+      "award": "sotm",
+      "date": "2026-09-07",
+      "jury": {
+        "overall": 7.73,
+        "design": 7.7,
+        "usability": 7.46,
+        "creativity": 8.16,
+        "content": 7.75,
+        "dev": {
+          "semantics": 6.6,
+          "animations": 8.4,
+          "accessibility": 6.6,
+          "wpo": 8,
+          "responsive": 7,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/why-zero"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "VectorElements",
+      "url": "https://vectorelements.net/",
+      "award": "none",
+      "date": "2026-09-01",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/vectorelements"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "ERA Residence",
+      "url": "https://www.era-residence.com/",
+      "award": "sotm",
+      "date": "2026-08-31",
+      "jury": {
+        "overall": 7.61,
+        "design": 7.81,
+        "usability": 7.3,
+        "creativity": 7.73,
+        "content": 7.53,
+        "dev": {
+          "semantics": 7.4,
+          "animations": 8,
+          "accessibility": 7.2,
+          "wpo": 7,
+          "responsive": 7,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/era-residence"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Gather AI",
+      "url": "https://gather.ai/",
+      "award": "hm",
+      "date": "2026-08-19",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/gather-ai"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "The Watch",
+      "url": "https://thewatch.60fps.fr/",
+      "award": "sotd",
+      "date": "2026-08-17",
+      "jury": {
+        "overall": 7.59,
+        "design": 7.51,
+        "usability": 7.48,
+        "creativity": 7.74,
+        "content": 7.9,
+        "dev": {
+          "semantics": 6.8,
+          "animations": 8,
+          "accessibility": 6.2,
+          "wpo": 7.4,
+          "responsive": 6.8,
+          "markup": 7
+        }
+      },
+      "source": "https://www.awwwards.com/sites/the-watch"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "SSTR - Friction Reduction",
+      "url": "https://sstr.tech/en/",
+      "award": "sotd",
+      "date": "2026-08-16",
+      "jury": {
+        "overall": 7.17,
+        "design": 7.17,
+        "usability": 7.16,
+        "creativity": 7.28,
+        "content": 6.98,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 7.8,
+          "accessibility": 7,
+          "wpo": 7.8,
+          "responsive": 7.6,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/sstr-friction-reduction"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "DIBJICK MediaPuls",
+      "url": "https://www.dibjick-mediapuls.de/",
+      "award": "none",
+      "date": "2026-08-07",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/dibjick-mediapuls"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Made With Gsap",
+      "url": "https://madewithgsap.com/",
+      "award": "sotd",
+      "date": "2026-07-29",
+      "jury": {
+        "overall": 7.65,
+        "design": 7.69,
+        "usability": 7.53,
+        "creativity": 7.75,
+        "content": 7.66,
+        "dev": {
+          "semantics": 7.4,
+          "animations": 8.4,
+          "accessibility": 7.2,
+          "wpo": 7.8,
+          "responsive": 7.6,
+          "markup": 7.2
+        }
+      },
+      "source": "https://www.awwwards.com/sites/made-with-gsap-1"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Agencidev",
+      "url": "https://agencidev.com/",
+      "award": "hm",
+      "date": "2026-07-20",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/agencidev"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Lama Lama",
+      "url": "https://lamalama.com/",
+      "award": "sotm",
+      "date": "2026-07-20",
+      "jury": {
+        "overall": 7.51,
+        "design": 7.64,
+        "usability": 7.36,
+        "creativity": 7.52,
+        "content": 7.39,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 7.8,
+          "accessibility": 6.6,
+          "wpo": 7.6,
+          "responsive": 7.2,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/lama-lama-2"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Glitch&Grit",
+      "url": "https://glitchandgrit.com/",
+      "award": "sotd",
+      "date": "2026-07-19",
+      "jury": {
+        "overall": 7.17,
+        "design": 7.26,
+        "usability": 6.99,
+        "creativity": 7.25,
+        "content": 7.2,
+        "dev": {
+          "semantics": 6.4,
+          "animations": 6.8,
+          "accessibility": 5.8,
+          "wpo": 7,
+          "responsive": 7,
+          "markup": 6.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/glitch-grit"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Sebastian Wittig – Product Designer",
+      "url": "https://sebastian-wittig.design/",
+      "award": "none",
+      "date": "2026-07-10",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/sebastian-wittig-product-designer"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Podium",
+      "url": "https://podium.global/",
+      "award": "sotd",
+      "date": "2026-06-27",
+      "jury": {
+        "overall": 7.19,
+        "design": 7.17,
+        "usability": 7.13,
+        "creativity": 7.35,
+        "content": 7.13,
+        "dev": {
+          "semantics": 6.8,
+          "animations": 8.2,
+          "accessibility": 7,
+          "wpo": 7.4,
+          "responsive": 7.4,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/podium"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Hero Studios",
+      "url": "https://www.herostudios.tv/",
+      "award": "hm",
+      "date": "2026-06-16",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/hero-studios"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Personalis Website",
+      "url": "https://www.personalis.com/",
+      "award": "none",
+      "date": "2026-06-12",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/personalis-website"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "The Power of Storytelling",
+      "url": "https://storytelling.noomoagency.com/",
+      "award": "sotd",
+      "date": "2026-06-08",
+      "jury": {
+        "overall": 7.87,
+        "design": 7.84,
+        "usability": 7.59,
+        "creativity": 8.37,
+        "content": 7.83,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 8.6,
+          "accessibility": 6.4,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 7
+        }
+      },
+      "source": "https://www.awwwards.com/sites/the-power-of-storytelling"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Son Daven",
+      "url": "https://sondaven.com/en",
+      "award": "sotm",
+      "date": "2026-06-05",
+      "jury": {
+        "overall": 7.62,
+        "design": 7.7,
+        "usability": 7.16,
+        "creativity": 8.15,
+        "content": 7.59,
+        "dev": {
+          "semantics": 8.2,
+          "animations": 8.2,
+          "accessibility": 7.4,
+          "wpo": 8,
+          "responsive": 8.4,
+          "markup": 8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/son-daven"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Cartier Watches & Wonders 2026",
+      "url": "https://www.cartier.com/en-fr/watchesandwonders",
+      "award": "sotd",
+      "date": "2026-05-25",
+      "jury": {
+        "overall": 7.53,
+        "design": 7.73,
+        "usability": 7.05,
+        "creativity": 7.84,
+        "content": 7.6,
+        "dev": {
+          "semantics": 8,
+          "animations": 9,
+          "accessibility": 7.2,
+          "wpo": 7.4,
+          "responsive": 7.8,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/cartier-watches-wonders-2026"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Cleo AI",
+      "url": "https://web.meetcleo.com/",
+      "award": "sotd",
+      "date": "2026-05-23",
+      "jury": {
+        "overall": 7.23,
+        "design": 7.11,
+        "usability": 7.21,
+        "creativity": 7.36,
+        "content": 7.51,
+        "dev": {
+          "semantics": 6.6,
+          "animations": 7.4,
+          "accessibility": 6.4,
+          "wpo": 6.8,
+          "responsive": 7.6,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/cleo-ai"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Floema",
+      "url": "https://www.floema.com/en",
+      "award": "sotm",
+      "date": "2026-05-13",
+      "jury": {
+        "overall": 7.65,
+        "design": 7.77,
+        "usability": 7.38,
+        "creativity": 7.82,
+        "content": 7.64,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 8.2,
+          "accessibility": 7,
+          "wpo": 7.6,
+          "responsive": 7.6,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/floema"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "The Renée Crown Wellness Institute",
+      "url": "https://crowninstitute.colorado.edu/",
+      "award": "none",
+      "date": "2026-05-08",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/the-renee-crown-wellness-institute"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Here & Away",
+      "url": "https://www.here-away.com/",
+      "award": "hm",
+      "date": "2026-05-08",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/here-away"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Ruinart - Digital fresco",
+      "url": "https://fresque.ruinart.com/",
+      "award": "sotd",
+      "date": "2026-04-21",
+      "jury": {
+        "overall": 7.32,
+        "design": 7.51,
+        "usability": 6.67,
+        "creativity": 7.71,
+        "content": 7.68,
+        "dev": {
+          "semantics": 6.8,
+          "animations": 7.8,
+          "accessibility": 6.2,
+          "wpo": 7.4,
+          "responsive": 7,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/ruinart-digital-fresco"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Shader Development Studio",
+      "url": "https://www.shader.se/",
+      "award": "sotd",
+      "date": "2026-04-20",
+      "jury": {
+        "overall": 7.73,
+        "design": 7.65,
+        "usability": 7.42,
+        "creativity": 8.33,
+        "content": 7.81,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 9.4,
+          "accessibility": 7.4,
+          "wpo": 8,
+          "responsive": 8.4,
+          "markup": 7.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/shader-development-studio"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Oryzo AI",
+      "url": "https://oryzo.ai/",
+      "award": "sotm",
+      "date": "2026-04-13",
+      "jury": {
+        "overall": 7.86,
+        "design": 7.9,
+        "usability": 7.51,
+        "creativity": 8.35,
+        "content": 7.76,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 8.6,
+          "accessibility": 7,
+          "wpo": 8.6,
+          "responsive": 7.8,
+          "markup": 7.2
+        }
+      },
+      "source": "https://www.awwwards.com/sites/oryzo-ai"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "APAX",
+      "url": "https://apax.apa.archi/",
+      "award": "none",
+      "date": "2026-04-04",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/apax"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Ibrahem Ghareib – Portfolio",
+      "url": "https://ibrahemghareib.com/",
+      "award": "hm",
+      "date": "2026-04-03",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/ibrahem-ghareib-portfolio"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Fluid Glass",
+      "url": "https://fluid.glass/",
+      "award": "sotd",
+      "date": "2026-03-30",
+      "jury": {
+        "overall": 7.77,
+        "design": 7.96,
+        "usability": 7.6,
+        "creativity": 7.63,
+        "content": 7.88,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 8.2,
+          "accessibility": 7.6,
+          "wpo": 8.2,
+          "responsive": 8.2,
+          "markup": 7.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/fluid-glass"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "GQ & AP The Extraordinary Lab",
+      "url": "https://www.gq.com/sponsored/story/the-extraordinary-lab",
+      "award": "sotm",
+      "date": "2026-03-26",
+      "jury": {
+        "overall": 7.74,
+        "design": 7.85,
+        "usability": 7.24,
+        "creativity": 8.18,
+        "content": 7.96,
+        "dev": {
+          "semantics": 6.8,
+          "animations": 8.6,
+          "accessibility": 6,
+          "wpo": 7.4,
+          "responsive": 7,
+          "markup": 7
+        }
+      },
+      "source": "https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Planetoño",
+      "url": "https://www.planetono.space/",
+      "award": "sotd",
+      "date": "2026-03-14",
+      "jury": {
+        "overall": 7.22,
+        "design": 7.2,
+        "usability": 7.14,
+        "creativity": 7.39,
+        "content": 7.16,
+        "dev": {
+          "semantics": 7,
+          "animations": 8,
+          "accessibility": 6.8,
+          "wpo": 7.2,
+          "responsive": 7,
+          "markup": 7
+        }
+      },
+      "source": "https://www.awwwards.com/sites/planetono"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Where Colors Dream",
+      "url": "https://wherecolorsdream.art/",
+      "award": "none",
+      "date": "2026-03-08",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/where-colors-dream"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "LET US Ibiza",
+      "url": "https://letusibiza.com/",
+      "award": "hm",
+      "date": "2026-03-02",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/let-us-ibiza"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Telha Clarke",
+      "url": "https://telhaclarke.com.au/",
+      "award": "sotd",
+      "date": "2026-02-16",
+      "jury": {
+        "overall": 7.6,
+        "design": 7.82,
+        "usability": 7.28,
+        "creativity": 7.68,
+        "content": 7.49,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 8.2,
+          "accessibility": 7.2,
+          "wpo": 7.8,
+          "responsive": 7.6,
+          "markup": 7
+        }
+      },
+      "source": "https://www.awwwards.com/sites/telha-clarke"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Kira Muratova's Vers Libre",
+      "url": "https://readymag.website/es/kira/",
+      "award": "hm",
+      "date": "2026-02-14",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/kira-muratovas-vers-libre"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "The Renaissance Edition",
+      "url": "https://www.shopify.com/editions/winter2026",
+      "award": "sotm",
+      "date": "2026-02-09",
+      "jury": {
+        "overall": 7.92,
+        "design": 8.03,
+        "usability": 7.51,
+        "creativity": 8.24,
+        "content": 8.09,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 9.4,
+          "accessibility": 7,
+          "wpo": 8.4,
+          "responsive": 7.8,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/the-renaissance-edition"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Nano Banana",
+      "url": "https://nano-banana.io/",
+      "award": "none",
+      "date": "2026-02-07",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/nano-banana"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Mouthful of Dust",
+      "url": "https://www.slv.vic.gov.au/mouthful-of-dust/",
+      "award": "sotd",
+      "date": "2026-02-01",
+      "jury": {
+        "overall": 7.17,
+        "design": 7.08,
+        "usability": 6.93,
+        "creativity": 7.59,
+        "content": 7.41,
+        "dev": {
+          "semantics": 6.8,
+          "animations": 7.4,
+          "accessibility": 6.8,
+          "wpo": 6.4,
+          "responsive": 6.6,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/mouthful-of-dust"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Yucca Packaging",
+      "url": "https://yucca.co.za/",
+      "award": "sotd",
+      "date": "2026-01-31",
+      "jury": {
+        "overall": 7.17,
+        "design": 7.13,
+        "usability": 7.19,
+        "creativity": 7.08,
+        "content": 7.46,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 7,
+          "accessibility": 7.2,
+          "wpo": 6.4,
+          "responsive": 7.2,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/yucca-packaging"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "The Real Estate Fund - DD.NYC®",
+      "url": "https://tref.digitaldesignnyc.co/",
+      "award": "hm",
+      "date": "2026-01-30",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/the-real-estate-fund-dd-nyc-r"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Sleep Well Creative",
+      "url": "https://sleep-well-creatives.com/",
+      "award": "sotd",
+      "date": "2026-01-28",
+      "jury": {
+        "overall": 8.03,
+        "design": 8.03,
+        "usability": 7.8,
+        "creativity": 8.35,
+        "content": 8.07,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 9,
+          "accessibility": 6.4,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 6.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/sleep-well-creative"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Bruno's Portfolio",
+      "url": "https://bruno-simon.com/",
+      "award": "sotm",
+      "date": "2026-01-21",
+      "jury": {
+        "overall": 8.11,
+        "design": 8.05,
+        "usability": 7.83,
+        "creativity": 8.62,
+        "content": 8.18,
+        "dev": {
+          "semantics": 7,
+          "animations": 8.6,
+          "accessibility": 6.6,
+          "wpo": 8.2,
+          "responsive": 8.2,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/brunos-portfolio"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Cornwall Museum & Art Gallery",
+      "url": "https://cornwallmuseum.org/",
+      "award": "none",
+      "date": "2026-01-07",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/cornwall-museum-art-gallery"
+    },
+    {
+      "site": "LPAS architecture studio",
+      "url": "https://lpas.com",
+      "award": "sotd",
+      "date": "2026-10-10",
+      "scored": "2026-10-15",
+      "scripts": "original",
+      "jury": {
+        "overall": 7.24,
+        "design": 7.19,
+        "usability": 7.19,
+        "creativity": 7.31,
+        "content": 7.5,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 8,
+          "accessibility": 7,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 7.2
+        }
+      },
+      "critic": {
+        "overall": 6.1,
+        "design": 6.5,
+        "usability": 5.5,
+        "creativity": 6.5,
+        "content": 5.5,
+        "dev": {
+          "semantics": 5,
+          "animations": 5,
+          "accessibility": 4,
+          "wpo": 3.5,
+          "responsive": 6,
+          "markup": 4.5
+        }
+      }
+    },
+    {
+      "site": "Maria Vasilyeva portfolio",
+      "url": "https://mariavasilyeva.com",
+      "award": "sotd",
+      "date": "2026-10-09",
+      "scored": "2026-10-15",
+      "scripts": "original",
+      "jury": {
+        "overall": 7.28,
+        "design": 7.31,
+        "usability": 7.02,
+        "creativity": 7.56,
+        "content": 7.33,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 8,
+          "accessibility": 6.4,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 7
+        }
+      },
+      "critic": {
+        "overall": 6.15,
+        "design": 6.5,
+        "usability": 5,
+        "creativity": 7,
+        "content": 6.5,
+        "dev": {
+          "semantics": 4,
+          "animations": 6.5,
+          "accessibility": 3,
+          "wpo": 6.5,
+          "responsive": 5,
+          "markup": 6.5
+        }
+      }
+    }
   ]
 }
