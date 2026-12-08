@@ -43,6 +43,11 @@ Mention's page shows community votes, so there is no jury number to compare it w
 The motion strips (`d-80`, `d-81`, `d-90-transition`) came after these runs. The critic now
 sees how motion plays, which should narrow the Animations gap (2.6); re-run calibration to measure it.
 
+Since these runs (Dec 8 2026) the critic scores in half points, scores Usability from the desktop and the
+phone layouts instead of the throttled phone's timings, and leaves Semantics/SEO, WPO and Markup/Meta-data to
+`scripts/dev.mjs`. The numbers above and the offsets below predate all three, so the Usability gap in
+particular should shrink: re-score these sites before trusting the offset on a new card.
+
 ## Earlier runs (the original author's, Oct 15 2026)
 
 Scored by the author of /jury (juliobsz/skills) with its own scripts, a week after each award.

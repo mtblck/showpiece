@@ -31,8 +31,16 @@ version with the date and bumps `plugin.json` to match.
 - `shoot.mjs --phase desktop|phone` splits a crawl so several sites can share a machine without skewing the
   phone timings. (#17)
 
+- `pack.mjs` (on trial) lays a crawl's frames out on labeled contact sheets, about a fifth as many images
+  for the critic to open, with the measurements beside them. It isn't yet measured against full frames. (#18)
+- `dev.mjs` scores Semantics/SEO, WPO and Markup/Meta-data from the audit and the throttled phone, the same
+  number every time for the same evidence, and `score.mjs --audit` puts them on the card. (#18)
+
 ### Changed
 
+- The critic scores Usability from the desktop and the phone layouts. The throttled phone's timings count
+  once, in WPO and the phone visitor score, so Usability on new cards will read higher on slow sites than on
+  cards from 0.2.0. The critic no longer scores the three measured developer areas. (#18)
 - The critic scores in half points, so one category no longer moves the overall by 0.4 on its own. (#16)
 - The jury estimate line on a score card says how far off it was on calibration sites left out of the fit.
   From 8 scored sites, a line per category replaces the flat offset when it predicts those sites better. (#16)

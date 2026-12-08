@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // The two numbers on a score card.
-//   node score.mjs <shots dir> [--critic <overall | critic.json>] [--runs calibration-runs.json]
-//                  [--write scores.json] [--json]
+//   node score.mjs <shots dir> [--critic <overall | critic.json>] [--audit audit.txt]
+//                  [--runs calibration-runs.json] [--write scores.json] [--json]
+// Developer areas: with --audit, Semantics/SEO, WPO and Markup/Meta-data are scored by dev.mjs from the
+//   audit and the throttled phone, and replace any the critic gave.
 // Jury estimate: the critic's overall plus the measured offset from the calibration runs
 //   (calibrate.mjs), with the band it falls near. Needs --critic.
 // Phone visitor: 0 to 10, measured, not judged. Each page's throttled phone pass is checked
@@ -17,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { estimate, validate, CATS, DEV } from './calibrate.mjs';
+import { devScores } from './dev.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -140,6 +143,8 @@ export function card(result) {
     const off = typeof j.error === 'number' ? `, off by ${j.error.toFixed(1)} on average for a site left out` : '';
     lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (${how}${off}; ${j.band}${j.edge ? `, ${j.edge}, so it could fall on either side` : ''})`);
   }
+  const d = result.dev?.scores;
+  if (d) lines.push(`**Measured developer areas:** Semantics/SEO ${d.semantics ?? 'not measured'}, WPO ${d.wpo ?? 'not measured'}, Markup/Meta-data ${d.markup ?? 'not measured'} (scored by script from the audit and the throttled phone)`);
   const p = result.phone;
   if (p) {
     const top = p.costs.slice(0, 2).map((c) => `${c.label} (${c.pages.join(', ')})`).join('; ');
@@ -152,13 +157,14 @@ export function card(result) {
 function cli() {
   const args = process.argv.slice(2);
   const value = (f) => { const i = args.indexOf(f); return i > -1 ? args[i + 1] : undefined; };
-  const valued = ['--critic', '--runs', '--write'];
+  const valued = ['--critic', '--runs', '--write', '--audit'];
   const dir = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-  if (!dir) { console.error('usage: node score.mjs <shots dir> [--critic <overall | critic.json>] [--runs calibration-runs.json] [--write scores.json] [--json]'); process.exit(1); }
-  let pages; let critic; let runs;
+  if (!dir) { console.error('usage: node score.mjs <shots dir> [--critic <overall | critic.json>] [--audit audit.txt] [--runs calibration-runs.json] [--write scores.json] [--json]'); process.exit(1); }
+  let pages; let critic; let runs; let dev = null;
   try {
     pages = loadShots(path.resolve(dir));
     critic = readCritic(value('--critic'));
+    if (value('--audit')) dev = devScores(pages, fs.readFileSync(path.resolve(value('--audit')), 'utf8'));
     runs = JSON.parse(fs.readFileSync(value('--runs') || path.join(here, '../references/calibration-runs.json'), 'utf8'));
   } catch (e) { console.error(e.message); process.exit(1); }
   const errs = validate(runs);
@@ -171,7 +177,10 @@ function cli() {
     critic: critic ? Object.fromEntries([...CATS, 'dev'].filter((k) => critic[k] !== undefined).map((k) => [k, k === 'dev' ? Object.fromEntries(DEV.filter((d) => critic.dev?.[d] !== undefined).map((d) => [d, critic.dev[d]])) : critic[k]])) : null,
     jury: critic ? juryEstimate(coverage?.capped ? { ...critic, creativity: coverage.creativity, overall: coverage.overall } : critic, runs) : null,
     phone: phoneVisitor(pages),
+    dev: dev ? { scores: dev.scores, measured: dev.measured } : null,
   };
+  // The scripted areas stand in for the critic's on the card.
+  if (dev && result.critic) result.critic.dev = { ...(result.critic.dev || {}), ...Object.fromEntries(Object.entries(dev.scores).filter(([, v]) => v !== null)) };
   if (value('--write')) fs.writeFileSync(path.resolve(value('--write')), JSON.stringify(result, null, 2) + '\n');
   if (args.includes('--json')) console.log(JSON.stringify(result, null, 2));
   else console.log(card(result) || 'Nothing to score: no critic overall and no phone pass in the evidence.');

@@ -63,10 +63,16 @@ evidence, no points.
 - 9: inevitable. Nothing to add or remove, and a visual language you could recognize from a crop.
 
 **Usability (30%)**
-- 6: works, but the loader is long, nav is unclear on some page, mobile is squished, or FPS drops.
-- 7: fast, clear nav, mobile works, reduced motion is acceptable.
-- 8: instant orientation, mobile composed for the hand at 360 and 390 px and in landscape, taps answer within 200 ms (`mobile.vitals.inpMs`), transitions never block, accessibility basics complete, 60 fps, every primary hover target answers in the site's own motion, not a color swap alone (`h-*` pairs; `hover.noHoverChange` empty).
+- 6: works, but the loader or intro is long on desktop, nav is unclear on some page, the phone layout is squished, or desktop scrolling stutters.
+- 7: fast on desktop, clear nav, the phone layout works, reduced motion is acceptable.
+- 8: instant orientation, mobile composed for the hand at 360 and 390 px and in landscape, transitions never block, accessibility basics complete, smooth desktop scrolling (`desktop.scrollFps`), every primary hover target answers in the site's own motion, not a color swap alone (`h-*` pairs; `hover.noHoverChange` empty).
 - 9: all of 8, plus delightful feedback everywhere and zero friction on every device.
+
+Score Usability the way a juror meets the site: on a desktop, with the phone frames (`m-*`, `s-*`,
+`l-*`) read for layout. The throttled phone's timings (`mobile.vitals`, `mobile.loaderMs`,
+`mobile.scrollFps`) don't move Usability. They are counted once, in WPO and in the card's phone visitor
+score, which exists so a slow phone is never hidden. A layout that breaks on a phone still costs
+Usability; a phone that is slow to load does not.
 
 **Creativity (20%)**
 - 6: known patterns, competently assembled.
@@ -84,7 +90,10 @@ evidence, no points.
 - 8: copy with voice and real substance; case studies explain the problem, the idea and the outcome.
 
 **Developer (each 1 to 10):** Semantics/SEO, Animations/Transitions, Accessibility, WPO,
-Responsive, Markup/Meta-data. Use the `audit.mjs` and `shoot.mjs` reports as evidence. An 8
+Responsive, Markup/Meta-data. Semantics/SEO, WPO and Markup/Meta-data are measured, so
+`scripts/dev.mjs` scores them from the audit and the throttled phone (8 when the row is met, a point
+off per kind of FAIL or missed threshold, half per WARN); a critic scores the other three, which also
+need the frames. Use the `audit.mjs` and `shoot.mjs` reports as evidence. An 8
 needs everything in its row; each miss costs a point or more. The audit reads the HTML the
 server sends, while `report.json` reads the page after JavaScript ran. When they disagree (the
 audit finds no `<h1>`, `desktop.h1` lists one), the element only exists after JavaScript: that
@@ -135,8 +144,10 @@ Audit:       <absolute path to the saved audit.mjs output>
    motion, copy, an image). Palette and type alone don't count: they carry the system, not the
    idea. A frame that is only a list, a table or a text column in the site's colors is a no.
 2. Score Design, Usability, Creativity and Content from 1 to 10 in half points (6.5 when a
-   site sits between the rubric's 6 and 7), and each developer area
-   (Semantics/SEO, Animations/Transitions, Accessibility, WPO, Responsive, Markup/Meta-data).
+   site sits between the rubric's 6 and 7), and three developer areas: Animations/Transitions,
+   Accessibility and Responsive. Semantics/SEO, WPO and Markup/Meta-data are scored by script
+   from the measurements: leave them out. Score Usability as the rubric says, from the desktop
+   and the phone layouts, not from the throttled phone's timings.
    Cite a screenshot file or a report field for every score. No evidence, no points. Start
    from 6 and make the evidence earn every point above it.
 3. Weighted overall = 0.4 Design + 0.3 Usability + 0.2 Creativity + 0.1 Content.
@@ -156,14 +167,34 @@ Audit:       <absolute path to the saved audit.mjs output>
 Reply with: the one-sentence idea, the coverage table, a score table with evidence, the
 weighted overall, and the ranked fix list. Rank the frames that don't carry the idea as fixes
 too. Do not suggest a new concept; judge the one on screen. End with one line of JSON:
-{"overall": n, "design": n, "usability": n, "creativity": n, "content": n, "coverage": {"frames": n, "carry": n}, "dev": {"semantics": n, "animations": n, "accessibility": n, "wpo": n, "responsive": n, "markup": n}}
+{"overall": n, "design": n, "usability": n, "creativity": n, "content": n, "coverage": {"frames": n, "carry": n}, "dev": {"animations": n, "accessibility": n, "responsive": n}}
 ```
+
+### With a critic pack (on trial)
+
+`node scripts/pack.mjs <shots> --audit <audit.txt>` lays the same frames out on labeled contact
+sheets, about a fifth as many images to open. Use the brief above with these two lines in place of
+its `Screenshots:` and `Audit:` lines, and nothing else changed:
+
+```
+Pack:        <absolute path to the pack folder>. Start with index.md: it lists every sheet and
+             the frames on it. Each tile is labeled with its file name (the same prefixes as
+             above). The home hero and the motion strips are full size; each page has its
+             report.json; audit.txt is the audit and dev.md lists what was measured.
+Originals:   <absolute path to .shots/>. A sheet shows frames at about half size. When a score
+             turns on a detail you can't read (small type, a focus ring, a hover change), open
+             that frame here before you decide.
+```
+
+Packs are on trial until calibration shows critics score the same sites the same way from sheets as
+from full frames (`calibration.md`). Until then a score card from a pack says so.
 
 Compare the critic's one-sentence idea with what the site was meant to say (a concept card, a
 brief, the owner's own words). If they don't match, the site isn't saying it: fix the site, not
 the critic.
 
-Save that JSON line as `critic.json` and run `scripts/score.mjs <shots> --critic critic.json`.
+Save that JSON line as `critic.json` and run `scripts/score.mjs <shots> --critic critic.json --audit <audit.txt>`.
+With `--audit` it adds the three scripted developer scores.
 It prints the concept coverage beside the jury estimate. Under 70% it holds Creativity at 7 and
 lowers the overall to match. Then compare the coverage table with the concept card's
 **Carries** map in `DESIGN.md`: every planned carrier the critic marked no is a frame where the
