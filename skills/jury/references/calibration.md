@@ -61,7 +61,7 @@ awwwards.com on Dec 8 2026 by reading every 2026 Site of the Day page (341 of th
   `calibrate.mjs add` on its `source` again before the report, and its award updates.
 
 What the 341 pages say about the scale: every Site of the Day in 2026 scored between 7.17 and 8.11 overall,
-with half between about 7.25 and 7.45 (10th percentile 7.22, median 7.34, 90th 7.61). The three sites
+and most sit low in that range (10th percentile 7.22, median 7.34, 90th 7.61). The three sites
 calibrated so far (7.25 to 7.51) sit in the crowded middle. The pool's winners span the whole range, so the
 fit can finally show whether the critic follows the jury upward.
 
