@@ -35,11 +35,13 @@ the person's Mac (through their linked computer or a Remote Control session), an
 ## Steps
 
 1. **Direction.** Read `DESIGN.md` (no file: run `direct` first). Note the concept card's signature for
-   touch, the per-platform section, and the screens the brief implies. Run `check-design.mjs`.
+   touch, the per-platform section, and the screens the brief implies. Run `check-design.mjs`, and look at
+   the screen wireframes in `design/wireframes/`: each screen's pattern and carrier is the plan.
 2. **Stack.** Pick from guidelines section 2, or use the project's. Generate the theme with `tokens.mjs`
    for the stack (`--targets swift`, `kotlin --package …`, or `ts`) into the app, and wire fonts.
 3. **Screen list, and show it.** Each screen: what it's for, its states, where it goes next, and its deep
-   link. Get a yes before building more than two.
+   link, beside its wireframe. A screen with no wireframe gets one in `design/wireframes.html` first. Get a
+   yes before building more than two.
 4. **Build.** Copy the template for the stack per screen. Sample data in previews; stubs with real types
    for anything that would call a server. The signature moment first, with its Reduce Motion version.
 5. **Check.** `check-app.mjs <app dir>`: fix every error, read every warning.

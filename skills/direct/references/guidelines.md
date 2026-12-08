@@ -15,6 +15,12 @@ touch, native and tokens.
   and apps are touch only. [R3]
 - **The concept reaches the edges.** Footer, 404, empty states, settings, error messages, the
   app icon and the splash screen carry it. A concept that lives only in the hero is a style.
+- **Structure before style.** Wireframe every section or screen in grey boxes, with real
+  headlines, at 1440 and 390 px, and review them before choosing color and type. Each names its
+  layout family and its carrier; on a web page, no family repeats and every section has a phone
+  composition. Low-fidelity layouts find most of the problems a finished build would [R13], and
+  a section that carries nothing in grey won't be rescued by color. `wireframes.md` has the
+  method and the review.
 
 ## 2. The system
 
@@ -130,8 +136,10 @@ reach for first. [R2]
 ## 6. Check
 
 `check-design.mjs` fails on: a missing section or concept-card field, no touch signature when a
-phone is in scope, a missing color role, AA contrast failures in any mode, half-designed dark
-mode, body text under 16 px, broken aliases, and leftover placeholders. It warns on fewer than
-three concepts, an empty genericness test, platforms named but not described, reflex fonts with
+phone is in scope, missing wireframes or a Carries row without one, a wireframe with no family or
+carrier, a web section with no phone composition, a layout family repeated on one page, a
+missing color role, AA contrast failures in any mode, half-designed dark mode, body text under
+16 px, broken aliases, and leftover placeholders. It warns on fewer than three concepts, a
+wireframed section missing from the Carries map, an empty genericness test, platforms named but not described, reflex fonts with
 no reason, iOS styles with no Dynamic Type style, Android families with no font files, and no
 springs when apps are in scope.

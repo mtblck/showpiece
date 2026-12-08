@@ -41,7 +41,10 @@ WebGL (Three.js only for real 3D), plain CSS on the generated tokens. The motion
 Read `DESIGN.md` and `design/tokens.json`. If either is missing, run the `direct` skill first: it
 writes both. Run `node $SKILL/../direct/scripts/check-design.mjs .` and fix its errors before
 building. Read the concept card's **Signature on touch** and the "Mobile web" platform notes:
-you build both versions of the signature, not one. Then read `references/mobile-web.md`.
+you build both versions of the signature, not one. Look at the wireframes in `design/wireframes/`
+(`design/wireframes.html` is the source): they are the plan for every section's layout, carrier
+and phone composition. No wireframes means `direct` stopped early; make them with its step 4
+before you write a component. Then read `references/mobile-web.md`.
 
 Scale the theatre to the brief: a portfolio or launch earns a loader, WebGL and a signature
 transition; a restaurant or product page earns the same craft in type, layout and motion, maybe
@@ -73,8 +76,10 @@ without loader or GL.
    concept as **one driver module**: a single variable (scroll progress, time, pointer, chapter)
    mapped to every visual that carries the concept, so they always agree. Give it an idle
    input so the concept keeps a small motion going at rest. See `references/patterns.md`.
-   Build every section from its row in the concept card's **Carries** map, not only the hero:
-   a section with no carrier is a gap in the plan, so go back to `DESIGN.md` and give it one.
+   Build every section from its wireframe and its row in the concept card's **Carries** map,
+   not only the hero: a section with no carrier is a gap in the plan, so go back to `DESIGN.md`
+   and give it one. When the build has a good reason to leave a wireframe, update the wireframe
+   and the Carries map to match, so the next pass reads the plan that was built.
    Build the signature's touch version from the concept card at the same time, behind
    `@media (hover: none)` or a pointer check, and the phone composition for every section
    (`references/layout.md` "Mobile composition", `references/mobile-web.md`).
@@ -144,6 +149,8 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
   it `DESIGN.md`, the code or your own opinion. Launch a new critic on every pass, so it never
   anchors on an earlier score. If you can't launch subagents, score it yourself following the
   same brief, from the screenshots alone and before rereading `DESIGN.md`.
+- When a frame doesn't carry the idea, check its wireframe first: if the grey boxes didn't carry
+  it either, the fix is in the structure (`direct`'s wireframes and Carries map), not the styling.
 - Treat the critic's fix list as the work for the next pass. If the critic's one-line reading
   of the idea doesn't match the Concept Card, the concept doesn't come through on screen.
 - Keep every pass's fix list. A fix that comes back in a second pass goes first in the next

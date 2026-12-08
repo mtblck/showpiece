@@ -118,3 +118,21 @@ Design Tokens Format Module 2025.10 (W3C Community Group): `$value`, `$type`, `$
 numbers with x in 0..1; `typography` composites; aliases as `{group.token}`.
 https://github.com/design-tokens/community-group, `technical-reports/format/` and
 `technical-reports/color/` (read 2026-12-07).
+
+## [R13] Low-fidelity layouts find most of the same problems
+
+- Virzi, Sokolov and Karis, "Usability problem identification using both low- and high-fidelity
+  prototypes", CHI 1996: substantially the same sets of usability problems were found with paper
+  and high-fidelity prototypes, and the authors conclude low-fidelity prototypes are useful
+  throughout development, not only at the start.
+- Walker, Takayama and Landay, "High-fidelity or low-fidelity, paper or computer? Choosing
+  attributes when testing web prototypes", HFES 2002: no difference in the number of problems found
+  by fidelity, but some difference in which kinds; participants commented more on computer
+  prototypes.
+- Limits: these studies test usability with people, not award-style visual judgment, and one study
+  in the same review found paper sessions took about 30% longer. Nothing here shows that grey boxes
+  raise a jury score; the step is here to catch structure (a section with no carrier, a repeated
+  layout, a squeezed phone) before it is built, which the Showpiece jury otherwise finds only after.
+Secondhand: summaries of both papers at https://measuringu.com/prototype-fidelity/ and the CHI 1996
+paper's page at chi1996.acm.org, via a web search on 2026-12-08. Neither page could be fetched from
+the sandbox this was written in; re-read the papers before leaning on a number.

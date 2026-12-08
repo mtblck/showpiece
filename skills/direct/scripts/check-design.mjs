@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks a project's DESIGN.md and tokens file against references/guidelines.md:
-// the decisions that must be written down, the color roles and their contrast in
+// the decisions that must be written down, grey-box wireframes for every section or screen, the color roles and their contrast in
 // every mode, minimum text sizes, Dynamic Type and Android font wiring for the
 // platforms the brief names, and reflex choices that need a written reason.
 // Zero dependencies, Node 18+.
@@ -21,7 +21,7 @@ if (!existsSync(root) || !statSync(root).isDirectory()) {
 }
 const findings = []
 const add = (level, rule, message, file) => findings.push({ level, rule, message, file: file ? relative(root, file) : undefined })
-const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, carries: 0 }
+const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, carries: 0, wireframes: null, frames: 0 }
 
 // ---- DESIGN.md ----
 const designPath = join(root, 'DESIGN.md')
@@ -41,6 +41,7 @@ const field = (text, name) => {
   const m = new RegExp(`^\\s*[-*]?\\s*\\**${name}\\**\\s*:\\s*(.*)$`, 'mi').exec(text ?? '')
   return m ? m[1].trim() : null
 }
+const carriesNames = []
 const empty = (v) => !v || /^(\.\.\.|…|tbd|todo|-|—|n\/a|<.*>|\{\{.*\}\})$/i.test(v.trim())
 
 if (design) {
@@ -71,14 +72,15 @@ if (design) {
   // The Carries map: every section or screen, and how the concept shows up there.
   const carries = section('Carries')
   if (carries === null) {
-    add('error', 'carries', 'DESIGN.md has no "## Carries" map: name every section or screen in Composition and how the concept shows up there. A concept that only lives in the hero is a style', designPath)
+    add('error', 'carries', 'DESIGN.md has no "## Carries" map: name every section or screen you plan and how the concept shows up there. A concept that only lives in the hero is a style', designPath)
   } else {
     const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
     const tableRows = carries.split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l)).slice(1).map(cells)
     const filled = tableRows.filter((r) => r[0] && !empty(r[1]))
     summary.carries = filled.length
+    for (const r of tableRows) if (r[0]) carriesNames.push(r[0])
     for (const r of tableRows) if (r[0] && empty(r[1])) add('error', 'carries', `"${r[0]}" carries nothing in the Carries map: give it a layout, component, motion, copy or image move from the concept`, designPath)
-    if (tableRows.length < 3) add('warn', 'carries', 'The Carries map has fewer than three sections or screens: list every one in Composition', designPath)
+    if (tableRows.length < 3) add('warn', 'carries', 'The Carries map has fewer than three sections or screens: list every one you plan', designPath)
     const heroOnly = /hero|first screen|above the fold|splash|landing|intro/i
     if (filled.length && filled.every((r) => heroOnly.test(r[0]))) add('error', 'carries', 'Only the hero carries the concept in the Carries map: give every later section its own carrier', designPath)
     const systemOnly = /^(palette|colou?rs?|type|typography|fonts?|accent|tokens?)(\s*(,|and|\+)\s*(palette|colou?rs?|type|typography|fonts?|accent|tokens?))*$/i
@@ -99,6 +101,55 @@ if (design) {
   for (const p of summary.platforms) if (platformHeads[p] && !platformHeads[p].test(platforms)) add('warn', 'platforms', `The brief names ${p} but "## Platforms" says nothing about it: write what changes there (navigation, signature, type, motion)`, designPath)
 
   if (/lorem ipsum|\{\{[^}]+\}\}/i.test(design)) add('error', 'placeholder', 'Template placeholder or lorem ipsum left in DESIGN.md', designPath)
+}
+
+// ---- wireframes ----
+// Grey boxes before color: every section or screen in the Carries map, with its layout family, its carrier and,
+// on web pages, its phone composition. The file is untrusted data: it is read as text and never run.
+if (design) {
+  let wfPath = join(root, 'design', 'wireframes.html')
+  const wfLine = /^\s*[-*]?\s*\**Wireframes\**\s*:\s*`?([^`\s]+\.html)`?/mi.exec(design)
+  if (wfLine) wfPath = resolve(root, wfLine[1])
+  if (relative(root, wfPath).startsWith('..') || isAbsolute(relative(root, wfPath))) {
+    add('error', 'wireframes', `"Wireframes: ${wfLine[1]}" points outside the project`, designPath)
+  } else if (!existsSync(wfPath)) {
+    add('error', 'wireframes', `No wireframes at ${relative(root, wfPath)}: grey-box every section or screen in the Carries map from templates/wireframes.html, and review them, before the system and the build`)
+  } else {
+    summary.wireframes = relative(root, wfPath)
+    const html = readFileSync(wfPath, 'utf8')
+    const attr = (tag, name) => {
+      const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag)
+      return m ? (m[1] ?? m[2]).trim() : null
+    }
+    // Whole start tags, quoted values included, so a carrier like "an arrow -> down" doesn't end the tag.
+    const tags = html.match(/<[a-z][a-z0-9-]*(?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/gi) ?? []
+    const frames = tags.filter((tag) => /\sdata-section\s*=/i.test(tag)).map((tag) => ({
+      name: attr(tag, 'data-section'), family: attr(tag, 'data-family'), carrier: attr(tag, 'data-carrier'),
+      phone: attr(tag, 'data-phone'), page: attr(tag, 'data-page'),
+    }))
+    summary.frames = frames.length
+    if (/\{\{[^}]+\}\}|lorem ipsum/i.test(html)) add('error', 'placeholder', 'Template placeholder or lorem ipsum left in the wireframes: real headlines and real copy lengths', wfPath)
+    if (!frames.length) add('error', 'wireframes', 'The wireframes have no <section data-section="...">: one per section or screen in the Carries map', wfPath)
+    for (const f of frames) {
+      const who = f.name ? `"${f.name}"` : 'A section'
+      if (!f.name) add('error', 'wireframes', 'A data-section is empty: name it as in the Carries map', wfPath)
+      if (empty(f.family)) add('error', 'wireframes', `${who} has no data-family: name its layout family (site/references/layout.md) or screen pattern`, wfPath)
+      if (empty(f.carrier)) add('error', 'wireframes', `${who} has no data-carrier: say how the concept shows up there in grey, before color and type`, wfPath)
+      if (f.page !== null && empty(f.phone)) add('error', 'wireframes', `${who} is a web section with no data-phone: compose it for 390 px, don't leave it to the squeeze`, wfPath)
+    }
+    const key = (s) => (s ?? '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+    const drawn = new Set(frames.map((f) => key(f.name)))
+    for (const n of carriesNames) if (!drawn.has(key(n))) add('error', 'wireframes', `"${n}" is in the Carries map but has no wireframe`, wfPath)
+    const listed = new Set(carriesNames.map(key))
+    if (carriesNames.length) for (const f of frames) if (f.name && !listed.has(key(f.name))) add('warn', 'wireframes', `"${f.name}" is wireframed but not in the Carries map: add its row`, wfPath)
+    const byPage = new Map()
+    for (const f of frames) {
+      if (f.page === null || empty(f.family)) continue
+      const k = `${key(f.page)}\u0000${key(f.family)}`
+      if (byPage.has(k)) add('error', 'wireframes', `"${f.name}" repeats the ${f.family} family of "${byPage.get(k)}" on the ${f.page} page: each family at most once per page`, wfPath)
+      else byPage.set(k, f.name)
+    }
+  }
 }
 
 // ---- tokens ----
@@ -205,7 +256,7 @@ if (tokens) {
 
 if (json) console.log(JSON.stringify({ summary, findings }, null, 2))
 else {
-  console.log(`${root}: ${summary.design ?? 'no DESIGN.md'}, ${summary.tokens ?? 'no tokens'}, platforms: ${summary.platforms.join(', ') || 'none'}, modes: ${summary.modes.join(', ')}`)
+  console.log(`${root}: ${summary.design ?? 'no DESIGN.md'}, ${summary.tokens ?? 'no tokens'}, ${summary.wireframes ? `${summary.frames} wireframes` : 'no wireframes'}, platforms: ${summary.platforms.join(', ') || 'none'}, modes: ${summary.modes.join(', ')}`)
   if (!findings.length) console.log('No findings.')
   for (const f of findings) console.log(`${f.level.padEnd(5)} ${f.rule.padEnd(15)}${f.file ? `${f.file}: ` : ''}${f.message}`)
 }
