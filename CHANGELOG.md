@@ -82,6 +82,12 @@ version with the date and bumps `plugin.json` to match.
 - `site` builds every section from its Carries row, and a fix the critic raises in two passes now goes first
   in the next one, ahead of cheaper fixes. Concept coverage of 70% or more joins the QA bar. (#15)
 
+### Fixed
+
+- `calibrate.mjs shoot --resume` no longer skips the sites a stopped run was in the middle of. A site whose
+  desktop step had finished gets only its phone, the rest start over, and `--dry-run` now reads the manifest
+  so it lists what is left. (#25)
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
