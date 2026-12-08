@@ -19,16 +19,19 @@ Files next to this one:
 - `references/guidelines.md`: the rules, with the reason for each. Read it first.
 - `references/concepts.md`: how to find an idea that can't be moved to someone else.
 - `references/typography.md`: free fonts with sources, pairings, and how type behaves on each platform.
-- `references/tokens.md`: the tokens format, the `showpiece` extensions, and what each platform gets.
+- `references/tokens.md`: the tokens format, the `showpiece` extensions, what each platform gets,
+  reading tokens off a live site and checking a build against them.
 - `references/research.md`: the evidence behind the guidelines.
 - `references/wireframes.md`: grey-box wireframes and their review, before the system.
 - `templates/DESIGN.md`, `templates/tokens.json` and `templates/wireframes.html`: the starting points.
 - `scripts/tokens.mjs`: `node <skill>/scripts/tokens.mjs design/tokens.json --out <dir> [--targets css,swift,kotlin,ts] [--package com.example.theme]`
 - `scripts/check-design.mjs`: `node <skill>/scripts/check-design.mjs <project dir> [--json]`
 - `scripts/wireframes.mjs`: `node <skill>/scripts/wireframes.mjs <project dir> [--out <dir>]`
+- `scripts/extract.mjs`: `node <skill>/scripts/extract.mjs <url | page.html | build dir> [--out <dir>] [--pages /,/work/] [--tokens <new file>]`
+- `scripts/drift.mjs`: `node <skill>/scripts/drift.mjs <style.json> [--tokens design/tokens.json] [--json]`
 
-`tokens.mjs` and `check-design.mjs` need Node 18+ and nothing else. `wireframes.mjs` also needs
-Playwright's Chromium, and says so and stops without it.
+`tokens.mjs`, `check-design.mjs` and `drift.mjs` need Node 18+ and nothing else. `wireframes.mjs`
+and `extract.mjs` also need Playwright's Chromium, and say so and stop without it.
 
 ## Steps
 
@@ -37,6 +40,12 @@ Playwright's Chromium, and says so and stops without it.
    Ask one question only when two readings would give two different products (for example, "an
    app" that could be a website or a native app, and nothing says which). Missing facts become
    written assumptions. Never invent credentials: no fake awards, clients, logos or numbers.
+   **A redesign** starts from the site that exists: run `extract.mjs` on it with
+   `--out design/current --tokens design/current/tokens.json` and read `style.md`. It records the
+   fonts, sizes, colors, radii and motion the site really renders, at 1440 and 390 px and in dark
+   mode. Write down what has to survive (logo, brand color, a typeface people know) and what
+   the person dislikes. The current system is evidence, not the answer: the concepts still
+   decide the new one, and the extracted tokens show what changed (`references/tokens.md`).
 2. **Three concepts.** Follow `references/concepts.md`: three ideas from three territories, each
    with its anchor and its signature moment, scored on originality, fit, feasibility on every
    named platform, and portability. Pick one and say why in one line.

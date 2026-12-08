@@ -1,0 +1,723 @@
+{
+  "source": "test/fixtures/site/index.html",
+  "read": "2026-12-08",
+  "pages": [
+    "/index.html"
+  ],
+  "views": [
+    {
+      "view": "desktop",
+      "width": 1440,
+      "scheme": "light",
+      "url": "http://127.0.0.1:37895/index.html",
+      "pageHeight": 1011,
+      "background": "#f4f4f2",
+      "text": [
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 18,
+          "weight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "transform": "none",
+          "italic": false,
+          "color": "#0e0e0d",
+          "sample": "Low water was at 07:48. The next high comes in s",
+          "where": "p",
+          "path": "main:0>section:0>p:2",
+          "chars": 348,
+          "share": 78
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 13,
+          "weight": 500,
+          "lineHeight": 1.3,
+          "letterSpacing": 0.2,
+          "transform": "none",
+          "italic": false,
+          "color": "#5a5a57",
+          "sample": "High water today at 14:12",
+          "where": "p.label",
+          "path": "main:0>section:0>p:0",
+          "chars": 60,
+          "share": 13.5
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 64,
+          "weight": 700,
+          "lineHeight": 1.05,
+          "letterSpacing": -1.37,
+          "transform": "none",
+          "italic": false,
+          "color": "#0e0e0d",
+          "sample": "The week ahead",
+          "where": "h2",
+          "path": "main:0>section:1>h2:0",
+          "chars": 24,
+          "share": 5.4
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 200,
+          "weight": 700,
+          "lineHeight": 0.92,
+          "letterSpacing": -8,
+          "transform": "none",
+          "italic": false,
+          "color": "#0e0e0d",
+          "sample": "The tide is in",
+          "where": "h1",
+          "path": "main:0>section:0>h1:1",
+          "chars": 14,
+          "share": 3.1
+        }
+      ],
+      "colors": [
+        {
+          "kind": "background",
+          "hex": "#f4f4f2",
+          "alpha": 1,
+          "where": "page",
+          "share": 99.2
+        },
+        {
+          "kind": "background",
+          "hex": "#1f3cff",
+          "alpha": 1,
+          "where": "a.button",
+          "share": 0.8
+        },
+        {
+          "kind": "text",
+          "hex": "#0e0e0d",
+          "alpha": 1,
+          "share": 81.6
+        },
+        {
+          "kind": "text",
+          "hex": "#5a5a57",
+          "alpha": 1,
+          "share": 13.5
+        },
+        {
+          "kind": "text",
+          "hex": "#ffffff",
+          "alpha": 1,
+          "share": 4.9
+        }
+      ],
+      "borders": [
+        {
+          "hex": "#0e0e0e",
+          "alpha": 0.14,
+          "width": 1,
+          "count": 3
+        }
+      ],
+      "radii": [
+        {
+          "px": 999,
+          "pill": true,
+          "where": "a.button",
+          "count": 2
+        }
+      ],
+      "shadows": [],
+      "durations": [
+        {
+          "ms": 180,
+          "count": 2
+        }
+      ],
+      "easings": [
+        {
+          "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "count": 2
+        }
+      ],
+      "spacing": [
+        {
+          "px": 32,
+          "count": 4
+        },
+        {
+          "px": 16,
+          "count": 4
+        },
+        {
+          "px": 18,
+          "count": 3
+        },
+        {
+          "px": 13,
+          "count": 2
+        },
+        {
+          "px": 8,
+          "count": 2
+        },
+        {
+          "px": 20,
+          "count": 1
+        }
+      ],
+      "fonts": {},
+      "vars": {
+        "--color-ground": "#f4f4f2",
+        "--color-ink": "#0e0e0d",
+        "--color-muted": "#5a5a57",
+        "--color-line": "#0e0e0d24",
+        "--color-accent": "#1f3cff",
+        "--color-on-accent": "#ffffff",
+        "--font-display": "\"Switzer\", system-ui, sans-serif",
+        "--font-text": "\"Switzer\", system-ui, sans-serif",
+        "--type-display-family": "var(--font-display)",
+        "--type-display-size": "clamp(2.5rem, -0.833rem + 14.815vw, 12.5rem)",
+        "--type-display-weight": "700",
+        "--type-display-leading": "0.92",
+        "--type-display-tracking": "-0.04em",
+        "--type-title-family": "var(--font-display)",
+        "--type-title-size": "clamp(1.75rem, 1rem + 3.333vw, 4rem)",
+        "--type-title-weight": "700",
+        "--type-title-leading": "1.05",
+        "--type-title-tracking": "-0.0214em",
+        "--type-body-family": "var(--font-text)",
+        "--type-body-size": "clamp(1.063rem, 1.042rem + 0.093vw, 1.125rem)",
+        "--type-body-weight": "400",
+        "--type-body-leading": "1.5",
+        "--type-body-tracking": "0em",
+        "--type-label-family": "var(--font-text)",
+        "--type-label-size": "0.813rem",
+        "--type-label-weight": "500",
+        "--type-label-leading": "1.3",
+        "--type-label-tracking": "0.0154em",
+        "--space-xs": "0.25rem",
+        "--space-s": "0.5rem",
+        "--space-m": "1rem",
+        "--space-l": "2rem",
+        "--space-xl": "4rem",
+        "--space-margin": "1.25rem",
+        "--radius-control": "999px",
+        "--radius-none": "0px",
+        "--duration-quick": "180ms",
+        "--duration-base": "420ms",
+        "--duration-slow": "900ms",
+        "--ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "--ease-in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "--spring-settle": "linear(0, 0.024, 0.081, 0.158, 0.243, 0.328, 0.412, 0.49, 0.561, 0.624, 0.68, 0.",
+        "--spring-settle-duration": "748ms",
+        "--spring-snap": "linear(0, 0.025, 0.086, 0.169, 0.264, 0.365, 0.462, 0.553, 0.635, 0.71, 0.774, 0",
+        "--spring-snap-duration": "522ms"
+      },
+      "content": {
+        "left": 120,
+        "right": 1320
+      },
+      "sections": [
+        {
+          "tag": "section",
+          "top": 0,
+          "height": 463,
+          "background": null,
+          "heading": "The tide is in"
+        },
+        {
+          "tag": "section#week",
+          "top": 463,
+          "height": 289,
+          "background": null,
+          "heading": "The week ahead"
+        },
+        {
+          "tag": "section#swim",
+          "top": 752,
+          "height": 259,
+          "background": null,
+          "heading": "Swim times"
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "width": 390,
+      "scheme": "light",
+      "url": "http://127.0.0.1:37895/index.html",
+      "pageHeight": 937,
+      "background": "#f4f4f2",
+      "text": [
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 17,
+          "weight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "transform": "none",
+          "italic": false,
+          "color": "#0e0e0d",
+          "sample": "Low water was at 07:48. The next high comes in s",
+          "where": "p",
+          "path": "main:0>section:0>p:2",
+          "chars": 348,
+          "share": 78
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 13,
+          "weight": 500,
+          "lineHeight": 1.3,
+          "letterSpacing": 0.2,
+          "transform": "none",
+          "italic": false,
+          "color": "#5a5a57",
+          "sample": "High water today at 14:12",
+          "where": "p.label",
+          "path": "main:0>section:0>p:0",
+          "chars": 60,
+          "share": 13.5
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 29,
+          "weight": 700,
+          "lineHeight": 1.05,
+          "letterSpacing": -0.62,
+          "transform": "none",
+          "italic": false,
+          "color": "#0e0e0d",
+          "sample": "The week ahead",
+          "where": "h2",
+          "path": "main:0>section:1>h2:0",
+          "chars": 24,
+          "share": 5.4
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 44.5,
+          "weight": 700,
+          "lineHeight": 0.92,
+          "letterSpacing": -1.78,
+          "transform": "none",
+          "italic": false,
+          "color": "#0e0e0d",
+          "sample": "The tide is in",
+          "where": "h1",
+          "path": "main:0>section:0>h1:1",
+          "chars": 14,
+          "share": 3.1
+        }
+      ],
+      "colors": [
+        {
+          "kind": "background",
+          "hex": "#f4f4f2",
+          "alpha": 1,
+          "where": "page",
+          "share": 97
+        },
+        {
+          "kind": "background",
+          "hex": "#1f3cff",
+          "alpha": 1,
+          "where": "a.button",
+          "share": 3
+        },
+        {
+          "kind": "text",
+          "hex": "#0e0e0d",
+          "alpha": 1,
+          "share": 81.6
+        },
+        {
+          "kind": "text",
+          "hex": "#5a5a57",
+          "alpha": 1,
+          "share": 13.5
+        },
+        {
+          "kind": "text",
+          "hex": "#ffffff",
+          "alpha": 1,
+          "share": 4.9
+        }
+      ],
+      "borders": [
+        {
+          "hex": "#0e0e0e",
+          "alpha": 0.14,
+          "width": 1,
+          "count": 3
+        }
+      ],
+      "radii": [
+        {
+          "px": 999,
+          "pill": true,
+          "where": "a.button",
+          "count": 2
+        }
+      ],
+      "shadows": [],
+      "durations": [
+        {
+          "ms": 180,
+          "count": 2
+        }
+      ],
+      "easings": [
+        {
+          "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "count": 2
+        }
+      ],
+      "spacing": [
+        {
+          "px": 32,
+          "count": 4
+        },
+        {
+          "px": 16,
+          "count": 4
+        },
+        {
+          "px": 17,
+          "count": 3
+        },
+        {
+          "px": 13,
+          "count": 2
+        },
+        {
+          "px": 8,
+          "count": 2
+        },
+        {
+          "px": 20,
+          "count": 1
+        }
+      ],
+      "fonts": {},
+      "vars": {
+        "--color-ground": "#f4f4f2",
+        "--color-ink": "#0e0e0d",
+        "--color-muted": "#5a5a57",
+        "--color-line": "#0e0e0d24",
+        "--color-accent": "#1f3cff",
+        "--color-on-accent": "#ffffff",
+        "--font-display": "\"Switzer\", system-ui, sans-serif",
+        "--font-text": "\"Switzer\", system-ui, sans-serif",
+        "--type-display-family": "var(--font-display)",
+        "--type-display-size": "clamp(2.5rem, -0.833rem + 14.815vw, 12.5rem)",
+        "--type-display-weight": "700",
+        "--type-display-leading": "0.92",
+        "--type-display-tracking": "-0.04em",
+        "--type-title-family": "var(--font-display)",
+        "--type-title-size": "clamp(1.75rem, 1rem + 3.333vw, 4rem)",
+        "--type-title-weight": "700",
+        "--type-title-leading": "1.05",
+        "--type-title-tracking": "-0.0214em",
+        "--type-body-family": "var(--font-text)",
+        "--type-body-size": "clamp(1.063rem, 1.042rem + 0.093vw, 1.125rem)",
+        "--type-body-weight": "400",
+        "--type-body-leading": "1.5",
+        "--type-body-tracking": "0em",
+        "--type-label-family": "var(--font-text)",
+        "--type-label-size": "0.813rem",
+        "--type-label-weight": "500",
+        "--type-label-leading": "1.3",
+        "--type-label-tracking": "0.0154em",
+        "--space-xs": "0.25rem",
+        "--space-s": "0.5rem",
+        "--space-m": "1rem",
+        "--space-l": "2rem",
+        "--space-xl": "4rem",
+        "--space-margin": "1.25rem",
+        "--radius-control": "999px",
+        "--radius-none": "0px",
+        "--duration-quick": "180ms",
+        "--duration-base": "420ms",
+        "--duration-slow": "900ms",
+        "--ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "--ease-in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "--spring-settle": "linear(0, 0.024, 0.081, 0.158, 0.243, 0.328, 0.412, 0.49, 0.561, 0.624, 0.68, 0.",
+        "--spring-settle-duration": "748ms",
+        "--spring-snap": "linear(0, 0.025, 0.086, 0.169, 0.264, 0.365, 0.462, 0.553, 0.635, 0.71, 0.774, 0",
+        "--spring-snap-duration": "522ms"
+      },
+      "content": {
+        "left": 20,
+        "right": 370
+      },
+      "sections": [
+        {
+          "tag": "section",
+          "top": 0,
+          "height": 367,
+          "background": null,
+          "heading": "The tide is in"
+        },
+        {
+          "tag": "section#week",
+          "top": 367,
+          "height": 300,
+          "background": null,
+          "heading": "The week ahead"
+        },
+        {
+          "tag": "section#swim",
+          "top": 667,
+          "height": 270,
+          "background": null,
+          "heading": "Swim times"
+        }
+      ]
+    },
+    {
+      "view": "desktop-dark",
+      "width": 1440,
+      "scheme": "dark",
+      "url": "http://127.0.0.1:37895/index.html",
+      "pageHeight": 1011,
+      "background": "#0e0e0d",
+      "text": [
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 18,
+          "weight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "transform": "none",
+          "italic": false,
+          "color": "#ededea",
+          "sample": "Low water was at 07:48. The next high comes in s",
+          "where": "p",
+          "path": "main:0>section:0>p:2",
+          "chars": 348,
+          "share": 78
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 13,
+          "weight": 500,
+          "lineHeight": 1.3,
+          "letterSpacing": 0.2,
+          "transform": "none",
+          "italic": false,
+          "color": "#a3a39f",
+          "sample": "High water today at 14:12",
+          "where": "p.label",
+          "path": "main:0>section:0>p:0",
+          "chars": 60,
+          "share": 13.5
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 64,
+          "weight": 700,
+          "lineHeight": 1.05,
+          "letterSpacing": -1.37,
+          "transform": "none",
+          "italic": false,
+          "color": "#ededea",
+          "sample": "The week ahead",
+          "where": "h2",
+          "path": "main:0>section:1>h2:0",
+          "chars": 24,
+          "share": 5.4
+        },
+        {
+          "family": "Switzer",
+          "stack": "Switzer, system-ui, sans-serif",
+          "size": 200,
+          "weight": 700,
+          "lineHeight": 0.92,
+          "letterSpacing": -8,
+          "transform": "none",
+          "italic": false,
+          "color": "#ededea",
+          "sample": "The tide is in",
+          "where": "h1",
+          "path": "main:0>section:0>h1:1",
+          "chars": 14,
+          "share": 3.1
+        }
+      ],
+      "colors": [
+        {
+          "kind": "background",
+          "hex": "#0e0e0d",
+          "alpha": 1,
+          "where": "page",
+          "share": 99.2
+        },
+        {
+          "kind": "background",
+          "hex": "#7e95ff",
+          "alpha": 1,
+          "where": "a.button",
+          "share": 0.8
+        },
+        {
+          "kind": "text",
+          "hex": "#ededea",
+          "alpha": 1,
+          "share": 81.6
+        },
+        {
+          "kind": "text",
+          "hex": "#a3a39f",
+          "alpha": 1,
+          "share": 13.5
+        },
+        {
+          "kind": "text",
+          "hex": "#0e0e0d",
+          "alpha": 1,
+          "share": 4.9
+        }
+      ],
+      "borders": [
+        {
+          "hex": "#ececec",
+          "alpha": 0.16,
+          "width": 1,
+          "count": 3
+        }
+      ],
+      "radii": [
+        {
+          "px": 999,
+          "pill": true,
+          "where": "a.button",
+          "count": 2
+        }
+      ],
+      "shadows": [],
+      "durations": [
+        {
+          "ms": 180,
+          "count": 2
+        }
+      ],
+      "easings": [
+        {
+          "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "count": 2
+        }
+      ],
+      "spacing": [
+        {
+          "px": 32,
+          "count": 4
+        },
+        {
+          "px": 16,
+          "count": 4
+        },
+        {
+          "px": 18,
+          "count": 3
+        },
+        {
+          "px": 13,
+          "count": 2
+        },
+        {
+          "px": 8,
+          "count": 2
+        },
+        {
+          "px": 20,
+          "count": 1
+        }
+      ],
+      "fonts": {},
+      "vars": {
+        "--color-ground": "#f4f4f2",
+        "--color-ink": "#0e0e0d",
+        "--color-muted": "#5a5a57",
+        "--color-line": "#0e0e0d24",
+        "--color-accent": "#1f3cff",
+        "--color-on-accent": "#ffffff",
+        "--font-display": "\"Switzer\", system-ui, sans-serif",
+        "--font-text": "\"Switzer\", system-ui, sans-serif",
+        "--type-display-family": "var(--font-display)",
+        "--type-display-size": "clamp(2.5rem, -0.833rem + 14.815vw, 12.5rem)",
+        "--type-display-weight": "700",
+        "--type-display-leading": "0.92",
+        "--type-display-tracking": "-0.04em",
+        "--type-title-family": "var(--font-display)",
+        "--type-title-size": "clamp(1.75rem, 1rem + 3.333vw, 4rem)",
+        "--type-title-weight": "700",
+        "--type-title-leading": "1.05",
+        "--type-title-tracking": "-0.0214em",
+        "--type-body-family": "var(--font-text)",
+        "--type-body-size": "clamp(1.063rem, 1.042rem + 0.093vw, 1.125rem)",
+        "--type-body-weight": "400",
+        "--type-body-leading": "1.5",
+        "--type-body-tracking": "0em",
+        "--type-label-family": "var(--font-text)",
+        "--type-label-size": "0.813rem",
+        "--type-label-weight": "500",
+        "--type-label-leading": "1.3",
+        "--type-label-tracking": "0.0154em",
+        "--space-xs": "0.25rem",
+        "--space-s": "0.5rem",
+        "--space-m": "1rem",
+        "--space-l": "2rem",
+        "--space-xl": "4rem",
+        "--space-margin": "1.25rem",
+        "--radius-control": "999px",
+        "--radius-none": "0px",
+        "--duration-quick": "180ms",
+        "--duration-base": "420ms",
+        "--duration-slow": "900ms",
+        "--ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "--ease-in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "--spring-settle": "linear(0, 0.024, 0.081, 0.158, 0.243, 0.328, 0.412, 0.49, 0.561, 0.624, 0.68, 0.",
+        "--spring-settle-duration": "748ms",
+        "--spring-snap": "linear(0, 0.025, 0.086, 0.169, 0.264, 0.365, 0.462, 0.553, 0.635, 0.71, 0.774, 0",
+        "--spring-snap-duration": "522ms"
+      },
+      "content": {
+        "left": 120,
+        "right": 1320
+      },
+      "sections": [
+        {
+          "tag": "section",
+          "top": 0,
+          "height": 463,
+          "background": null,
+          "heading": "The tide is in"
+        },
+        {
+          "tag": "section#week",
+          "top": 463,
+          "height": 289,
+          "background": null,
+          "heading": "The week ahead"
+        },
+        {
+          "tag": "section#swim",
+          "top": 752,
+          "height": 259,
+          "background": null,
+          "heading": "Swim times"
+        }
+      ]
+    }
+  ]
+}

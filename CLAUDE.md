@@ -26,6 +26,8 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 `claude plugin validate .` (CI runs it) · `node --test "skills/*/scripts/test/*.test.mjs"` ·
 `node skills/direct/scripts/check-design.mjs <project dir>` · `node skills/direct/scripts/wireframes.mjs <project dir>` (Playwright) ·
+`node skills/direct/scripts/extract.mjs <url | page.html | build dir> [--out dir] [--pages /,/work/] [--tokens new.json]` (Playwright) ·
+`node skills/direct/scripts/drift.mjs <style.json> [--tokens design/tokens.json]` ·
 `node skills/direct/scripts/tokens.mjs <tokens.json> --out <dir> [--targets css,swift,kotlin,ts] [--package x]` ·
 `node skills/jury/scripts/audit.mjs <url | build dir>` ·
 `node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n] [--pages a,b]` (Playwright) ·
@@ -44,7 +46,8 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 - Showpiece is standalone: no skill depends on another plugin's skills. Code shared with front-door is copied
   in, not referenced.
-- Material adapted from juliobsz/skills (MIT) says so at the top of the file, and `NOTICE` keeps its license.
+- Material adapted from juliobsz/skills or ethanplusai/designtaste (both MIT) says so at the top of the file, and
+  `NOTICE` keeps their licenses.
 - Every rule in a `guidelines.md` rests on its `research.md` or the platform's own docs, with the date it was
   read. Say when a source is secondhand or couldn't be fetched. No claims you can't show, no hype words.
 - Every pull request that changes what the plugin does adds its lines to `CHANGELOG.md` under **Unreleased**

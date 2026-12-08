@@ -37,6 +37,8 @@ node skills/direct/scripts/wireframes.mjs .            # wireframe screenshots a
 node skills/direct/scripts/tokens.mjs design/tokens.json --out src/styles --targets css
 node skills/direct/scripts/tokens.mjs design/tokens.json --out ios/App/Theme --targets swift
 node skills/direct/scripts/tokens.mjs design/tokens.json --out app/src/main/java/com/acme/theme --targets kotlin --package com.acme.theme
+node skills/direct/scripts/extract.mjs https://current-site.com --out design/current --tokens design/current/tokens.json   # read a site's real system (Playwright)
+node skills/direct/scripts/drift.mjs .shots/.style/style.json --tokens design/tokens.json   # where a build strays from the tokens
 ```
 
 | Output | Holds |
@@ -46,7 +48,7 @@ node skills/direct/scripts/tokens.mjs design/tokens.json --out app/src/main/java
 | `Tokens.kt` | Material 3 light and dark color schemes, `TextStyle` in sp, `spring()` specs |
 | `tokens.ts` | colors for both modes, type, spacing and `withSpring` configs for React Native |
 
-`check-design.mjs` and `tokens.mjs` need Node 18+ and nothing else.
+`check-design.mjs`, `tokens.mjs` and `drift.mjs` need Node 18+ and nothing else.
 
 ### Build and score the website
 
