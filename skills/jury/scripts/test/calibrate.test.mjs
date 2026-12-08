@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, compute, markdown, replaceBlock } from '../calibrate.mjs';
+import { validate, compute, markdown, replaceBlock, criticOf, estimate } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -83,4 +83,50 @@ test('the shipped runs file is valid and gives the documented offset', () => {
   const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
   assert.deepEqual(validate(shipped), []);
   assert.equal(compute(shipped).estimateOffset, 1);
+});
+
+test('several critic passes: the median per category, the swing, and bad passes named', () => {
+  const pass = (d, u) => ({ overall: 0, design: d, usability: u, creativity: 7, content: 7 });
+  const r = { ...run('p', 'sotm', scores(7.6, 8), undefined), critics: [pass(6, 6), pass(7, 6.5), pass(7, 5)], model: 'm-1' };
+  delete r.critic;
+  assert.deepEqual(validate({ runs: [r] }), []);
+  const c = criticOf(r);
+  assert.equal(c.design, 7);
+  assert.equal(c.usability, 6);
+  assert.equal(c.overall, 6.7); // 0.4*7 + 0.3*6 + 0.2*7 + 0.1*7
+  const out = compute({ runs: [r] });
+  assert.equal(out.offsets.overall.mean, 0.9);
+  assert.equal(out.swing.sites, 1);
+  assert.equal(out.swing.max, 0.55); // passes weigh 6.3, 6.85 and 6.4
+  assert.deepEqual(out.models, ['m-1']);
+  assert.match(validate({ runs: [{ ...r, critics: [] }] }).join('\n'), /critics must be a list/);
+  assert.match(validate({ runs: [{ ...r, critics: [{ overall: 6 }] }] }).join('\n'), /critics\[0\]\.design/);
+  assert.match(validate({ runs: [{ ...run('m', 'sotm', null, scores(6, 5)) }] }).join('\n'), /Site of the Month has published jury scores/);
+});
+
+test('with enough sites a line per category is used only when it beats the flat offset on sites left out', () => {
+  // The jury moves half as fast as the critic, so a line fits and a flat offset does not.
+  const many = { runs: Array.from({ length: 10 }, (_, i) => { const c = 5 + i * 0.5; return run(`s${i}`, 'sotd', scores(5 + c / 2, 8), scores(c, 5)); }) };
+  const fit = compute(many);
+  assert.equal(fit.method, 'line');
+  assert.ok(fit.error.line < 0.01 && fit.error.offset > 0.5);
+  assert.equal(fit.line.design.b, 0.5);
+  const e = estimate({ overall: 9, design: 9, usability: 9, creativity: 9, content: 9 }, many);
+  assert.equal(e.method, 'line');
+  assert.equal(e.estimate, 9.5);
+  // Only an overall: the flat offset, since a line needs every category.
+  assert.equal(estimate({ overall: 9 }, many).method, 'offset');
+  // Too few sites: the flat offset, with its error and the yardstick beside it.
+  const few = compute(data);
+  assert.equal(few.method, 'offset');
+  assert.equal(few.error.line, null);
+  assert.match(markdown(compute(many)), /a line per category 0\.00/);
+});
+
+test('the report says so when the estimate does no better than the mean jury score', () => {
+  const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
+  const r = compute(shipped);
+  assert.ok(r.error.offset > r.error.mean);
+  assert.match(markdown(r), /says little about where a winner falls among winners/);
+  assert.equal(r.ranking.pairs, 3);
 });

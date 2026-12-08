@@ -49,9 +49,10 @@ estimate.
 6. Point at things. Do the links, buttons and images answer in one voice? Leave the mouse
    still for five seconds. Does the concept still breathe?
 
-## Score rubric (1 to 10, with evidence from specific screenshots)
+## Score rubric (1 to 10 in half points, with evidence from specific screenshots)
 
-Score as a skeptical critic. Every score needs evidence, for example: "d-01-hero: display type 18vw,
+Score as a skeptical critic, in half points: a site between two levels below gets the half
+(6.5 is between the 6 and the 7). Every score needs evidence, for example: "d-01-hero: display type 18vw,
 tracking -0.05em, optically aligned to the grid; the static frame works as a poster." No
 evidence, no points.
 
@@ -133,7 +134,8 @@ Audit:       <absolute path to the saved audit.mjs output>
    whether that frame carries the idea (yes or no) and through what (layout, a component,
    motion, copy, an image). Palette and type alone don't count: they carry the system, not the
    idea. A frame that is only a list, a table or a text column in the site's colors is a no.
-2. Score Design, Usability, Creativity and Content from 1 to 10, and each developer area
+2. Score Design, Usability, Creativity and Content from 1 to 10 in half points (6.5 when a
+   site sits between the rubric's 6 and 7), and each developer area
    (Semantics/SEO, Animations/Transitions, Accessibility, WPO, Responsive, Markup/Meta-data).
    Cite a screenshot file or a report field for every score. No evidence, no points. Start
    from 6 and make the evidence earn every point above it.

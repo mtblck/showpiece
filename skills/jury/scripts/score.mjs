@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compute, validate, CATS, DEV } from './calibrate.mjs';
+import { estimate, validate, CATS, DEV } from './calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,14 +74,15 @@ export function phoneVisitor(pages) {
   return { score: Math.round(mean * 10) / 10, pages: scored.length, worst: { page: worst.page, score: worst.score }, perPage: scored, costs };
 }
 
-export function juryEstimate(criticOverall, runs) {
-  const { estimateOffset, runs: n, spread } = compute(runs);
-  if (typeof criticOverall !== 'number' || estimateOffset === null) return null;
-  const est = Math.round((criticOverall + estimateOffset) * 10) / 10;
+// critic: the overall as a number, or the critic's scores (a line per category needs all four).
+export function juryEstimate(critic, runs) {
+  const e = estimate(typeof critic === 'number' ? { overall: critic } : critic, runs);
+  if (!e) return null;
+  const est = e.estimate;
   const near = (line) => Math.abs(est - line) <= 0.4;
   const band = est >= 7.2 ? 'Site of the Day range (7.2 and up)' : est >= 6.5 ? 'Honorable Mention range (6.5 to 7.1)' : 'below Honorable Mention (under 6.5)';
   const edge = near(6.5) ? 'within 0.4 of the Honorable Mention line' : near(7.2) ? 'within 0.4 of the Site of the Day line' : null;
-  return { estimate: est, offset: estimateOffset, runs: n, spread, band, edge };
+  return { estimate: est, offset: e.offset, method: e.method, error: e.error, runs: e.runs, spread: e.spread, band, edge };
 }
 
 export function loadShots(dir) {
@@ -135,8 +136,9 @@ export function card(result) {
   const j = result.jury;
   if (j) {
     const criticOverall = cov?.capped ? cov.overall : result.critic.overall;
-    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (critic ${criticOverall} + ${j.offset.toFixed(1)}, the gap measured on ` +
-      `${j.runs} recent Sites of the Day; ${j.band}${j.edge ? `, ${j.edge}, so it could fall on either side` : ''})`);
+    const how = j.method === 'line' ? `fitted per category on ${j.runs} award winners` : `critic ${criticOverall} + ${j.offset.toFixed(1)}, the gap measured on ${j.runs} award winners`;
+    const off = typeof j.error === 'number' ? `, off by ${j.error.toFixed(1)} on average for a site left out` : '';
+    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (${how}${off}; ${j.band}${j.edge ? `, ${j.edge}, so it could fall on either side` : ''})`);
   }
   const p = result.phone;
   if (p) {
@@ -167,7 +169,7 @@ function cli() {
   const result = {
     coverage,
     critic: critic ? Object.fromEntries([...CATS, 'dev'].filter((k) => critic[k] !== undefined).map((k) => [k, k === 'dev' ? Object.fromEntries(DEV.filter((d) => critic.dev?.[d] !== undefined).map((d) => [d, critic.dev[d]])) : critic[k]])) : null,
-    jury: critic ? juryEstimate(coverage?.capped ? coverage.overall : critic.overall, runs) : null,
+    jury: critic ? juryEstimate(coverage?.capped ? { ...critic, creativity: coverage.creativity, overall: coverage.overall } : critic, runs) : null,
     phone: phoneVisitor(pages),
   };
   if (value('--write')) fs.writeFileSync(path.resolve(value('--write')), JSON.stringify(result, null, 2) + '\n');
