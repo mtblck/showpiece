@@ -13,6 +13,11 @@ Tokens: `design/tokens.json`
 - Platforms: {{desktop web, mobile web, iOS, Android: the ones in scope}}
 - Assets given: {{logos, photos, copy, fonts, existing app or site; or "none"}}
 - Constraints: {{stack, deadline, brand rules, languages; or "none"}}
+- Field: {{the business space in a visitor's words, and the closest Awwwards category}}
+- Offer: {{what they sell or do, its price point or scale}}
+- Compared with: {{two to four sites a visitor would weigh this one against}}
+- Tone: {{three words from their own copy}}
+- Must keep: {{logo, brand color, known typeface, product names; or "none"}}
 
 ## Assumptions
 
@@ -20,6 +25,19 @@ Tokens: `design/tokens.json`
      `placeholder: true` in the content file and listed in the final message. -->
 
 - {{assumption}}
+
+## Precedents
+
+<!-- references/precedents.md: three to five sites in the same business space, from the award
+     category and from real competitors, each read with extract.mjs. -->
+
+| Site | Pool | What it does | What visitors get from it |
+|---|---|---|---|
+| {{name and URL}} | {{award, competitor or theirs}} | {{theme, type, imagery, structure, signature}} | {{the job it answers first}} |
+
+Keep: {{what the field agrees on that serves the visitor: information and its order}}
+
+Break: {{the field's habits the concept leaves behind: usually looks}}
 
 ## Concepts
 

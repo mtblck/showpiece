@@ -21,7 +21,7 @@ if (!existsSync(root) || !statSync(root).isDirectory()) {
 }
 const findings = []
 const add = (level, rule, message, file) => findings.push({ level, rule, message, file: file ? relative(root, file) : undefined })
-const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, carries: 0, wireframes: null, frames: 0 }
+const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, precedents: 0, carries: 0, wireframes: null, frames: 0 }
 
 // ---- DESIGN.md ----
 const designPath = join(root, 'DESIGN.md')
@@ -92,6 +92,17 @@ if (design) {
   summary.concepts = Math.max(0, rows.length - 1)
   const listed = (concepts.match(/^\s*(?:###|\d+\.|[-*])\s+\S/gm) ?? []).length
   if (Math.max(summary.concepts, listed) < 3) add('warn', 'concepts', 'Fewer than three concepts written down: generate three from different territories and score them', designPath)
+
+  // Precedents and the profile are warnings, so designs written before the step still build.
+  const precedents = section('Precedents')
+  if (precedents === null) add('warn', 'precedents', 'No "## Precedents" section: profile the site and read three to five sites in its business space before the concepts (references/precedents.md)', designPath)
+  else {
+    const prow = precedents.split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l))
+    summary.precedents = Math.max(0, prow.length - 1)
+    if (summary.precedents < 3) add('warn', 'precedents', `${summary.precedents} precedent(s) in the table: read three to five, from the award category and from real competitors`, designPath)
+    for (const f of ['Keep', 'Break']) if (empty(field(precedents, f))) add('warn', 'precedents', `The Precedents section has no "${f}:" line: ${f === 'Keep' ? 'what the field agrees on that serves the visitor' : "the field's habits the concept leaves behind"}`, designPath)
+  }
+  for (const f of ['Field', 'Compared with']) if (empty(field(brief, f))) add('warn', 'profile', `The Brief has no "${f}:" line: profile the site before you look for precedents`, designPath)
 
   const generic = section('Genericness test') ?? ''
   if (generic.replace(/\s/g, '').length < 40) add('warn', 'genericness', 'The genericness test is empty: say what a generic model would have produced and what you changed', designPath)
