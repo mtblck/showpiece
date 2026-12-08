@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash, criticBrief, parseCritic, runCritics, applyCritics } from '../calibrate.mjs';
+import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash, criticBrief, parseCritic, runCritics, applyCritics, parseAward, addRun } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -267,4 +267,62 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   assert.ok(data.runs[1].critic, 'a site with no passes keeps its score');
   await assert.rejects(runCritics({ ...opts, only: 'b.example' }), /not marked shot/);
   await assert.rejects(runCritics({ ...opts, out: os.tmpdir() + '/nope' }), /run calibrate\.mjs shoot first/);
+});
+
+// The parts of an awwwards.com site page the parser reads, as the site served them on 2026-12-08.
+const awardPage = ({ title = 'Continuance - Awwwards SOTD', heading = 'Site of the Day - Dec 8, 2026', scores = true, href = 'https://continuance.ai/?ref=awwwards' } = {}) => `<!DOCTYPE html><html><head>
+<title>${title}</title></head><body>
+<a href="${href}"
+   class="button button--medium--rounded"
+   data-controller="visit-count" data-visit-count-identifier-value="continuance">Visit Site</a>
+<div class="c-heading text-center"><div class="c-heading__top"> <h2 class="text-default">${heading}</h2> </div></div>
+${scores ? `<h2 class="heading-2"> SOTD / SCORE <span class="c-heading-score__note">→ 7.47<sup>/ 10</sup></span> </h2>
+<div class="layout-overall" data-controller="chartbar">
+${['Design', 'Usability', 'Creativity', 'Content'].map((t) => `<div class="layout-overall__type">${t}<strong>40%</strong></div>`).join('')}
+${[7.52, 7.1, 7.9, 7.54].map((n) => `<div class="layout-overall__progressbar js-chart-bar" data-note="${n}"></div>`).join('')}</div>
+<div class="layout-overall layout-overall--dev">
+${['Semantics / SEO', 'Animations / Transitions', 'Accessibility', 'WPO', 'Responsive Design', 'Markup / Meta-data'].map((t) => `<div class="layout-overall__type">${t}</div>`).join('')}
+${['7.00', '8.20', '6.80', '7.00', '7.40', '6.80'].map((n) => `<div class="js-chart-bar" data-note="${n}"></div>`).join('')}</div>` : ''}
+</body></html>`;
+
+test('an award page gives the site, award, date, live url and jury scores', () => {
+  const p = parseAward(awardPage());
+  assert.deepEqual(p, { site: 'Continuance', award: 'sotd', date: '2026-12-08', url: 'https://continuance.ai/',
+    jury: { overall: 7.47, design: 7.52, usability: 7.1, creativity: 7.9, content: 7.54, dev: { semantics: 7, animations: 8.2, accessibility: 6.8, wpo: 7, responsive: 7.4, markup: 6.8 } } });
+  const hm = parseAward(awardPage({ title: 'Centra? Centra! - Awwwards Honorable Mention', heading: 'Honorable Mention - Nov 11, 2026', scores: false, href: 'https://about.centra.com' }));
+  assert.deepEqual([hm.site, hm.award, hm.date, hm.url, hm.jury], ['Centra? Centra!', 'hm', '2026-11-11', 'https://about.centra.com/', null]);
+  assert.equal(parseAward(awardPage({ title: 'Leonardo - Awwwards Nominee', heading: 'Nominee - Dec 8, 2026', scores: false })).award, 'none');
+  assert.throws(() => parseAward('<title>Something else</title>'), /not an awwwards\.com site page/);
+  // A link back to awwwards.com or a script url is never taken as the live site.
+  assert.equal(parseAward(awardPage({ href: 'https://www.awwwards.com/x' })).url, null);
+  assert.equal(parseAward(awardPage({ href: 'javascript:alert(1)' })).url, null);
+});
+
+test('add puts a page in the runs, updates the same host, and a run waiting for a critic is valid', () => {
+  const d = { runs: [] };
+  const r = addRun(d, parseAward(awardPage()), { source: 'https://www.awwwards.com/sites/continuance' });
+  assert.equal(d.runs.length, 1);
+  assert.deepEqual([r.site, r.award, r.scripts, r.jury.overall, r.critic], ['Continuance', 'sotd', 'showpiece', 7.47, undefined]);
+  assert.deepEqual(validate(d), []);
+  assert.equal(compute(d).runs, 0, 'an unscored run is left out of the report');
+  addRun(d, parseAward(awardPage()), { award: 'sotm' });
+  assert.equal(d.runs.length, 1);
+  assert.equal(d.runs[0].award, 'sotm');
+  assert.throws(() => addRun({ runs: [] }, parseAward(awardPage({ scores: false }))), /shows no jury scores/);
+  assert.throws(() => addRun({ runs: [] }, parseAward(awardPage({ href: 'https://www.awwwards.com/x' }))), /no "Visit Site" link/);
+  assert.match(validate({ runs: [{ ...r, source: 'http://x' }] }).join(), /source must be an https url/);
+});
+
+test('CLI: add reads a saved page and refuses a url that is not an award page', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'add-'));
+  const runs = path.join(dir, 'runs.json'); const page = path.join(dir, 'page.html');
+  fs.writeFileSync(runs, JSON.stringify({ runs: [] }));
+  fs.writeFileSync(page, awardPage());
+  const ok = spawnSync(process.execPath, [script, 'add', page, runs], { encoding: 'utf8' });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /Continuance: Site of the Day, 2026-12-08, https:\/\/continuance\.ai\/, jury 7\.47/);
+  assert.equal(JSON.parse(fs.readFileSync(runs, 'utf8')).runs[0].date, '2026-12-08');
+  const bad = spawnSync(process.execPath, [script, 'add', 'https://example.com/sites/x', runs], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /give an https:\/\/www\.awwwards\.com\/sites\//);
 });

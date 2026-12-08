@@ -130,9 +130,14 @@ Ranking warnings (the critic ordered these against their awards):
 The runs live in `calibration-runs.json` next to this file, and `scripts/calibrate.mjs` does the arithmetic.
 Neither file goes to the critic.
 
-1. Pick a Site of the Day from one to four weeks ago, so the live site is the one the jury scored. Its
-   awwwards.com page lists the jury scores. Honorable Mentions have no published jury scores, so they only
-   count toward the ranking check (`"jury": null`).
+1. Pick a Site of the Day from one to four weeks ago, so the live site is the one the jury scored, and add
+   it: `node $SKILL/scripts/calibrate.mjs add https://www.awwwards.com/sites/<slug>` reads its award page
+   (one page per call; awwwards.com isn't reachable from a cloud sandbox, so run it on your own machine or
+   pass a saved copy of the page) and writes the site, its live URL, the award, the date and the jury's ten
+   scores into the runs file. Honorable Mentions and unawarded nominees have no published jury scores
+   (checked on two Honorable Mention pages and one nominee page, 2026-12-08), so they are added with
+   `"jury": null` and only count toward the ranking check. A Site of the Month's page can read as a Site of
+   the Day: add `--award sotm`.
 2. Shoot it: `node $SKILL/scripts/calibrate.mjs shoot --only <host>` runs `shoot.mjs --crawl --nav` and
    `audit.mjs` into `.jury/calibration/<host>/`. Leave out `--only` to shoot every run in the file: two
    sites side by side (`--sites`, up to 4), then each site's throttled phone passes alone so their timings
