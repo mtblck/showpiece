@@ -11,6 +11,11 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `direct` has a wireframe step before the system: grey boxes for every section or screen in the Carries map,
+  in `design/wireframes.html` from the new template, with real headlines at 1440 and 390 px, each naming its
+  layout family and its carrier. `references/wireframes.md` has the method and a five-question review of the
+  unlabeled crops, and the new `wireframes.mjs` (Playwright) shoots them. `site` and `app` build from the
+  wireframes. (#22)
 - The concept card now has a **Carries** map: every section or screen and how the concept shows up there.
   `check-design.mjs` fails a DESIGN.md without one, a section that carries nothing, or a map where only the
   hero carries the idea, and warns when palette and type are a section's only carrier. (#15)
@@ -47,6 +52,9 @@ version with the date and bumps `plugin.json` to match.
 
 ### Changed
 
+- `check-design.mjs` now fails a project without wireframes, a Carries row with no wireframe, a frame with no
+  family or carrier, a web section with no phone composition, and a layout family used twice on one page.
+  Existing projects need `design/wireframes.html` to pass. (#22)
 - The critic scores Usability from the desktop and the phone layouts. The throttled phone's timings count
   once, in WPO and the phone visitor score, so Usability on new cards will read higher on slow sites than on
   cards from 0.2.0. The critic no longer scores the three measured developer areas. (#18)

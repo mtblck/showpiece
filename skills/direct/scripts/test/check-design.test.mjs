@@ -121,7 +121,7 @@ function withWireframes(html, designEdit = (d) => d) {
   writeFileSync(join(dir, 'DESIGN.md'), designEdit(readFileSync(join(dir, 'DESIGN.md'), 'utf8')))
   return run(dir)
 }
-const frame = (name, family, extra = '') => `<section data-section="${name}" data-family="${family}" data-carrier="a line" ${extra}></section>`
+const frame = (name, family, extra = '') => `<section data-section="${name}" data-family="${family}" data-carrier="a line -> down" ${extra}></section>`
 
 test('wireframes are required and counted', () => {
   const good = run(join(here, 'fixtures', 'good'))

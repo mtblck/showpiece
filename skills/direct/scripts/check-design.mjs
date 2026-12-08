@@ -121,7 +121,9 @@ if (design) {
       const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag)
       return m ? (m[1] ?? m[2]).trim() : null
     }
-    const frames = (html.match(/<[a-z][a-z0-9-]*\s[^>]*\bdata-section\s*=[^>]*>/gi) ?? []).map((tag) => ({
+    // Whole start tags, quoted values included, so a carrier like "an arrow -> down" doesn't end the tag.
+    const tags = html.match(/<[a-z][a-z0-9-]*(?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/gi) ?? []
+    const frames = tags.filter((tag) => /\sdata-section\s*=/i.test(tag)).map((tag) => ({
       name: attr(tag, 'data-section'), family: attr(tag, 'data-family'), carrier: attr(tag, 'data-carrier'),
       phone: attr(tag, 'data-phone'), page: attr(tag, 'data-page'),
     }))
