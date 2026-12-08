@@ -25,6 +25,11 @@
 //     model, seconds, tokens and the hashes of the evidence and brief it read, and is reused while those
 //     hashes hold. --apply writes the passes into the runs file as "critics". Needs the `claude` CLI,
 //     signed in: a person's own machine has that, a cloud session's container does not.
+//   node calibrate.mjs add <awwwards.com/sites/... url | saved page.html> [runs.json] [--award sotm]
+//     Reads one award page and adds the site to the runs file (or updates it): name, live URL, award,
+//     award date and, for a Site of the Day or Month, the jury's ten scores. One page per call; put a
+//     pause between calls. The run has no critic score until it is shot and scored. --award overrides
+//     the award read from the page (a Site of the Month's page can read as a Site of the Day).
 // A run can carry several blind critic passes in "critics": [...]; the run's critic score is then the
 // median per category, and the overall is the weighted sum of those medians. Optional per run or per
 // pass: "model" (the model that scored it; an offset measured with one model doesn't carry to another),
@@ -66,7 +71,9 @@ export function validate(data) {
     const passes = r.critics === undefined ? [] : Array.isArray(r.critics) ? r.critics : null;
     if (passes === null || (r.critics !== undefined && !passes.length)) errs.push(`${at}: critics must be a list with at least one pass`);
     for (const k of ['model', 'rubric', 'shoot']) if (r[k] !== undefined && typeof r[k] !== 'string') errs.push(`${at}: ${k} must be text`);
-    const scored = [['jury', r.jury], ...(passes && passes.length ? passes.map((c, n) => [`critics[${n}]`, c]) : [['critic', r.critic]])];
+    // A run without "critic" or "critics" is waiting to be scored; the report leaves it out.
+    const scored = [['jury', r.jury], ...(passes && passes.length ? passes.map((c, n) => [`critics[${n}]`, c]) : r.critic === undefined ? [] : [['critic', r.critic]])];
+    if (r.source !== undefined) { try { if (new URL(r.source).protocol !== 'https:') throw 0; } catch { errs.push(`${at}: source must be an https url`); } }
     for (const [who, s] of scored) {
       if (s === null && who === 'jury') continue;
       if (!s || typeof s !== 'object') { errs.push(`${at}: ${who} missing`); continue; }
@@ -489,18 +496,67 @@ export function applyCritics(data, results) {
   return n;
 }
 
+
+// What an awwwards.com site page says: read from its HTML as text, never run or followed.
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const JURY_LABELS = [['design', /^design$/i], ['usability', /^usability$/i], ['creativity', /^creativity$/i], ['content', /^content$/i],
+  ['semantics', /^semantics/i], ['animations', /^animations/i], ['accessibility', /^accessibility$/i], ['wpo', /^wpo$/i], ['responsive', /^responsive/i], ['markup', /^markup/i]];
+const unescape = (t) => String(t).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+export function parseAward(html) {
+  const h = String(html || '');
+  const title = unescape((/<title>([^<]*)<\/title>/i.exec(h) || [])[1] || '');
+  const m = /^(.*?)\s+-\s+Awwwards\s+(.*)$/.exec(title);
+  if (!m) throw new Error('not an awwwards.com site page (no "<name> - Awwwards <award>" title)');
+  const kind = m[2].toLowerCase();
+  const award = /sotm|site of the month/.test(kind) ? 'sotm' : /sotd|site of the day/.test(kind) ? 'sotd' : /honorable/.test(kind) ? 'hm' : /nominee/.test(kind) ? 'none' : null;
+  if (!award) throw new Error(`an award this script doesn't know: "${m[2]}"`);
+  const d = /<h2[^>]*>\s*(?:Site of the Day|Site of the Month|Honorable Mention|Nominee)[^<]*?-\s*([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}),? (20\d\d)\s*<\/h2>/.exec(h);
+  const date = d && MONTHS[d[1].toLowerCase()] ? `${d[3]}-${String(MONTHS[d[1].toLowerCase()]).padStart(2, '0')}-${d[2].padStart(2, '0')}` : null;
+  const visit = /<a\b[^>]*\bhref="(https?:\/\/[^"]+)"[^>]*data-controller="visit-count"/.exec(h) || /<a\b[^>]*data-controller="visit-count"[^>]*\bhref="(https?:\/\/[^"]+)"/.exec(h);
+  let url = null;
+  try { const u = new URL(unescape(visit[1])); if (/^https?:$/.test(u.protocol) && !/(^|\.)awwwards\.com$/.test(u.hostname)) { u.search = ''; u.hash = ''; url = u.href; } } catch {}
+  // The score bars: ten labels and ten notes, in the same order.
+  const labels = [...h.matchAll(/layout-overall__type">([^<]+)</g)].map((x) => unescape(x[1]));
+  const notes = [...h.matchAll(/data-note="([\d.]+)"/g)].map((x) => Number(x[1]));
+  const overall = Number((/c-heading-score__note">[^\d<]*([\d.]+)/.exec(h) || [])[1]);
+  let jury = null;
+  if (labels.length === 10 && notes.length === 10 && notes.every((n) => isScore(n) && n > 0) && isScore(overall) && overall > 0) {
+    const by = {};
+    labels.forEach((l, i) => { const k = JURY_LABELS.find(([, re]) => re.test(l))?.[0]; if (k) by[k] = notes[i]; });
+    if (JURY_LABELS.every(([k]) => k in by)) {
+      jury = { overall, design: by.design, usability: by.usability, creativity: by.creativity, content: by.content, dev: Object.fromEntries(DEV.map((k) => [k, by[k]])) };
+    }
+  }
+  return { site: m[1], award, date, url, jury };
+}
+
+// Adds the page's site to the runs, or updates the run for the same host. Returns the run.
+export function addRun(data, page, { source, award } = {}) {
+  const a = award || page.award;
+  if (!AWARDS.includes(a)) throw new Error(`award must be one of ${AWARDS.join(', ')}`);
+  if (!page.url) throw new Error('the page has no "Visit Site" link to a live site');
+  if ((a === 'sotd' || a === 'sotm') && !page.jury) throw new Error('the page shows no jury scores, which a Site of the Day or Month has');
+  const host = hostOf(page.url);
+  let r = data.runs.find((x) => { try { return hostOf(x.url) === host; } catch { return false; } });
+  if (!r) { r = { scripts: 'showpiece' }; data.runs.push(r); }
+  Object.assign(r, { site: page.site, url: page.url, award: a, ...(page.date ? { date: page.date } : {}), jury: page.jury && a !== 'hm' && a !== 'none' ? page.jury : null, ...(source ? { source } : {}) });
+  return r;
+}
+
 function cli() {
   const args = process.argv.slice(2);
   const cmd = args[0];
   const flag = (f) => args.includes(f);
   const value = (f, d) => { const i = args.indexOf(f); return i > -1 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
-  const valued = ['--write', '--only', '--out', '--sites', '--limit', '--passes', '--parallel', '--model'];
+  const valued = ['--write', '--only', '--out', '--sites', '--limit', '--passes', '--parallel', '--model', '--award'];
   const positional = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !valued.includes(all[i - 1]));
+  const target = cmd === 'add' ? positional.shift() : null;
   const runsPath = path.resolve(positional[0] || path.join(here, '../references/calibration-runs.json'));
 
-  if (!['report', 'shoot', 'critic'].includes(cmd)) {
+  if (!['report', 'shoot', 'critic', 'add'].includes(cmd) || (cmd === 'add' && !target)) {
     console.error('usage: node calibrate.mjs report [runs.json] [--write [calibration.md]] [--include-original] [--json]\n' +
       '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--limit min] [--quick] [--dry-run]\n' +
+      '       node calibrate.mjs add <awwwards site page url | saved page.html> [runs.json] [--award sotm]\n' +
       '       node calibrate.mjs critic [runs.json] [--only <host>] [--out dir] [--passes n] [--parallel n] [--pack] [--model id] [--apply] [--dry-run]');
     process.exit(1);
   }
@@ -508,6 +564,25 @@ function cli() {
   try { data = JSON.parse(fs.readFileSync(runsPath, 'utf8')); } catch (e) { console.error(`Can't read ${runsPath}: ${e.message}`); process.exit(1); }
   const errs = validate(data);
   if (errs.length) { console.error(`${runsPath}:\n  ${errs.join('\n  ')}`); process.exit(1); }
+
+  if (cmd === 'add') {
+    (async () => {
+      let html; let source;
+      if (/^https?:\/\//.test(target)) {
+        const u = new URL(target);
+        if (u.protocol !== 'https:' || !/(^|\.)awwwards\.com$/.test(u.hostname) || !u.pathname.startsWith('/sites/')) throw new Error('give an https://www.awwwards.com/sites/... page');
+        const res = await fetch(u, { headers: { 'user-agent': 'showpiece-calibrate (one page per call)' }, redirect: 'error' });
+        if (!res.ok) throw new Error(`${u.href} answered ${res.status}`);
+        html = await res.text(); source = u.origin + u.pathname;
+      } else html = fs.readFileSync(path.resolve(target), 'utf8');
+      const r = addRun(data, parseAward(html), { source, award: value('--award') });
+      const after = validate(data);
+      if (after.length) throw new Error(after.join('; '));
+      fs.writeFileSync(runsPath, JSON.stringify(data, null, 2) + '\n');
+      console.log(`${r.site}: ${name(r.award)}${r.date ? `, ${r.date}` : ''}, ${r.url}${r.jury ? `, jury ${r.jury.overall}` : ', no jury scores'}. Written to ${runsPath}.`);
+    })().catch((e) => { console.error(e.message); process.exit(1); });
+    return;
+  }
 
   if (cmd === 'report') {
     const includeOriginal = flag('--include-original');
