@@ -128,10 +128,15 @@ async function main() {
   if (args.includes('--plan')) { console.log(indexMd(p, { audit: !!auditPath })); return; }
   if (out === shots || shots.startsWith(out + path.sep)) { console.error('--out must not be the shots folder or a folder that holds it'); process.exit(1); }
 
+  // Only ever clear a folder this script made: an earlier pack, or nothing at all.
+  if (fs.existsSync(out)) {
+    const made = fs.existsSync(path.join(out, 'index.md')) && fs.readFileSync(path.join(out, 'index.md'), 'utf8').startsWith('# Critic pack');
+    if (!made && fs.readdirSync(out).length) { console.error(`${out} holds other files; give --out an empty folder or an earlier pack`); process.exit(1); }
+    if (made) fs.rmSync(out, { recursive: true, force: true });
+  }
+  fs.mkdirSync(out, { recursive: true });
   const { launch } = await import('./browser.mjs');
   const browser = await launch();
-  fs.rmSync(out, { recursive: true, force: true });
-  fs.mkdirSync(out, { recursive: true });
   const page = await (await browser.newContext({ viewport: { width: max, height: max }, deviceScaleFactor: 1 })).newPage();
   const tmp = path.join(out, '.sheet.html');
   for (const pg of p.pages) {

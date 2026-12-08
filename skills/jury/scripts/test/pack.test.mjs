@@ -91,4 +91,13 @@ test('draws the sheets and copies the measurements', { skip: playwright ? false 
   assert.equal(fs.readFileSync(path.join(pack, 'home', 'desktop.jpg')).readUInt16BE(0), 0xffd8, 'a JPEG');
   assert.equal(JSON.parse(fs.readFileSync(path.join(pack, 'dev.json'), 'utf8')).scores.semantics, 7.5);
   assert.ok(pngSize(fs.readFileSync(path.join(src, 'home', 'd-01-hero.png'))), 'the originals are untouched');
+  // A second run replaces its own pack, and refuses a folder that holds anything else.
+  const run = (args) => new Promise((ok) => execFile(process.execPath, [path.join(here, '..', 'pack.mjs'), src, ...args], { timeout: 100000 }, (e, so, se) => ok({ code: e ? e.code : 0, se })));
+  assert.equal((await run([])).code, 0);
+  const other = path.join(dir, 'other');
+  fs.mkdirSync(other); fs.writeFileSync(path.join(other, 'keep.txt'), 'mine');
+  const refused = await run(['--out', other]);
+  assert.equal(refused.code, 1);
+  assert.match(refused.se, /holds other files/);
+  assert.equal(fs.readFileSync(path.join(other, 'keep.txt'), 'utf8'), 'mine');
 });
