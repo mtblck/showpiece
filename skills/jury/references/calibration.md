@@ -48,6 +48,26 @@ phone layouts instead of the throttled phone's timings, and leaves Semantics/SEO
 `scripts/dev.mjs`. The numbers above and the offsets below predate all three, so the Usability gap in
 particular should shrink: re-score these sites before trusting the offset on a new card.
 
+## The 2026 pool (picked Dec 8 2026, not yet scored)
+
+`calibration-runs.json` now also holds 59 sites from 2026 that wait for a capture and a critic, picked from
+awwwards.com on Dec 8 2026 by reading every 2026 Site of the Day page (341 of them, Jan 1 to Dec 8):
+
+- **35 with jury scores:** the 11 Sites of the Month awarded so far (January to November), and for each
+  month, December's first week included, the Site of the Day with the highest jury overall and the one with
+  the lowest.
+- **24 controls with no jury scores:** 12 Honorable Mentions and 12 nominees that got no award, one from
+  each month where the listings reached one. A nominee from the last few weeks can still be awarded: run
+  `calibrate.mjs add` on its `source` again before the report, and its award updates.
+
+What the 341 pages say about the scale: every Site of the Day in 2026 scored between 7.17 and 8.11 overall,
+and most sit low in that range (10th percentile 7.22, median 7.34, 90th 7.61). The three sites
+calibrated so far (7.25 to 7.51) sit in the crowded middle. The pool's winners span the whole range, so the
+fit can finally show whether the critic follows the jury upward.
+
+Most of these sites were awarded months ago and may have changed since. The report's "age of the capture"
+line compares the gap on fresh and old captures; read the offsets with it.
+
 ## Earlier runs (the original author's, Oct 15 2026)
 
 Scored by the author of /jury (juliobsz/skills) with its own scripts, a week after each award.
