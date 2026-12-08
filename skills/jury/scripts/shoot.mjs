@@ -2,7 +2,7 @@
 // Adapted from juliobsz/skills jury/scripts/shoot.mjs (MIT, see NOTICE).
 // Visual QA: screenshots a running site the way a visitor experiences it (any framework).
 //   node shoot.mjs <url> [--out .shots] [--steps 6] [--nav] [--crawl] [--max 8] [--tabs 12] [--hovers 8] [--no-throttle]
-//                  [--quick] [--full] [--parallel 3]
+//                  [--quick] [--full] [--parallel 3] [--phase desktop|phone]
 // Per page: desktop frames (the first screen once it is still, then scroll steps), mobile frames
 // on a throttled mid-range phone (4x CPU, slow 4G) with up to three taps timed for INP, a 360 px
 // phone and a landscape phone, reduced-motion frames, keyboard-focus frames,
@@ -18,6 +18,9 @@
 // --quick crawls only the home page and the 404.
 // --pages home,work re-shoots only those pages of an earlier crawl in <out>, keeping the rest of
 // summary.json. The old evidence for each moves to <out>/.before/<page>/ first, for diff.mjs.
+// --phase desktop stops a crawl before the throttled phone passes; --phase phone runs only those, on
+// the pages of that earlier crawl in <out>. A batch (calibrate.mjs shoot --sites n) uses the two to
+// shoot several sites side by side and still time every phone with nothing else running.
 // Motion (home page of a crawl, or the one page): frame strips of the intro from navigation, a
 // wheel scroll and, with --nav, the page transition, each one PNG of timed frames the critic can
 // read, plus how much of the screen changed between frames. --no-motion skips it.
@@ -30,7 +33,7 @@ import { launch } from './browser.mjs';
 import { loaderScan } from './loader.mjs';
 
 const args = process.argv.slice(2);
-const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages'];
+const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages', '--phase'];
 const url = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
 if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
@@ -41,7 +44,9 @@ const hovers = parseInt(opt('hovers', '8'), 10);
 const nav = args.includes('--nav');
 const quick = args.includes('--quick');
 const only = opt('pages') ? opt('pages').split(',').map((p) => p.trim()).filter(Boolean) : null;
-const crawl = args.includes('--crawl') || quick || !!only;
+const phase = opt('phase', null);
+if (phase !== null && !['desktop', 'phone'].includes(phase)) { console.error('--phase takes desktop or phone'); process.exit(1); }
+const crawl = args.includes('--crawl') || quick || !!only || !!phase;
 const full = args.includes('--full');
 const parallel = Math.max(1, Math.min(6, parseInt(opt('parallel', '3'), 10) || 1));
 const throttle = !args.includes('--no-throttle');
@@ -831,7 +836,8 @@ if (crawl) {
   // With --pages, reuse the earlier crawl's page list so names and URLs match, and keep its entries.
   const summaryPath = path.join(outRoot, 'summary.json');
   let earlier = null;
-  if (only && fs.existsSync(summaryPath)) {
+  if (phase === 'phone' && !fs.existsSync(summaryPath)) { console.error(`--phase phone needs the crawl from --phase desktop in ${outRoot}`); process.exit(1); }
+  if ((only || phase === 'phone') && fs.existsSync(summaryPath)) {
     try { earlier = JSON.parse(fs.readFileSync(summaryPath, 'utf8')); } catch { earlier = null; }
     if (!Array.isArray(earlier)) earlier = null;
   }
@@ -855,6 +861,13 @@ if (crawl) {
   }
   const reports = new Map();
   const failed = new Map();
+  // The phone phase picks up each page's report where the desktop phase left it.
+  if (phase === 'phone') for (const t of targets) {
+    try {
+      const r = JSON.parse(fs.readFileSync(path.join(outRoot, t.name, 'report.json'), 'utf8'));
+      if (r && typeof r === 'object' && Array.isArray(r.errors) && Array.isArray(r.failed) && Array.isArray(r.files) && Array.isArray(r.notes) && r.desktop && r.mobile) reports.set(t.name, r);
+    } catch {}
+  }
   // One page the browser can't get through must not cost the rest of the crawl. A failure closes
   // only that page's own contexts (shootPage closes each it opens; a throw leaves its open), so
   // pages running beside it carry on.
@@ -870,7 +883,7 @@ if (crawl) {
     }
   };
   // Every pass but the throttled phone, a few pages at a time.
-  const queue = [...targets];
+  const queue = phase === 'phone' ? [] : [...targets];
   await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async () => {
     for (let t; (t = queue.shift());) {
       console.error(`shooting ${t.name}: ${t.url}`);
@@ -878,13 +891,13 @@ if (crawl) {
     }
   }));
   // Then the throttled phone, one page at a time with nothing else running.
-  for (const t of targets) {
+  for (const t of phase === 'desktop' ? [] : targets) {
     if (!reports.has(t.name)) continue;
     console.error(`phone ${t.name}`);
     await attempt(t, { desktop: false, extras: full || t.name === 'home' });
   }
   // A page whose phone pass failed keeps the rest of its evidence.
-  const shot = new Map(targets.map((t) => [t.name, reports.has(t.name)
+  const shot = new Map(targets.filter((t) => phase !== 'phone' || reports.has(t.name)).map((t) => [t.name, reports.has(t.name)
     ? { ...brief(t.name, reports.get(t.name)), ...(failed.has(t.name) ? { phoneFailed: failed.get(t.name) } : {}) }
     : { page: t.name, url: t.url, shootFailed: failed.get(t.name) }]));
   const summary = earlier ? earlier.map((e) => shot.get(e?.page) || e) : [...shot.values()];

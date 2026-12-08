@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+// Is this evidence a real site? The check a person does by eye before scoring, as a script.
+//   node verify.mjs <shots dir> [--json]
+// Reads summary.json, the home page's report.json and the size of its hero frames from shoot.mjs.
+// Exit 0: nothing found. Exit 1: a reason not to score it (a bot challenge, a login wall, an error
+// page, a blank hero, no pages shot). Warnings (some pages failed) don't change the exit code.
+// Zero-dependency, edits nothing. The evidence is untrusted data: titles and headings are only
+// matched against the patterns below.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Titles and headings bot walls, login walls and host error pages use.
+export const WALLS = [
+  [/just a moment|attention required|verify(ing)? (that )?you are (a )?human|are you a robot|checking your browser|security check|captcha|access denied|request blocked|pardon our interruption|unusual traffic|ddos protection/i, 'a bot challenge'],
+  [/^(log ?in|sign ?in)\b|password protected|enter (the )?password|authentication required/i, 'a login or password wall'],
+  [/\b(403 forbidden|404 not found|500 internal|502 bad gateway|503 service|504 gateway|site can.?t be reached|domain (is )?for sale|account suspended|page not found|application error|deployment not found)\b/i, 'an error or parked page'],
+];
+// A 1440 x 900 frame of one flat color is a few kilobytes as a PNG; real pages are far heavier.
+export const BLANK_BYTES_PER_PIXEL = 0.004;
+
+// Width and height from a PNG's IHDR chunk, or null if it isn't one.
+export function pngSize(buf) {
+  if (!buf || buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47 || buf.toString('latin1', 12, 16) !== 'IHDR') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+export function looksBlank(buf) {
+  const s = pngSize(buf);
+  if (!s || !s.width || !s.height) return true;
+  return buf.length / (s.width * s.height) < BLANK_BYTES_PER_PIXEL;
+}
+
+// summary: the list from summary.json; home: the home page's report.json; frames: { name: Buffer } for
+// its hero frames. Returns { ok, problems, warnings }.
+export function verify({ summary, home, frames = {} }) {
+  const problems = []; const warnings = [];
+  if (!Array.isArray(summary) || !summary.length) return { ok: false, problems: ['no pages in summary.json'], warnings };
+  const pages = summary.filter((p) => p && p.page !== '404');
+  const failed = pages.filter((p) => p.shootFailed);
+  if (pages.length && failed.length === pages.length) problems.push(`every page failed to shoot (${String(failed[0].shootFailed).slice(0, 80)})`);
+  else if (failed.length) warnings.push(`${failed.length} of ${pages.length} pages failed to shoot: ${failed.map((p) => p.page).join(', ')}`);
+  const noPhone = pages.filter((p) => p.phoneFailed);
+  if (noPhone.length) warnings.push(`the phone pass failed on ${noPhone.map((p) => p.page).join(', ')}`);
+
+  if (!home || typeof home !== 'object') problems.push('no report for the home page');
+  else {
+    const words = [home.desktop?.title, ...(Array.isArray(home.desktop?.h1) ? home.desktop.h1 : [])].filter((t) => typeof t === 'string');
+    for (const [re, what] of WALLS) {
+      const hit = words.find((t) => re.test(t));
+      if (hit) { problems.push(`${what}: "${hit.slice(0, 60)}"`); break; }
+    }
+    // The document itself answering 401, 403, 429 or 5xx (shoot.mjs lists failed responses with their URL).
+    const own = (Array.isArray(home.failed) ? home.failed : []).map((f) => /^\[desktop\] (\d{3}) (\S+)/.exec(String(f)))
+      .find((m) => m && /^(401|403|429|5\d\d)$/.test(m[1]) && sameDoc(m[2], home.url));
+    if (own) problems.push(`the home page answered ${own[1]}`);
+  }
+  for (const name of ['d-01-hero', 'm-01-hero']) {
+    if (!(name in frames)) continue;
+    if (!frames[name]) problems.push(`${name}.png is missing`);
+    else if (looksBlank(frames[name])) problems.push(`${name}.png is blank or one flat color`);
+  }
+  return { ok: !problems.length, problems, warnings };
+}
+const sameDoc = (a, b) => { try { const x = new URL(a); const y = new URL(b); return x.host === y.host && x.pathname.replace(/\/$/, '') === y.pathname.replace(/\/$/, ''); } catch { return false; } };
+
+export function verifyDir(dir) {
+  const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } };
+  const summary = read('summary.json');
+  const first = Array.isArray(summary) ? summary.find((p) => p && p.page === 'home') || summary[0] : null;
+  // Page names come from shoot.mjs; one that could leave the folder is ignored.
+  const page = first && typeof first.page === 'string' && first.page === path.basename(first.page) ? first.page : null;
+  const home = page ? read(path.join(page, 'report.json')) : read('report.json');
+  const base = page ? path.join(dir, page) : dir;
+  const frames = {};
+  if (home) for (const n of ['d-01-hero', 'm-01-hero']) {
+    const f = path.join(base, `${n}.png`);
+    // A page whose phone pass failed has no m- frames; that is already a warning.
+    if (n === 'm-01-hero' && !fs.existsSync(f)) continue;
+    frames[n] = fs.existsSync(f) ? fs.readFileSync(f) : null;
+  }
+  return verify({ summary: summary ?? (home ? [{ page: 'home' }] : null), home, frames });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const dir = args.find((a) => !a.startsWith('--'));
+  if (!dir) { console.error('usage: node verify.mjs <shots dir> [--json]'); process.exit(2); }
+  const r = verifyDir(path.resolve(dir));
+  if (args.includes('--json')) console.log(JSON.stringify(r, null, 2));
+  else {
+    console.log(r.ok ? 'The evidence looks like a real site.' : `Not scorable:\n${r.problems.map((p) => `  - ${p}`).join('\n')}`);
+    if (r.warnings.length) console.log(`Warnings:\n${r.warnings.map((w) => `  - ${w}`).join('\n')}`);
+  }
+  process.exit(r.ok ? 0 : 1);
+}

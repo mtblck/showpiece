@@ -101,8 +101,10 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
 - `audit.mjs` exits with code 1 when it finds a FAIL. That is a finding, not a broken run.
 - For one page only, drop `--crawl` and pass `--max 10` to the audit. Say on the card that it
   covers one page.
-- **Check the evidence is real before scoring.** Open `shots/home/d-01-hero.png` and
-  `shots/summary.json`. A bot challenge, a login wall, an error page, or a blank frame with
+- **Check the evidence is real before scoring.** `node $SKILL/scripts/verify.mjs <abs>/.jury/<host>/shots`
+  catches the common cases (a bot challenge or login wall by its title, a blocked or error page, a blank
+  hero, every page failing). Then open `shots/home/d-01-hero.png` and
+  `shots/summary.json` yourself: the script can't see a wall with an ordinary title. A bot challenge, a login wall, an error page, or a blank frame with
   errors in `report.json` means there is nothing to score: stop and tell the user. A cookie
   banner is not a reason to stop. Visitors see it too, so it counts.
 - Crawling is light: at most 40 HTML pages for the audit and 8 page types for screenshots.
