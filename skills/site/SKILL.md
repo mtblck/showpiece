@@ -25,7 +25,7 @@ Node 20+, plus Playwright and axe-core in the site's project for screenshots and
 
 | Situation | Stack |
 |---|---|
-| Inside an existing project | Its framework, router and styling. Port only the engine pieces you need |
+| Inside an existing project | Its framework, router and styling. Port only the engine pieces you need. With no `DESIGN.md`, read its system with `direct`'s `extract.mjs --tokens` and build to that |
 | The person names a stack | That stack |
 | Default: most sites, anything with app features (forms, auth, CMS, dynamic data), React teams | **Next.js** (App Router, TypeScript), `references/nextjs.md` |
 | Content-only showcase where motion is the product | **Astro**, `references/astro.md` |
@@ -110,7 +110,14 @@ Always QA a **production build**, not the dev server:
 # Astro:    npm run build && node $JURY/scripts/serve.mjs dist --port 4400
 node $JURY/scripts/shoot.mjs http://127.0.0.1:4400/ --crawl --nav   # screenshots, vitals, axe, keyboard, hover
 node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/meta/a11y/weight/placeholders/tells
+node $SKILL/../direct/scripts/extract.mjs http://127.0.0.1:4400/ --pages /work/,/about/ --out .shots/.style
+node $SKILL/../direct/scripts/drift.mjs .shots/.style/style.json --tokens design/tokens.json   # fonts, sizes, colors off the tokens
 ```
+
+- `drift.mjs` lists what the build renders that the tokens don't have: a font, a size off the
+  type scale at that width, a color, a radius, a duration or curve. Pass the same pages the
+  crawl shoots. An error means the build grew its own system next to the tokens; fix the build,
+  or, when the build is right, change the tokens and regenerate, and say so in `DESIGN.md`.
 
 - If `shoot.mjs` reports no Chromium, run `npx playwright install chromium` once.
 - `--crawl` shoots one page of every type (home, each top-level page, one case page per
@@ -161,6 +168,7 @@ node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/m
   score up; dispute one only by pointing to a screenshot the critic misread.
 - Repeat until you have:
   - zero audit FAILs and zero console errors
+  - zero `drift.mjs` errors, and every warn either fixed or written down as a decision
   - no horizontal overflow
   - no text hidden under reduced motion
   - zero serious or critical axe violations, and every focus stop visible

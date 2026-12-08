@@ -63,3 +63,51 @@ All under `$extensions.showpiece` on a token, so other DTCG tools ignore them.
 - Font family names may use letters, digits, spaces and `_ . ' -`; Android font resources look like
   `R.font.name_weight`; `--package` is a Kotlin package name. The generator refuses anything else, because these
   values are written into source code. Two tokens that would get the same generated name are refused too.
+
+## Reading tokens off a live site
+
+`extract.mjs` opens a page (a URL, an HTML file, or a build folder it serves on 127.0.0.1) at
+1440 px, at 390 px and at 1440 px in dark mode, scrolls it once so lazy content loads, and
+writes `style.json`, `style.md` and full-page screenshots. It reads what the browser computed:
+every text style with its share of the text, colors by share of the painted area, borders,
+radii (pills found by shape), shadows, transition durations and curves, `:root` custom
+properties, the content width and the page's sections. `--pages` pools more paths on the same
+site.
+
+`--tokens <new file>` also drafts a tokens file in these roles, for a redesign or for a change
+to a site that has no `DESIGN.md`:
+
+- `ground` is the background with the most area, `ink` the text color with the most
+  characters, `muted` the next neutral text color, `accent` the most-used saturated color,
+  `onAccent` whichever of ground, ink, white or black has the most contrast on it, `line` the
+  most-used border color and `surface` a near-ground panel color. Dark values come from the
+  dark-mode read when the page changes there.
+- `display`, `title`, `body` and `label` are the largest text, the most-used size between
+  them, the most-used body size and the most-used smaller size. `fontSize` is extended back to
+  360 px through the 1440 and 390 px sizes of the same element, and `webMax` is the 1440 px
+  size, so `tokens.mjs` writes the clamp() the site already uses.
+- Spacing is the most-used paddings and gaps, radii the most-used corners, motion the
+  most-used durations and cubic-bezier curves.
+
+Every role is a guess from share of the page, and the file says so in its `$description`.
+Check each value against the screenshots before anything builds from it. The draft never
+replaces an existing file. Font names that `next/font` rewrote (`__Inter_d65c78`) come back as
+the family's name.
+
+## Checking a build against the tokens
+
+`drift.mjs` reads a `style.json` that `extract.mjs` took from the build and compares it with
+`design/tokens.json`:
+
+| Finding | Level |
+|---|---|
+| A font family no font token names, setting 5% or more of the text | error (warn from 1%) |
+| Text sizes on no type role, covering 15% or more of the text | error; each size over 0.5% is a warn. A role's size at a width is the clamp() `tokens.mjs` writes, within 4% or 1 px |
+| A color more than 18 apart (RGB distance, 0 to 255 per channel) from every token, covering 5% or more of the text or the painted area | error (warn from 1%). Translucent tokens also count as their mix over the ground |
+| A weight no role at that size uses | warn |
+| Corners, durations or curves that aren't tokens, on two or more elements, and the browser's default `ease` | warn. A spring counts at its settle time, which is how it runs on the web |
+| Dark values in the tokens that the page never shows under `prefers-color-scheme: dark`, or a dark page with no dark tokens | warn |
+
+A font or color off the system is reported once, at the first width it shows up. Images,
+video and canvas aren't read: drift is about the system, and the screenshots are for the rest.
+

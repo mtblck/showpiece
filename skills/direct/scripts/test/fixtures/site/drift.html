@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide table, drifted</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; background: var(--color-ground); color: var(--color-ink); font: var(--type-body-weight) var(--type-body-size)/var(--type-body-leading) var(--font-text); }
+  main { padding: 0 var(--space-margin); max-width: 1200px; margin: 0 auto; }
+  h1 { font: var(--type-display-weight) var(--type-display-size)/var(--type-display-leading) var(--font-display); letter-spacing: var(--type-display-tracking); margin: var(--space-xl) 0 var(--space-l); }
+  h2 { font: var(--type-title-weight) var(--type-title-size)/var(--type-title-leading) var(--font-display); letter-spacing: var(--type-title-tracking); margin: var(--space-xl) 0 var(--space-m); }
+  .label { font: var(--type-label-weight) var(--type-label-size)/var(--type-label-leading) var(--font-text); letter-spacing: var(--type-label-tracking); color: var(--color-muted); }
+  section { border-top: 1px solid var(--color-line); padding: var(--space-l) 0; }
+  a.button { display: inline-block; background: var(--color-accent); color: var(--color-on-accent); border-radius: var(--radius-control); padding: var(--space-s) var(--space-m); text-decoration: none; transition: transform var(--duration-quick) var(--ease-out); }
+  a.button + a.button { margin-left: var(--space-s); }
+  .promo { background: #ff6a00; color: #ffffff; font-family: Georgia, serif; font-size: 22px; padding: 24px; border-radius: 12px; transition: opacity 250ms ease; }
+  .promo + .promo { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <p class="label">High water today at 14:12</p>
+    <h1>The tide is in</h1>
+    <p>Low water was at 07:48. The next high comes in six hours and twenty minutes, when the channel opens to boats again.</p>
+    <a class="button" href="#week">See the week</a><a class="button" href="#swim">Swim times</a>
+  </section>
+  <section id="week">
+    <h2>The week ahead</h2>
+    <p>Spring tides from Thursday, with the biggest range on Saturday morning. Neap tides return the week after.</p>
+    <p class="label">Heights in meters above chart datum</p>
+  </section>
+  <div class="promo">Book a guided swim with our partners this weekend and save on the first session.</div><div class="promo">Second offer for the same weekend, with a different guide and a longer route.</div>
+  <section id="swim">
+    <h2>Swim times</h2>
+    <p>Swim within two hours either side of high water, when the current across the bar is slack enough to cross.</p>
+  </section>
+</main>
+</body>
+</html>
