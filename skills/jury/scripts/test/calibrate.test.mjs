@@ -188,6 +188,33 @@ test('a batch shoots desktops side by side, phones alone, and keeps a manifest',
   assert.notEqual(evidenceHash(path.join(out, 'a.example')), before);
 });
 
+test('a stopped run resumes: phone only where the desktop finished, from the start elsewhere', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-'));
+  const runs = ['a', 'b', 'c'].map((s) => run(s, 'sotd', scores(7, 7), scores(6, 5)));
+  const first = [];
+  const m = await runBatch({ runs, out, exec: fakeExec(first), log: () => {} });
+  // What a killed run leaves: a done, b past its desktop step and audit, c stopped during the desktop step.
+  const sites = JSON.parse(JSON.stringify(m.sites));
+  sites['b.example'] = { site: 'b', url: sites['b.example'].url, state: 'shooting', scripts: m.scripts, desktopSeconds: 4 };
+  sites['c.example'] = { site: 'c', url: sites['c.example'].url, state: 'shooting', scripts: m.scripts };
+  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ scripts: m.scripts, sites }));
+
+  const lines = [];
+  await runBatch({ runs, out, resume: true, dryRun: true, exec: fakeExec([]), log: (l) => lines.push(l) });
+  const listed = lines.join('\n');
+  assert.match(listed, /a: already shot/);
+  assert.equal((listed.match(/--phase desktop/g) || []).length, 1, 'only c starts over');
+  assert.equal((listed.match(/--phase phone/g) || []).length, 2);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')).sites['b.example'].state, 'shooting', 'a dry run writes nothing');
+
+  const again = [];
+  const done = await runBatch({ runs, out, resume: true, exec: fakeExec(again), log: () => {} });
+  assert.deepEqual(again.slice().sort(), ['audit c.example', 'desktop c.example', 'phone b.example', 'phone c.example']);
+  assert.equal(done.sites['b.example'].state, 'shot');
+  assert.equal(done.sites['c.example'].state, 'shot');
+  assert.equal(done.sites['b.example'].seconds >= 4, true, 'the earlier desktop time is kept');
+});
+
 test('a site that fails twice stays failed, with the reason', async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-'));
   const calls = [];

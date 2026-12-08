@@ -11,8 +11,10 @@
 //     at a time. The throttled phone passes then run one site at a time with nothing else going, so
 //     their timings hold. <out>/manifest.json keeps one entry per site: its state (shot, failed or
 //     unscorable), how long it took, what verify.mjs found, and a hash of the capture scripts and of
-//     the evidence. --resume skips sites already shot with the same scripts; a site that failed gets
-//     one more try in the same run; --limit is the minutes a site may take per step (20).
+//     the evidence. --resume skips sites already shot with the same scripts, and a site a stopped run
+//     left part way gets only its phone when its desktop step had finished, or starts over; a site
+//     that failed gets one more try in the same run; --limit is the minutes a site may take per step
+//     (20), not a number of sites. --dry-run reads the manifest, so with --resume it lists what is left.
 //     Scoring stays with the skill: one fresh, blind critic per site, never shown the runs file or
 //     calibration.md.
 //   node calibrate.mjs critic [runs.json] [--out .jury/calibration] [--passes 3] [--parallel 4] [--pack]
@@ -286,10 +288,9 @@ const lastLine = (t) => String(t || '').trim().split('\n').pop().slice(0, 200);
 export async function runBatch({ runs, out, sites = 2, resume = false, quick = false, dryRun = false, limitMs = 20 * 60000, exec = run, log = console.log, scripts = here }) {
   const manifestPath = path.join(out, 'manifest.json');
   let manifest = { sites: {} };
-  if (!dryRun) {
-    fs.mkdirSync(out, { recursive: true });
-    try { const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); if (m && typeof m.sites === 'object' && m.sites) manifest = { sites: m.sites }; } catch {}
-  }
+  if (!dryRun) fs.mkdirSync(out, { recursive: true });
+  // A dry run reads the manifest too, so it lists what a real run would do.
+  try { const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); if (m && typeof m.sites === 'object' && m.sites) manifest = { sites: m.sites }; } catch {}
   const hash = scriptsHash(scripts);
   manifest.scripts = hash;
   const save = () => { if (!dryRun) fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n'); };
@@ -301,12 +302,17 @@ export async function runBatch({ runs, out, sites = 2, resume = false, quick = f
     if (seen.has(host)) continue;
     seen.add(host);
     const was = manifest.sites[host];
-    if (resume && was && was.state !== 'failed' && was.scripts === hash) { log(`${r.site}: already ${was.state === 'shot' ? 'shot' : 'tried (not scorable)'} with these scripts, skipped`); continue; }
-    todo.push({ host, site: r.site, url: r.url, dir: path.join(out, host) });
+    const same = resume && was && was.scripts === hash;
+    if (same && (was.state === 'shot' || was.state === 'unscorable')) { log(`${r.site}: already ${was.state === 'shot' ? 'shot' : 'tried (not scorable)'} with these scripts, skipped`); continue; }
+    // A run that was stopped part way leaves its sites at "shooting". One whose desktop step and audit
+    // finished only needs its phone; the rest start over.
+    const phoneOnly = Boolean(same && was.state === 'shooting' && Number.isFinite(was.desktopSeconds) && fs.existsSync(path.join(out, host, 'shots', 'summary.json')));
+    if (phoneOnly) log(`${r.site}: desktop already shot with these scripts, only the phone is left`);
+    todo.push({ host, site: r.site, url: r.url, dir: path.join(out, host), phoneOnly });
   }
   const shootArgs = (t, phase) => [path.join(scripts, 'shoot.mjs'), t.url, quick ? '--quick' : '--crawl', '--nav', '--out', path.join(t.dir, 'shots'), '--phase', phase];
   if (dryRun) {
-    for (const t of todo) log(`${t.site}: ${t.url} → ${t.dir}\n  node ${shootArgs(t, 'desktop').join(' ')}\n  node ${path.join(scripts, 'audit.mjs')} ${t.url} > ${path.join(t.dir, 'audit.txt')}\n  node ${shootArgs(t, 'phone').join(' ')}`);
+    for (const t of todo) log(`${t.site}: ${t.url} → ${t.dir}\n${t.phoneOnly ? '' : `  node ${shootArgs(t, 'desktop').join(' ')}\n  node ${path.join(scripts, 'audit.mjs')} ${t.url} > ${path.join(t.dir, 'audit.txt')}\n`}  node ${shootArgs(t, 'phone').join(' ')}`);
     return manifest;
   }
 
@@ -315,6 +321,7 @@ export async function runBatch({ runs, out, sites = 2, resume = false, quick = f
   const fail = (t, why) => { Object.assign(entry(t), { state: 'failed', error: why }); log(`  ${t.site}: failed, ${why}`); save(); };
   // Desktop, hover, keyboard and motion passes plus the audit: a few sites at a time.
   const desktop = async (t) => {
+    if (t.phoneOnly) { t.phoneOnly = false; tries.set(t.host, 1); return true; }
     fs.mkdirSync(t.dir, { recursive: true });
     manifest.sites[t.host] = { site: t.site, url: t.url, state: 'shooting', scripts: hash, started: new Date().toISOString() };
     tries.set(t.host, (tries.get(t.host) || 0) + 1);
