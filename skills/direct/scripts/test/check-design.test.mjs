@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { mkdtempSync, cpSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdtempSync, cpSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -111,4 +111,60 @@ test('palette and type alone are a warning, not a carrier', () => {
   const r = withCarries('| Section | How | Through |\n|---|---|---|\n| Hero | the signature | motion |\n| Week | each day a staff | component |\n| About | magenta headings | palette and type |')
   assert.ok(has(r, 'carries', /"About" is carried by palette and type alone/))
   assert.ok(!has(r, 'carries', /Only the hero/))
+})
+
+function withWireframes(html, designEdit = (d) => d) {
+  const dir = mkdtempSync(join(tmpdir(), 'wireframes-'))
+  cpSync(join(here, 'fixtures', 'good'), dir, { recursive: true })
+  if (html !== null) writeFileSync(join(dir, 'design', 'wireframes.html'), html)
+  else rmSync(join(dir, 'design', 'wireframes.html'))
+  writeFileSync(join(dir, 'DESIGN.md'), designEdit(readFileSync(join(dir, 'DESIGN.md'), 'utf8')))
+  return run(dir)
+}
+const frame = (name, family, extra = '') => `<section data-section="${name}" data-family="${family}" data-carrier="a line" ${extra}></section>`
+
+test('wireframes are required and counted', () => {
+  const good = run(join(here, 'fixtures', 'good'))
+  assert.equal(good.summary.wireframes, 'design/wireframes.html')
+  assert.equal(good.summary.frames, 3)
+  const r = withWireframes(null)
+  assert.equal(r.code, 1)
+  assert.ok(has(r, 'wireframes', /No wireframes at design\/wireframes\.html/))
+})
+
+test('every Carries row needs a wireframe with a family and a carrier', () => {
+  const r = withWireframes(`<section data-section="Today" data-family="" data-carrier="a line"></section>
+<section data-section="Week ahead" data-family="Index list"></section>
+${frame('Settings', 'List')}`)
+  assert.equal(r.code, 1)
+  assert.ok(has(r, 'wireframes', /"Today" has no data-family/))
+  assert.ok(has(r, 'wireframes', /"Week ahead" has no data-carrier/))
+  assert.ok(has(r, 'wireframes', /"Swim times" is in the Carries map but has no wireframe/))
+  assert.ok(has(r, 'wireframes', /"Settings" is wireframed but not in the Carries map/))
+  assert.ok(!has(r, 'wireframes', /"Today" is in the Carries map/), 'a parenthetical in the Carries name still matches')
+})
+
+test('web sections need a phone composition and a new family each', () => {
+  const r = withWireframes([
+    frame('Today', 'Poster', 'data-page="home" data-phone="stacked"'),
+    frame('Week ahead', 'poster', 'data-page="home"'),
+    frame('Swim times', 'Poster', 'data-page="swims" data-phone="one band"'),
+  ].join('\n'))
+  assert.equal(r.code, 1)
+  assert.ok(has(r, 'wireframes', /"Week ahead" is a web section with no data-phone/))
+  assert.ok(has(r, 'wireframes', /"Week ahead" repeats the poster family of "Today" on the home page/))
+  assert.ok(!has(r, 'wireframes', /"Swim times" repeats/), 'the same family on another page is fine')
+})
+
+test('app screens may share a pattern and need no phone line', () => {
+  const r = withWireframes([frame('Today', 'List'), frame('Week ahead', 'List'), frame('Swim times', 'List')].join('\n'))
+  assert.equal(r.code, 0)
+  assert.deepEqual(r.findings, [])
+})
+
+test('template placeholders and paths outside the project are errors', () => {
+  const r = withWireframes(frame('{{Hero}}', '{{Poster}}'))
+  assert.ok(has(r, 'placeholder', /wireframes/))
+  const out = withWireframes('', (d) => d.replace('Tokens:', 'Wireframes: ../elsewhere.html\nTokens:'))
+  assert.ok(has(out, 'wireframes', /points outside the project/))
 })

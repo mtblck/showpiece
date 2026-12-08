@@ -4,7 +4,7 @@ The Showpiece Claude Code plugin: design direction and craft for websites and iO
 the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`, guidelines and research in
 `references/`, fill-in starting points in `templates/` and zero-dependency scripts in `scripts/`.
 
-- `direct` (`skills/direct/`): brief, three concepts, concept card, art-direction system in `DESIGN.md`, one
+- `direct` (`skills/direct/`): brief, three concepts, concept card, grey-box wireframes, art-direction system in `DESIGN.md`, one
   DTCG `tokens.json`, and `tokens.mjs`, which generates CSS, SwiftUI, Compose and React Native themes.
 - `site` (`skills/site/`): builds the website for desktop and mobile web from `DESIGN.md`; adapted from
   /awwwards. Its QA uses the sibling `jury` scripts through `$SKILL/../jury`.
@@ -25,7 +25,7 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 ## Commands
 
 `claude plugin validate .` (CI runs it) · `node --test "skills/*/scripts/test/*.test.mjs"` ·
-`node skills/direct/scripts/check-design.mjs <project dir>` ·
+`node skills/direct/scripts/check-design.mjs <project dir>` · `node skills/direct/scripts/wireframes.mjs <project dir>` (Playwright) ·
 `node skills/direct/scripts/tokens.mjs <tokens.json> --out <dir> [--targets css,swift,kotlin,ts] [--package x]` ·
 `node skills/jury/scripts/audit.mjs <url | build dir>` ·
 `node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n] [--pages a,b]` (Playwright) ·

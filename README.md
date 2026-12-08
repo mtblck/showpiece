@@ -28,10 +28,12 @@ Or try it from a clone: `claude --plugin-dir path/to/showpiece`.
 ```
 
 You get `DESIGN.md` (brief, assumptions, three scored concepts, the concept card, the system, what changes on
-each platform, and a genericness test) and `design/tokens.json`. Then:
+each platform, and a genericness test), grey-box wireframes of every section or screen in
+`design/wireframes.html`, reviewed before any color is chosen, and `design/tokens.json`. Then:
 
 ```bash
-node skills/direct/scripts/check-design.mjs .          # missing decisions, contrast, sizes
+node skills/direct/scripts/check-design.mjs .          # missing decisions and wireframes, contrast, sizes
+node skills/direct/scripts/wireframes.mjs .            # wireframe screenshots at 1440 and 390 px (Playwright)
 node skills/direct/scripts/tokens.mjs design/tokens.json --out src/styles --targets css
 node skills/direct/scripts/tokens.mjs design/tokens.json --out ios/App/Theme --targets swift
 node skills/direct/scripts/tokens.mjs design/tokens.json --out app/src/main/java/com/acme/theme --targets kotlin --package com.acme.theme
@@ -44,7 +46,7 @@ node skills/direct/scripts/tokens.mjs design/tokens.json --out app/src/main/java
 | `Tokens.kt` | Material 3 light and dark color schemes, `TextStyle` in sp, `spring()` specs |
 | `tokens.ts` | colors for both modes, type, spacing and `withSpring` configs for React Native |
 
-Both scripts need Node 18+ and nothing else.
+`check-design.mjs` and `tokens.mjs` need Node 18+ and nothing else.
 
 ### Build and score the website
 

@@ -118,7 +118,10 @@ Scale: {{phone size to desktop size per step; iOS text style each one tracks}}
 
 ## Composition
 
-<!-- One ASCII wireframe per section or screen, each a different layout family. -->
+Wireframes: `design/wireframes.html`
+
+<!-- Grey boxes for every row of the Carries map, from templates/wireframes.html (references/wireframes.md).
+     Note here what the wireframe review changed, and any frame kept quiet on purpose. -->
 
 ## Genericness test
 
