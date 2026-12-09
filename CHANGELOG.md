@@ -24,6 +24,15 @@ version with the date and bumps `plugin.json` to match.
 
 ### Changed
 
+- The Carries map weights each row lead or echo. The first screen and one to three set pieces lead, built
+  around the idea; every other section echoes it with one small element on a quieter base. `check-design.mjs`
+  errors on a row with no weight, and warns when more than half the rows lead (heavy), when only one row
+  leads, when the first screen is an echo, or when an older map has no Weight column. Wireframes take a
+  matching `data-weight`. (#35)
+- The jury's critic marks each carrying frame lead or echo and reports `coverage.lead`; `score.mjs` calls a
+  site heavy when more than half its frames lead. The rubric caps Design at 7 for fatigue (three or more frames
+  in a row on the same heavy treatment), and the critic now reads phone frames for visible placeholders, the
+  footer on desktop and phone, and the start state of every scrubber, slider, carousel or strip. (#35)
 - `shoot.mjs` waits up to 45 s for a loading screen on desktop and 90 s on the phone (was 8 s and 20 s),
   and now recognizes a full-screen overlay that only says "loading". (#32)
 - On macOS `shoot.mjs` draws WebGL on the graphics card. Some 3D sites showed a "browser not supported"

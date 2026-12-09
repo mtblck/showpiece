@@ -55,11 +55,11 @@ Pick: A, because the waterline is the answer to the job and needs no explanation
 
 ## Carries
 
-| Section or screen | How the concept shows up | Through |
-|---|---|---|
-| Today (first screen) | the waterline crosses the whole screen at the current height | layout, motion |
-| Week ahead | each day is a narrow staff with that day's high and low marked | component |
-| Swim times | safe windows read as the band between two waterlines | layout, copy |
+| Section or screen | How the concept shows up | Through | Weight |
+|---|---|---|---|
+| Today (first screen) | the waterline crosses the whole screen at the current height | layout, motion | lead |
+| Week ahead | each day is a narrow staff with that day's high and low marked | component | lead |
+| Swim times | safe windows read as the band between two waterlines | layout, copy | echo |
 
 ## System
 

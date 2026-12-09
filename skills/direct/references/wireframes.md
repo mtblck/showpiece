@@ -18,6 +18,7 @@ another path inside the project). One `<section>` per row of the Carries map, in
 | `data-section` | the name, as in the Carries map |
 | `data-family` | the layout family from `site/references/layout.md` for the web; the screen pattern for apps (list, detail, sheet, onboarding) |
 | `data-carrier` | how the concept shows up there in grey: a layout, a component, a motion path drawn as an arrow, a copy device |
+| `data-weight` | `lead` or `echo`, as in the Carries map. Draw a lead section around its carrier; draw an echo as a plain section with the one small element boxed in |
 | `data-page` | web only: the page the section is on, so each family is used once per page. Leave it off app screens |
 | `data-phone` | web only: the 390 px composition in words. The CSS under the template's `@media` makes it real |
 
