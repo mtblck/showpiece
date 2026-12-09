@@ -102,8 +102,9 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
 - For one page only, drop `--crawl` and pass `--max 10` to the audit. Say on the card that it
   covers one page.
 - **Check the evidence is real before scoring.** `node $SKILL/scripts/verify.mjs <abs>/.jury/<host>/shots`
-  catches the common cases (a bot challenge or login wall by its title, a blocked or error page, a blank
-  hero, every page failing). Then open `shots/home/d-01-hero.png` and
+  catches the common cases (a bot challenge, login wall or browser-not-supported wall by its title, a blocked
+  or error page, a loader that never finished, a blank hero, every page failing), and warns when the crawl
+  found one screen and nothing behind it, which is how an enter, start or age gate looks. Then open `shots/home/d-01-hero.png` and
   `shots/summary.json` yourself: the script can't see a wall with an ordinary title. A bot challenge, a login wall, an error page, or a blank frame with
   errors in `report.json` means there is nothing to score: stop and tell the user. A cookie
   banner is not a reason to stop. Visitors see it too, so it counts.
