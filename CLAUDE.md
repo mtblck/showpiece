@@ -8,7 +8,7 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
   DTCG `tokens.json`, and `tokens.mjs`, which generates CSS, SwiftUI, Compose and React Native themes.
 - `site` (`skills/site/`): builds the website for desktop and mobile web from `DESIGN.md`; adapted from
   /awwwards. Its QA uses the sibling `jury` scripts through `$SKILL/../jury`.
-- `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs` (with `loader.mjs`), `audit.mjs`, `serve.mjs` and `browser.mjs`
+- `jury` (`skills/jury/`): blind scoring of websites; `shoot.mjs` (with `loader.mjs` and `gate.mjs`), `audit.mjs`, `serve.mjs` and `browser.mjs`
   need Playwright (and axe-core) except `audit.mjs`, `serve.mjs`, `verify.mjs` and `dev.mjs`, which are zero-dependency (`pack.mjs` draws its sheets with Playwright).
 
 - `media` (`skills/media/`): site loops (capture or drawn explainer scenes), OG cards, and App Store and Play
@@ -19,7 +19,7 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
   zero-dependency `check-app.mjs`. `jury`'s `shoot-app.mjs` (xcrun simctl or adb) and `app-rubric.md` score
   apps. Nothing native compiles or runs in the cloud sandbox: build and shoot on Matt's Mac.
 
-Released through 0.3.0. Planned: the app side on a Mac (templates, `shoot-app.mjs`), and getting `shoot.mjs` past start screens and loaders.
+Released through 0.3.0. Planned: the app side on a Mac (templates, `shoot-app.mjs`), and re-scoring the calibration sites `shoot.mjs` now gets into (start screens, slow loaders; unreleased).
 The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 ## Commands
@@ -30,7 +30,7 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/direct/scripts/drift.mjs <style.json> [--tokens design/tokens.json]` ·
 `node skills/direct/scripts/tokens.mjs <tokens.json> --out <dir> [--targets css,swift,kotlin,ts] [--package x]` ·
 `node skills/jury/scripts/audit.mjs <url | build dir>` ·
-`node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n] [--pages a,b]` (Playwright) ·
+`node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n] [--pages a,b] [--no-start] [--software]` (Playwright) ·
 `node skills/jury/scripts/diff.mjs <shots dir> | <before> <after> [--no-images]` ·
 `node skills/jury/scripts/score.mjs <shots dir> [--critic <n | critic.json>] [--write scores.json]` ·
 `node skills/jury/scripts/calibrate.mjs report [--write] | add <awwwards site page> | shoot [--only host] [--sites n] [--resume] [--redo] [--dry-run] | critic --account <plan> [--passes n] [--parallel n] [--pack] [--apply]` ·

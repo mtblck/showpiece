@@ -16,6 +16,8 @@ version with the date and bumps `plugin.json` to match.
   offers sound on or off), keeps the screen as `d-00-start` and lists what it pressed in `report.json`.
   It never fills a form, answers an age, consent or sign-in screen, or passes a bot check.
   `--no-start` turns it off. (#32)
+- `verify.mjs` names an age gate as a reason not to score a site: `shoot.mjs` records one when it meets it
+  and leaves it unanswered. (#32)
 
 ### Changed
 
@@ -32,6 +34,11 @@ version with the date and bumps `plugin.json` to match.
 - Jury calibration now rests on 46 sites scored by three critics each (was 41): LPAS, Maria Vasilyeva,
   Cornwall Museum, The Real Estate Fund and Bruno Simon's portfolio were re-shot and scored. The offset
   stays at +0.8. (#31)
+
+### Fixed
+
+- A hover target that leaves the page while it is being tried no longer fails the whole page with a
+  30 s timeout; it is skipped and listed under `hover.gone`. (#32)
 
 ## [0.3.0] - 2026-12-09
 
