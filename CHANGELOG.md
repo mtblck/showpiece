@@ -87,6 +87,9 @@ version with the date and bumps `plugin.json` to match.
 - `calibrate.mjs shoot --resume` no longer skips the sites a stopped run was in the middle of. A site whose
   desktop step had finished gets only its phone, the rest start over, and `--dry-run` now reads the manifest
   so it lists what is left. (#25)
+- `verify.mjs` now stops a score on a browser-not-supported wall and on a home page whose loader never
+  finished, and warns when the crawl found one screen and no other page (an enter, start or age gate looks
+  like that). Five award winners in the 2026 pool had been scored 3 to 5 on frames of a gate or loader. (#27)
 - `calibrate.mjs shoot --resume --redo` shoots again the sites an earlier run could not score, for a run that
   lost its connection part way. (#26)
 

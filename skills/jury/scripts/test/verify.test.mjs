@@ -46,6 +46,21 @@ test('a real site passes, and a flat frame is told from a heavy one', () => {
   assert.deepEqual(verify({ summary, home: home(), frames: { 'd-01-hero': real, 'm-01-hero': real } }), { ok: true, problems: [], warnings: [] });
 });
 
+test('a browser wall and a stuck loader are not scorable, and a lone screen is a warning', () => {
+  const run = (h, sum = summary) => verify({ summary: sum, home: h, frames: { 'd-01-hero': real } });
+  assert.match(run(home({ desktop: { title: 'Not Supported', h1: [] } })).problems.join(), /browser-not-supported wall/);
+  assert.match(run(home({ desktop: { title: 'Studio', h1: ['Your browser is not supported'] } })).problems.join(), /browser-not-supported wall/);
+  assert.equal(run(home({ desktop: { title: 'Formats not supported by print', h1: [] } })).ok, true);
+  assert.match(run(home({ errors: ['[desktop] loader still present after 8s'] })).problems.join(), /loader never finished/);
+  // A loader that only hung on the throttled phone leaves the desktop frames good.
+  assert.equal(run(home({ errors: ['[mobile] loader still present after 20s'] })).ok, true);
+  const gate = run(home({ desktop: { title: 'Planet', h1: [], height: 900 } }), [{ page: 'home' }, { page: '404' }]);
+  assert.equal(gate.ok, true);
+  assert.match(gate.warnings.join(), /one screen and no other page/);
+  assert.deepEqual(run(home({ desktop: { title: 'Planet', h1: [], height: 5200 } }), [{ page: 'home' }, { page: '404' }]).warnings, []);
+  assert.deepEqual(run(home({ desktop: { title: 'Planet', h1: [], height: 900 } })).warnings, []);
+});
+
 test('bot walls, login walls, error pages and blocked documents are named', () => {
   const why = (h, frames = { 'd-01-hero': real }) => verify({ summary, home: h, frames }).problems.join('; ');
   assert.match(why(home({ desktop: { title: 'Just a moment...', h1: [] } })), /bot challenge/);

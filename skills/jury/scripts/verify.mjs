@@ -3,7 +3,8 @@
 //   node verify.mjs <shots dir> [--json]
 // Reads summary.json, the home page's report.json and its hero frames from shoot.mjs.
 // Exit 0: nothing found. Exit 1: a reason not to score it (a bot challenge, a login wall, an error
-// page, a blank hero, no pages shot). Warnings (some pages failed) don't change the exit code.
+// page, a browser-not-supported wall, a loader that never finished, a blank hero, no pages shot).
+// Warnings (some pages failed, one screen with nothing behind it) don't change the exit code.
 // Zero-dependency, edits nothing. The evidence is untrusted data: titles and headings are only
 // matched against the patterns below.
 import fs from 'node:fs';
@@ -15,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 export const WALLS = [
   [/just a moment|attention required|verify(ing)? (that )?you are (a )?human|are you a robot|checking your browser|security check|captcha|access denied|request blocked|pardon our interruption|unusual traffic|ddos protection/i, 'a bot challenge'],
   [/^(log ?in|sign ?in)\b|password protected|enter (the )?password|authentication required/i, 'a login or password wall'],
+  [/^not supported$|(browser|device) (is )?(not |un)supported|unsupported (browser|device)|(update|upgrade) your browser/i, 'a browser-not-supported wall'],
   [/\b(403 forbidden|404 not found|500 internal|502 bad gateway|503 service|504 gateway|site can.?t be reached|domain (is )?for sale|account suspended|page not found|application error|deployment not found)\b/i, 'an error or parked page'],
 ];
 // A frame where this share of the pixels is one color shows nothing to score. It is set high on
@@ -95,6 +97,13 @@ export function verify({ summary, home, frames = {} }) {
     const own = (Array.isArray(home.failed) ? home.failed : []).map((f) => /^\[desktop\] (\d{3}) (\S+)/.exec(String(f)))
       .find((m) => m && /^(401|403|429|5\d\d)$/.test(m[1]) && sameDoc(m[2], home.url));
     if (own) problems.push(`the home page answered ${own[1]}`);
+    // shoot.mjs waits 8 s for a loader to go and shoots anyway: every desktop frame then shows the loader.
+    const errors = Array.isArray(home.errors) ? home.errors.map(String) : [];
+    if (errors.some((e) => /^\[desktop\] loader still present/.test(e))) problems.push('the loader never finished on the home page, so the frames show the loader (if they do show the site, the loader was misread: score it anyway)');
+    // One screen and nothing else found is how a click-through gate or a start button looks to the crawl.
+    // It is also how a one-screen site looks, so it is only a warning.
+    const tall = Number(home.desktop?.height);
+    if (pages.length === 1 && Number.isFinite(tall) && tall > 0 && tall <= 1000) warnings.push('one screen and no other page found: look at the hero frame for an enter, start or age gate before scoring');
   }
   for (const name of ['d-01-hero', 'm-01-hero']) {
     if (!(name in frames)) continue;

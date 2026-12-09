@@ -163,7 +163,7 @@ Neither file goes to the critic.
    `audit.mjs` into `.jury/calibration/<host>/`. Leave out `--only` to shoot every run in the file: two
    sites side by side (`--sites`, up to 4), then each site's throttled phone passes alone so their timings
    hold. `manifest.json` in the output folder records each site as shot, failed or unscorable (what
-   `verify.mjs` found: a bot wall, an error page, a blank hero), its seconds, and a hash of the capture
+   `verify.mjs` found: a bot wall, an error page, a stuck loader, a blank hero), its seconds, and a hash of the capture
    scripts and of the evidence. A failed site gets one more try; `--resume` skips what is already shot with
    the same scripts, so a batch that stops can be started again. Only score sites marked shot.
 3. Score it. `node $SKILL/scripts/calibrate.mjs critic --passes 3 --parallel 4 --apply` runs three fresh,
