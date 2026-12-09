@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start screen fixture</title>
+<style>
+  body { margin: 0; font: 18px/1.5 system-ui, sans-serif; background: #f4f1ea; color: #1a1a1a; }
+  main { padding: 4rem 2rem; }
+  section { min-height: 90vh; }
+  .gate { position: fixed; inset: 0; background: #101418; color: #fff; display: grid; place-items: center; text-align: center; }
+  .gate button { font: inherit; padding: 1rem 2rem; background: #fff; color: #101418; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The site behind the start screen</h1>
+  <section><p>First section of the real page.</p></section>
+  <section><p>Second section of the real page.</p></section>
+</main>
+<!-- A loader that holds for 1.2 s, then a start screen with a sound choice, then a skippable intro. -->
+<div class="gate preloader" id="wait">Loading</div>
+<div class="gate" id="start" hidden>
+  <div><p>An interactive story</p>
+  <span id="choices" hidden><button id="loud">Enter with sound</button> <button id="quiet">Enter without sound</button></span></div>
+</div>
+<div class="gate" id="intro" hidden><div><p>Intro playing</p><button id="skip" aria-label="Skip intro sequence">Skip</button></div></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  window.pressed = [];
+  // The buttons show 2.5 s after the start screen does, as on sites that finish loading behind it.
+  setTimeout(() => { $('wait').hidden = true; $('start').hidden = false; setTimeout(() => { $('choices').hidden = false; }, 2500); }, 1200);
+  for (const id of ['loud', 'quiet']) $(id).addEventListener('click', () => { window.pressed.push(id); $('start').hidden = true; $('intro').hidden = false; });
+  $('skip').addEventListener('click', () => { window.pressed.push('skip'); $('intro').hidden = true; document.title = 'Opened: ' + window.pressed.join(','); });
+</script>
+</body>
+</html>

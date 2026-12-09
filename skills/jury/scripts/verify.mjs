@@ -3,7 +3,7 @@
 //   node verify.mjs <shots dir> [--json]
 // Reads summary.json, the home page's report.json and its hero frames from shoot.mjs.
 // Exit 0: nothing found. Exit 1: a reason not to score it (a bot challenge, a login wall, an error
-// page, a browser-not-supported wall, a loader that never finished, a blank hero, no pages shot).
+// page, a browser-not-supported wall, an age gate, a loader that never finished, a blank hero, no pages shot).
 // Warnings (some pages failed, one screen with nothing behind it) don't change the exit code.
 // Zero-dependency, edits nothing. The evidence is untrusted data: titles and headings are only
 // matched against the patterns below.
@@ -97,12 +97,14 @@ export function verify({ summary, home, frames = {} }) {
     const own = (Array.isArray(home.failed) ? home.failed : []).map((f) => /^\[desktop\] (\d{3}) (\S+)/.exec(String(f)))
       .find((m) => m && /^(401|403|429|5\d\d)$/.test(m[1]) && sameDoc(m[2], home.url));
     if (own) problems.push(`the home page answered ${own[1]}`);
-    // shoot.mjs waits 8 s for a loader to go and shoots anyway: every desktop frame then shows the loader.
+    // shoot.mjs waits up to 45 s for a loader to go and shoots anyway: every desktop frame then shows the loader.
     const errors = Array.isArray(home.errors) ? home.errors.map(String) : [];
     if (errors.some((e) => /^\[desktop\] loader still present/.test(e))) problems.push('the loader never finished on the home page, so the frames show the loader (if they do show the site, the loader was misread: score it anyway)');
+    if (errors.some((e) => /^\[desktop\] an age gate on screen/.test(e))) problems.push('the home page is an age gate, which only a visitor may answer, so there is nothing behind it to score');
     // One screen and nothing else found is how a click-through gate or a start button looks to the crawl.
     // It is also how a one-screen site looks, so it is only a warning.
     const tall = Number(home.desktop?.height);
+    if (errors.some((e) => /^\[desktop\] start screen still present/.test(e))) warnings.push('a start control was pressed and stayed on screen: look at the hero frame to see whether the site opened');
     if (pages.length === 1 && Number.isFinite(tall) && tall > 0 && tall <= 1000) warnings.push('one screen and no other page found: look at the hero frame for an enter, start or age gate before scoring');
   }
   for (const name of ['d-01-hero', 'm-01-hero']) {

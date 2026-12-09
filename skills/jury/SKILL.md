@@ -108,6 +108,16 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
   `shots/summary.json` yourself: the script can't see a wall with an ordinary title. A bot challenge, a login wall, an error page, or a blank frame with
   errors in `report.json` means there is nothing to score: stop and tell the user. A cookie
   banner is not a reason to stop. Visitors see it too, so it counts.
+- **Start screens and loaders.** `shoot.mjs` waits a loading screen out (up to 45 s on desktop, 60 s on the
+  phone) and gets past a start screen the way a visitor does, by pressing its one control: "Enter", "Start",
+  "Skip intro", "Hold to explore", "Click anywhere", and the quiet choice when it offers sound on or off.
+  The screen is kept as `d-00-start` and `report.json` lists what was pressed under `desktop.starts`; say on
+  the card that the site opens on a start screen. It never fills a form, answers an age, consent or sign-in
+  screen, or passes a bot check: those are the user's to answer, so stop and tell them (`verify.mjs` names
+  an age gate). A "click anywhere to enable sound" prompt is pressed when it is the only way in; nothing
+  plays aloud in a headless browser. A start prompt painted inside a canvas can't be seen, so check the
+  hero frame. `--no-start` leaves start screens alone. On macOS it draws WebGL on the graphics card, because 3D sites can refuse
+  or stall on the software renderer (`desktop.renderer` says which drew it; `--software` turns it off).
 - Crawling is light: at most 40 HTML pages for the audit and 8 page types for screenshots.
   Don't raise those limits on a site the user doesn't own.
 

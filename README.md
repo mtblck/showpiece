@@ -115,8 +115,9 @@ Building and shooting need Xcode or the Android SDK on your Mac; the checker nee
 
 1. Build and run `app`'s templates and `shoot-app.mjs` (with `--motion` and `--flows`) on a Mac, then
    calibrate the app rubric on real apps.
-2. Get the capture past start screens, loaders and one-canvas sites, which the 2026 calibration showed the
-   critic sees least of, then re-score those sites (`calibrate.mjs shoot --resume --redo`, `calibrate.mjs critic`).
+2. Re-shoot and re-score the calibration sites that open on a start screen or a slow loader, now that
+   `shoot.mjs` gets past them (`calibrate.mjs shoot --only <host>`, `calibrate.mjs critic`). Still out of
+   reach: a start prompt painted inside a canvas, and sites the crawl sees as a single screen.
 
 ## Credits
 
