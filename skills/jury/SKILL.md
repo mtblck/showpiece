@@ -108,7 +108,7 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
   `shots/summary.json` yourself: the script can't see a wall with an ordinary title. A bot challenge, a login wall, an error page, or a blank frame with
   errors in `report.json` means there is nothing to score: stop and tell the user. A cookie
   banner is not a reason to stop. Visitors see it too, so it counts.
-- **Start screens and loaders.** `shoot.mjs` waits a loading screen out (up to 45 s on desktop, 60 s on the
+- **Start screens and loaders.** `shoot.mjs` waits a loading screen out (up to 45 s on desktop, 90 s on the
   phone) and gets past a start screen the way a visitor does, by pressing its one control: "Enter", "Start",
   "Skip intro", "Hold to explore", "Click anywhere", and the quiet choice when it offers sound on or off.
   The screen is kept as `d-00-start` and `report.json` lists what was pressed under `desktop.starts`; say on
