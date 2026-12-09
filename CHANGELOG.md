@@ -15,6 +15,9 @@ version with the date and bumps `plugin.json` to match.
   profile folder, never the email or organization) and runs nothing unless `--account <plan>` names it. It
   also stops asking once the account refuses a pass, such as at a spend limit. Existing commands need the
   new flag. (#30)
+- Jury calibration now rests on 46 sites scored by three critics each (was 41): LPAS, Maria Vasilyeva,
+  Cornwall Museum, The Real Estate Fund and Bruno Simon's portfolio were re-shot and scored. The offset
+  stays at +0.8. (#31)
 
 ## [0.3.0] - 2026-12-09
 

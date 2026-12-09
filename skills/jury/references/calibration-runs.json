@@ -2818,13 +2818,58 @@
       "model": "claude-opus-5-5"
     },
     {
-      "scripts": "showpiece",
       "site": "The Real Estate Fund - DD.NYC®",
       "url": "https://tref.digitaldesignnyc.co/",
       "award": "hm",
       "date": "2026-01-30",
+      "scored": "2026-12-09",
+      "scripts": "showpiece",
+      "pages": 8,
       "jury": null,
-      "source": "https://www.awwwards.com/sites/the-real-estate-fund-dd-nyc-r"
+      "source": "https://www.awwwards.com/sites/the-real-estate-fund-dd-nyc-r",
+      "critics": [
+        {
+          "overall": 6.1,
+          "design": 6,
+          "usability": 6,
+          "creativity": 6.5,
+          "content": 6,
+          "dev": {
+            "animations": 6,
+            "accessibility": 4,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.2,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6.5,
+          "content": 5,
+          "dev": {
+            "animations": 6,
+            "accessibility": 4,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.25,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6.5,
+          "content": 5.5,
+          "dev": {
+            "animations": 6,
+            "accessibility": 4,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
       "scripts": "showpiece",
@@ -2850,11 +2895,13 @@
       "source": "https://www.awwwards.com/sites/sleep-well-creative"
     },
     {
-      "scripts": "showpiece",
       "site": "Bruno's Portfolio",
       "url": "https://bruno-simon.com/",
       "award": "sotm",
       "date": "2026-01-21",
+      "scored": "2026-12-09",
+      "scripts": "showpiece",
+      "pages": 2,
       "jury": {
         "overall": 8.11,
         "design": 8.05,
@@ -2870,16 +2917,104 @@
           "markup": 6.8
         }
       },
-      "source": "https://www.awwwards.com/sites/brunos-portfolio"
+      "source": "https://www.awwwards.com/sites/brunos-portfolio",
+      "critics": [
+        {
+          "overall": 6.4,
+          "design": 7,
+          "usability": 5.5,
+          "creativity": 7,
+          "content": 5.5,
+          "dev": {
+            "animations": 5,
+            "accessibility": 2.5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.4,
+          "design": 7,
+          "usability": 5.5,
+          "creativity": 7,
+          "content": 5.5,
+          "dev": {
+            "animations": 5,
+            "accessibility": 2.5,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.2,
+          "design": 6.5,
+          "usability": 5.5,
+          "creativity": 7,
+          "content": 5.5,
+          "dev": {
+            "animations": 5.5,
+            "accessibility": 2.5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
-      "scripts": "showpiece",
       "site": "Cornwall Museum & Art Gallery",
       "url": "https://cornwallmuseum.org/",
       "award": "none",
       "date": "2026-01-07",
+      "scored": "2026-12-09",
+      "scripts": "showpiece",
+      "pages": 9,
       "jury": null,
-      "source": "https://www.awwwards.com/sites/cornwall-museum-art-gallery"
+      "source": "https://www.awwwards.com/sites/cornwall-museum-art-gallery",
+      "critics": [
+        {
+          "overall": 6.3,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6,
+          "content": 7,
+          "dev": {
+            "animations": 5,
+            "accessibility": 3.5,
+            "responsive": 4.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.3,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6,
+          "content": 7,
+          "dev": {
+            "animations": 5.5,
+            "accessibility": 3.5,
+            "responsive": 4.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.3,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6,
+          "content": 7,
+          "dev": {
+            "animations": 6,
+            "accessibility": 3,
+            "responsive": 4
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
       "site": "LPAS architecture studio",
@@ -2920,6 +3055,73 @@
       }
     },
     {
+      "site": "LPAS architecture studio",
+      "url": "https://lpas.com",
+      "award": "sotd",
+      "date": "2026-10-10",
+      "scored": "2026-12-09",
+      "scripts": "showpiece",
+      "pages": 9,
+      "jury": {
+        "overall": 7.24,
+        "design": 7.19,
+        "usability": 7.19,
+        "creativity": 7.31,
+        "content": 7.5,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 8,
+          "accessibility": 7,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 7.2
+        }
+      },
+      "critics": [
+        {
+          "overall": 6.35,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6.5,
+          "content": 6.5,
+          "dev": {
+            "animations": 6.5,
+            "accessibility": 4,
+            "responsive": 6.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.3,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6.5,
+          "content": 6,
+          "dev": {
+            "animations": 6,
+            "accessibility": 3,
+            "responsive": 5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.35,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 6.5,
+          "content": 6.5,
+          "dev": {
+            "animations": 6,
+            "accessibility": 4,
+            "responsive": 5
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
+    },
+    {
       "site": "Maria Vasilyeva portfolio",
       "url": "https://mariavasilyeva.com",
       "award": "sotd",
@@ -2956,6 +3158,73 @@
           "markup": 6.5
         }
       }
+    },
+    {
+      "site": "Maria Vasilyeva portfolio",
+      "url": "https://mariavasilyeva.com",
+      "award": "sotd",
+      "date": "2026-10-09",
+      "scored": "2026-12-09",
+      "scripts": "showpiece",
+      "pages": 5,
+      "jury": {
+        "overall": 7.28,
+        "design": 7.31,
+        "usability": 7.02,
+        "creativity": 7.56,
+        "content": 7.33,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 8,
+          "accessibility": 6.4,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 7
+        }
+      },
+      "critics": [
+        {
+          "overall": 6.65,
+          "design": 7,
+          "usability": 6,
+          "creativity": 7,
+          "content": 6.5,
+          "dev": {
+            "animations": 7,
+            "accessibility": 4,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.65,
+          "design": 7,
+          "usability": 6,
+          "creativity": 7,
+          "content": 6.5,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.25,
+          "design": 6.5,
+          "usability": 5.5,
+          "creativity": 7,
+          "content": 6,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     }
   ]
 }
