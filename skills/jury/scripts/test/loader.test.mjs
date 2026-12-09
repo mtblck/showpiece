@@ -49,6 +49,18 @@ test('finds loaders by id, name or readout, and leaves look-alikes alone', { ski
     assert.ok(await scan(), 'still showing without its readout')
     await page.evaluate(() => { document.querySelector('.intro').style.transform = 'translateY(-100%)' })
     assert.equal(await scan(), null, 'moved off screen counts as gone')
+    // Some sites keep the loader element and turn it into the first screen: over once it stops taking
+    // clicks or says it has loaded.
+    await page.setContent(overlay('class="splash"'))
+    assert.ok(await scan(true))
+    await page.evaluate(() => { document.querySelector('.splash').style.pointerEvents = 'none' })
+    assert.equal(await scan(), null, 'no longer takes clicks')
+    await page.setContent(overlay('class="splash"'))
+    assert.ok(await scan(true))
+    await page.evaluate(() => { document.querySelector('.splash').classList.add('is-loaded') })
+    assert.equal(await scan(), null, 'says it has loaded')
+    await page.setContent(overlay('class="veil"', 'Loading the website, please wait'))
+    assert.equal((await scan()).how, 'overlay that says loading')
   } finally {
     await browser.close()
   }

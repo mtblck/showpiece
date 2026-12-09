@@ -39,15 +39,20 @@ export const gateScan = () => {
   };
   const label = (e) => (e.innerText || e.getAttribute('aria-label') || e.value || '').replace(/[^\p{L}\p{N}'+ ]+/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   const fields = 'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]), textarea, select';
-  // An overlay that covers the viewport: fixed or absolute, shown, at least 90% of the screen.
-  const overlays = [];
-  for (const e of document.body.querySelectorAll(':scope > *, :scope > * > *, :scope > * > * > *')) {
-    const pos = getComputedStyle(e).position;
-    if ((pos === 'fixed' || pos === 'absolute') && shown(e) && box(e).share >= 0.9) overlays.push(e);
-  }
+  // The overlay a control sits in: an ancestor (or the control itself) that is fixed or absolute, covers
+  // at least 90% of the viewport and holds little text. A start screen says a line or two; a wrapper
+  // that holds the whole page (smooth-scroll sites use one) says far more, and is not an overlay.
+  const overlayOf = (e) => {
+    for (let n = e; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
+      const pos = getComputedStyle(n).position;
+      if ((pos === 'fixed' || pos === 'absolute') && box(n).share >= 0.9 && (n.innerText || '').trim().length <= 600) return n;
+    }
+    return null;
+  };
   const root = document.scrollingElement || document.documentElement;
-  const oneScreen = root.scrollHeight <= innerHeight + 4;
-  if (!overlays.length && !oneScreen) return null;
+  const locked = (e) => /hidden|clip/.test(getComputedStyle(e).overflowY);
+  // One screen: the page cannot scroll, because it is no taller than the window or scrolling is switched off.
+  const oneScreen = root.scrollHeight <= innerHeight + 4 || locked(document.documentElement) || locked(document.body);
   const found = [];
   const seen = new Set();
   const clickable = 'button, a[href], [role="button"], input[type="button"]';
@@ -65,7 +70,7 @@ export const gateScan = () => {
     const form = e.closest('form');
     if (form && (form.querySelector(fields) || e.type === 'submit')) return;
     if (e.type === 'submit' && e.tagName === 'INPUT') return;
-    const over = overlays.filter((o) => o.contains(e)).pop() || null;
+    const over = overlayOf(e);
     const inOverlay = !!over;
     // An age or date-of-birth screen is the visitor's own answer to give, whatever its button says.
     if (AGE.test(((over || document.body).innerText || '').slice(0, 2000))) return;
@@ -76,8 +81,8 @@ export const gateScan = () => {
         let u = null;
         try { u = new URL(href, location.href); } catch { return; }
         if (!/^https?:$/.test(u.protocol) || u.origin !== location.origin) return;
-        // A link to another page is navigation the crawl already follows, unless it is the start screen's own.
-        if (!inOverlay && (u.pathname !== location.pathname || u.search !== location.search)) return;
+        // A link to another page is navigation, which the crawl already follows.
+        if (u.pathname !== location.pathname || u.search !== location.search) return;
       }
     }
     if (!inOverlay && !oneScreen) return;
@@ -111,4 +116,41 @@ export const gateScan = () => {
   if (!pick) return null;
   const { how, el, text, x, y, hold } = pick;
   return { how, el, text, x, y, hold };
+};
+
+// True while the page still looks like a start screen with nothing to press yet: a shown overlay over
+// at least 90% of the window that takes clicks and holds little text, or a page that cannot scroll and
+// says little. shoot.mjs keeps looking for the control while this holds. Self-contained.
+export const gatePending = () => {
+  if (!document.body) return false;
+  const root = document.scrollingElement || document.documentElement;
+  const text = (document.body.innerText || '').trim();
+  if (root.scrollHeight <= innerHeight + 4 && text.length <= 600) return true;
+  for (const e of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(e);
+    if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05 || cs.pointerEvents === 'none') continue;
+    const r = e.getBoundingClientRect();
+    if (r.left > 0 || r.top > 0 || r.right < innerWidth || r.bottom < innerHeight) continue;
+    const t = (e.innerText || '').trim();
+    if (t.length > 0 && t.length <= 600) return true;
+  }
+  return false;
+};
+
+// A screen only a person may answer, which the capture leaves alone: returns 'an age gate' when the
+// page says little and asks for the visitor's age or date of birth, else null. Self-contained.
+export const wallScan = () => {
+  if (!document.body) return null;
+  const AGE = /legal (?:drinking )?age|of legal|years? (?:of age|old)|(?:over|above|at least) (?:18|19|20|21)|\b(?:18|21)\s?\+|date of birth|birth ?(?:day|date)|are you (?:18|21)/i;
+  const seen = [];
+  for (const e of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(e);
+    if ((cs.position !== 'fixed' && cs.position !== 'absolute') || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
+    const r = e.getBoundingClientRect();
+    if (r.left > 0 || r.top > 0 || r.right < innerWidth || r.bottom < innerHeight) continue;
+    seen.push((e.innerText || '').trim());
+  }
+  const root = document.scrollingElement || document.documentElement;
+  if (root.scrollHeight <= innerHeight + 4) seen.push((document.body.innerText || '').trim());
+  return seen.some((t) => t.length > 0 && t.length <= 600 && AGE.test(t)) ? 'an age gate' : null;
 };

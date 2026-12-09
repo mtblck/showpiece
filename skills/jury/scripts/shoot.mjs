@@ -37,7 +37,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { launch } from './browser.mjs';
 import { loaderScan } from './loader.mjs';
-import { gateScan } from './gate.mjs';
+import { gateScan, gatePending, wallScan } from './gate.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages', '--phase'];
@@ -153,7 +153,12 @@ async function ready(page, base, max, memo, onStart = null) {
     }
     seen = gate;
     const waited = Date.now() - t0;
-    if (loader === null && !gate && (waited >= 1500 || !look)) break;
+    if (loader === null && !gate) {
+      // Nothing to press yet. A page that still looks like a start screen (an overlay over the whole
+      // window, or a page that cannot scroll) gets up to 20 s for its control to show; others 1.5 s.
+      const pending = look && waited < 20000 && (await page.evaluate(`(${gatePending})()`).catch(() => false));
+      if (!pending && (waited >= 1500 || !look)) break;
+    }
     if (loader !== null && waited >= limit()) { loaderOver = false; break; }
     if (loader === null && gate && waited >= max) break;
     await page.waitForTimeout(gate ? 600 : 300);
@@ -458,15 +463,18 @@ async function hover(page, save) {
 
   const results = [];
   const covered = [];
-  for (const t of targets) {
+  // A target can leave the page while it is being tried (an app that re-renders, an intro that ends):
+  // that target is skipped, it does not fail the page.
+  const one = async (t) => {
     const loc = page.locator(`[data-qa-hover="${t.i}"]`);
+    if (!(await loc.count())) throw new Error('gone');
     await loc.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(900);
     const box = await loc.boundingBox();
-    if (!box || box.y + box.height < 0 || box.y > 900) continue;
+    if (!box || box.y + box.height < 0 || box.y > 900) return;
     const at = { x: box.x + box.width * 0.35, y: box.y + box.height * 0.4 };
     const hit = await loc.evaluate((e, { x, y }) => { const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)); }, at);
-    if (!hit) { covered.push(t.label); continue; }
+    if (!hit) { covered.push(t.label); return; }
     const away = box.x > 720 ? { x: 2, y: 450 } : { x: 1438, y: 450 };
     await page.mouse.move(away.x, away.y);
     await page.waitForTimeout(600);
@@ -499,6 +507,10 @@ async function hover(page, save) {
     save(`${n}-rest`, rest2);
     save(`${n}-hover`, hovered);
     results.push({ shot: n, label: t.label, interactive: t.interactive, primary: t.primary, react, changed });
+  };
+  const gone = [];
+  for (const t of targets) {
+    try { await one(t); } catch { gone.push(t.label); }
   }
   await scratch.close();
   const cursorFollower = await page.evaluate(() => !!document.querySelector('#cursor.is-ready'));
@@ -507,6 +519,7 @@ async function hover(page, save) {
     noHoverChange: results.filter((r) => r.interactive && r.react === 'none').map((r) => `${r.shot} ${r.label}`),
     colorOnly: results.filter((r) => r.primary && r.react === 'color').map((r) => `${r.shot} ${r.label}`),
     covered,
+    gone,
     cursorFollower,
     idleMotion: !!idleAt,
     idleAt,
@@ -624,6 +637,9 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     if (!got.loaderOver) report.errors.push('[desktop] loader still present after 45s');
     report.desktop.starts = got.starts;
     for (const st of got.starts) if (!st.passed) report.errors.push(`[desktop] start screen still present after pressing "${st.text}"`);
+    // A screen only a person may answer (an age or date-of-birth check): shot as it is, and said so.
+    const wall = await page.evaluate(`(${wallScan})()`).catch(() => null);
+    if (wall) report.errors.push(`[desktop] ${wall} on screen: it is the visitor's to answer, so nothing behind it was shot`);
     const readyAt = Date.now();
     report.desktop.loaderMs = loader ? readyAt - t0 : null;
     report.desktop.settledMs = (await settle(page, t0, 1600, 8000)).settledMs;

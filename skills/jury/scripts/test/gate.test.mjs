@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gateScan } from '../gate.mjs'
+import { gateScan, gatePending, wallScan } from '../gate.mjs'
 import { serve } from '../serve.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -38,6 +38,12 @@ test('finds the one start control and leaves everything a person must answer alo
     [flat('<canvas style="width:100vw;height:100vh"></canvas><button style="position:absolute;top:50%;left:50%">Start</button>'), 'start'],
     // Not gated: an ordinary page keeps its links and buttons.
     [`<body style="margin:0">${page200}<button>Start</button><a href="/work/">Explore</a></body>`, null],
+    // A fixed wrapper that holds the whole page is not a start screen.
+    [`<body style="margin:0;height:300vh"><div style="position:fixed;inset:0"><h1>Studio</h1><p>${'Long page copy. '.repeat(60)}</p><button>Explore</button></div></body>`, null],
+    // A start screen nested deep inside the page's markup still counts.
+    [`<body style="margin:0">${page200}<div><div><div><div><div style="position:fixed;inset:0;background:#111"><button>START</button></div></div></div></div></div></body>`, 'start'],
+    // Scrolling switched off while the start screen is up.
+    [`<body style="margin:0;overflow:hidden">${page200}<button style="position:absolute;top:40vh;left:45vw">Start</button></body>`, 'start'],
     // One screen, no overlay: only the plainest wording, and never a link to another page.
     [flat('<button>Explore</button><button>Play</button>'), null],
     [flat('<a href="/start/">Start</a>'), null],
@@ -66,6 +72,18 @@ test('finds the one start control and leaves everything a person must answer alo
     await page.setContent(over('<p>Click anywhere to begin</p>'))
     const any = await page.evaluate(`(${gateScan})()`)
     assert.deepEqual([any.x, any.y], [640, 400])
+    // Still a start screen with nothing to press yet, against an ordinary page.
+    const pending = async (html) => { await page.setContent(html); return page.evaluate(`(${gatePending})()`) }
+    assert.equal(await pending(over('<p>Preparing the experience</p>')), true)
+    assert.equal(await pending(flat('<canvas style="width:100vw;height:100vh"></canvas>')), true)
+    assert.equal(await pending(`<body style="margin:0">${page200}<header style="position:fixed;top:0;left:0;right:0;height:60px">Menu</header></body>`), false)
+    assert.equal(await pending(`<body style="margin:0">${page200}<div style="position:fixed;inset:0;pointer-events:none">grain</div></body>`), false)
+    // An age gate is named, never pressed.
+    const wall = async (html) => { await page.setContent(html); return page.evaluate(`(${wallScan})()`) }
+    assert.equal(await wall(over('<p>ARE YOU OF LEGAL AGE?</p><button>Yes</button><button>No</button>')), 'an age gate')
+    assert.equal(await wall(flat('<p>Please enter your date of birth</p><button>Enter</button>')), 'an age gate')
+    assert.equal(await wall(over('<button>Enter</button>')), null)
+    assert.equal(await wall(`<body style="margin:0">${page200}<p>Founded 21 years ago, of legal age now.</p></body>`), null)
   } finally {
     await browser.close()
   }

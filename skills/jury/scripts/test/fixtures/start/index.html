@@ -23,13 +23,14 @@
 <div class="gate preloader" id="wait">Loading</div>
 <div class="gate" id="start" hidden>
   <div><p>An interactive story</p>
-  <button id="loud">Enter with sound</button> <button id="quiet">Enter without sound</button></div>
+  <span id="choices" hidden><button id="loud">Enter with sound</button> <button id="quiet">Enter without sound</button></span></div>
 </div>
 <div class="gate" id="intro" hidden><div><p>Intro playing</p><button id="skip" aria-label="Skip intro sequence">Skip</button></div></div>
 <script>
   const $ = (id) => document.getElementById(id);
   window.pressed = [];
-  setTimeout(() => { $('wait').hidden = true; $('start').hidden = false; }, 1200);
+  // The buttons show 2.5 s after the start screen does, as on sites that finish loading behind it.
+  setTimeout(() => { $('wait').hidden = true; $('start').hidden = false; setTimeout(() => { $('choices').hidden = false; }, 2500); }, 1200);
   for (const id of ['loud', 'quiet']) $(id).addEventListener('click', () => { window.pressed.push(id); $('start').hidden = true; $('intro').hidden = false; });
   $('skip').addEventListener('click', () => { window.pressed.push('skip'); $('intro').hidden = true; document.title = 'Opened: ' + window.pressed.join(','); });
 </script>
