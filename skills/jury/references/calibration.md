@@ -164,7 +164,7 @@ Numbers are from the block above (22 winners with jury scores, 19 controls, thre
   every site misses by 0.22. On the 19 multi-screen winners the critic and the jury correlate at 0.37.
 - **It tells winners from the rest only a little.** Mean critic overall: Sites of the Day 6.79, Sites of
   the Month 6.57 (6.82 without the three one-screen sites), Honorable Mentions 6.66, unawarded nominees
-  6.49. A winner outscores a control in 253 of 418 pairs, with 25 ties (64%).
+  6.49. A winner outscores a control outright in 253 of 418 pairs (61%), and ties in 25.
 - **Old captures widen the gap.** 0.43 on the 7 sites scored within 35 days of their award, 0.97 on the 15
   scored later. Sites change after they win, so calibrate on recent awards.
 - **What the critic is shown decides the worst misses.** The six sites left out and the three one-screen
