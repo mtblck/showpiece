@@ -50,12 +50,13 @@ particular should shrink: re-score these sites before trusting the offset on a n
 
 ## The 2026 pool (picked Dec 8 2026, not yet scored)
 
-`calibration-runs.json` now also holds 59 sites from 2026 that wait for a capture and a critic, picked from
+`calibration-runs.json` now also holds 58 sites from 2026 that wait for a capture and a critic, picked from
 awwwards.com on Dec 8 2026 by reading every 2026 Site of the Day page (341 of them, Jan 1 to Dec 8):
 
-- **35 with jury scores:** the 11 Sites of the Month awarded so far (January to November), and for each
+- **34 with jury scores:** the 11 Sites of the Month awarded so far (January to November), and for each
   month, December's first week included, the Site of the Day with the highest jury overall and the one with
-  the lowest.
+  the lowest. One of April's two was dropped on Dec 8 2026 (fresque.ruinart.com): its page is a form to
+  fill out before the site opens, so there is nothing to shoot.
 - **24 controls with no jury scores:** 12 Honorable Mentions and 12 nominees that got no award, one from
   each month where the listings reached one. A nominee from the last few weeks can still be awarded: run
   `calibrate.mjs add` on its `source` again before the report, and its award updates.

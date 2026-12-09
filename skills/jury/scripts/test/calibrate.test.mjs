@@ -178,6 +178,10 @@ test('a batch shoots desktops side by side, phones alone, and keeps a manifest',
   const again = [];
   await runBatch({ runs, out, resume: true, exec: fakeExec(again), log: () => {} });
   assert.deepEqual(again, []);
+  // --redo with --resume shoots again what could not be scored, and nothing else.
+  await runBatch({ runs, out, resume: true, redo: true, exec: fakeExec(again), log: () => {} });
+  assert.deepEqual(again, ['desktop c.example', 'audit c.example', 'phone c.example']);
+  again.length = 0;
   await runBatch({ runs: runs.slice(0, 1), out, exec: fakeExec(again), log: () => {} });
   assert.deepEqual(again, ['desktop a.example', 'audit a.example', 'phone a.example']);
   // The evidence hash follows the reports, not the folder's dotfiles.

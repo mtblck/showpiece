@@ -33,7 +33,7 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/jury/scripts/shoot.mjs <url> [--crawl | --quick] [--nav] [--full] [--parallel n] [--pages a,b]` (Playwright) ·
 `node skills/jury/scripts/diff.mjs <shots dir> | <before> <after> [--no-images]` ·
 `node skills/jury/scripts/score.mjs <shots dir> [--critic <n | critic.json>] [--write scores.json]` ·
-`node skills/jury/scripts/calibrate.mjs report [--write] | add <awwwards site page> | shoot [--only host] [--sites n] [--resume] [--dry-run] | critic [--passes n] [--parallel n] [--pack] [--apply]` ·
+`node skills/jury/scripts/calibrate.mjs report [--write] | add <awwwards site page> | shoot [--only host] [--sites n] [--resume] [--redo] [--dry-run] | critic [--passes n] [--parallel n] [--pack] [--apply]` ·
 `node skills/jury/scripts/verify.mjs <shots dir>` ·
 `node skills/jury/scripts/dev.mjs <shots dir> <audit.txt>` · `node skills/jury/scripts/pack.mjs <shots dir> [--audit audit.txt] [--plan]` (Playwright) ·
 `node skills/media/scripts/render.mjs <scene.html> [--mp4 | --preset <name>]` · `node skills/media/scripts/conform.mjs <recording>` ·

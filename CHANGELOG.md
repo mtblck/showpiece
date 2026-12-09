@@ -54,9 +54,9 @@ version with the date and bumps `plugin.json` to match.
 - `shoot.mjs --phase desktop|phone` splits a crawl so several sites can share a machine without skewing the
   phone timings. (#17)
 
-- The calibration runs file holds a 2026 pool of 59 more sites waiting to be scored: 35 Sites of the Month
+- The calibration runs file holds a 2026 pool of 58 more sites waiting to be scored: 34 Sites of the Month
   and Day spanning the jury's whole range (7.17 to 8.11), and 24 Honorable Mentions and unawarded nominees
-  as controls. Jury estimates don't change until they are scored. (#21)
+  as controls. Jury estimates don't change until they are scored. (#21, #26)
 - `calibrate.mjs add <awwwards site page>` reads an award page and writes the site, its live URL, award,
   date and jury scores into the runs file, so nothing is typed by hand. A run can now wait in the file
   without a critic score. (#20)
@@ -87,6 +87,8 @@ version with the date and bumps `plugin.json` to match.
 - `calibrate.mjs shoot --resume` no longer skips the sites a stopped run was in the middle of. A site whose
   desktop step had finished gets only its phone, the rest start over, and `--dry-run` now reads the manifest
   so it lists what is left. (#25)
+- `calibrate.mjs shoot --resume --redo` shoots again the sites an earlier run could not score, for a run that
+  lost its connection part way. (#26)
 
 ## [0.2.0] - 2026-12-07
 

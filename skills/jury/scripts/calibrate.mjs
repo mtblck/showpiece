@@ -6,7 +6,7 @@
 //     between <!-- calibrate:start --> and <!-- calibrate:end --> in calibration.md (default: the
 //     one next to the runs file). Nothing else in that file is touched.
 //   node calibrate.mjs shoot [runs.json] [--only <host>] [--out .jury/calibration] [--sites 2] [--resume]
-//                           [--limit 20] [--quick] [--dry-run]
+//                           [--redo] [--limit 20] [--quick] [--dry-run]
 //     Shoots every run's url into <out>/<host>/shots and audits it into <out>/<host>/audit.txt, --sites
 //     at a time. The throttled phone passes then run one site at a time with nothing else going, so
 //     their timings hold. <out>/manifest.json keeps one entry per site: its state (shot, failed or
@@ -15,6 +15,8 @@
 //     left part way gets only its phone when its desktop step had finished, or starts over; a site
 //     that failed gets one more try in the same run; --limit is the minutes a site may take per step
 //     (20), not a number of sites. --dry-run reads the manifest, so with --resume it lists what is left.
+//     --resume --redo also shoots again the sites an earlier run could not score, for a run that lost
+//     its connection part way.
 //     Scoring stays with the skill: one fresh, blind critic per site, never shown the runs file or
 //     calibration.md.
 //   node calibrate.mjs critic [runs.json] [--out .jury/calibration] [--passes 3] [--parallel 4] [--pack]
@@ -285,7 +287,7 @@ const lastLine = (t) => String(t || '').trim().split('\n').pop().slice(0, 200);
 
 // Shoots the runs into <out>/<host>/, a few sites side by side, then every throttled phone alone.
 // `exec(args, { limitMs, capture })` runs a script and resolves to { status, stdout, stderr }; tests pass their own.
-export async function runBatch({ runs, out, sites = 2, resume = false, quick = false, dryRun = false, limitMs = 20 * 60000, exec = run, log = console.log, scripts = here }) {
+export async function runBatch({ runs, out, sites = 2, resume = false, redo = false, quick = false, dryRun = false, limitMs = 20 * 60000, exec = run, log = console.log, scripts = here }) {
   const manifestPath = path.join(out, 'manifest.json');
   let manifest = { sites: {} };
   if (!dryRun) fs.mkdirSync(out, { recursive: true });
@@ -303,7 +305,7 @@ export async function runBatch({ runs, out, sites = 2, resume = false, quick = f
     seen.add(host);
     const was = manifest.sites[host];
     const same = resume && was && was.scripts === hash;
-    if (same && (was.state === 'shot' || was.state === 'unscorable')) { log(`${r.site}: already ${was.state === 'shot' ? 'shot' : 'tried (not scorable)'} with these scripts, skipped`); continue; }
+    if (same && (was.state === 'shot' || (was.state === 'unscorable' && !redo))) { log(`${r.site}: already ${was.state === 'shot' ? 'shot' : 'tried (not scorable)'} with these scripts, skipped`); continue; }
     // A run that was stopped part way leaves its sites at "shooting". One whose desktop step and audit
     // finished only needs its phone; the rest start over.
     const phoneOnly = Boolean(same && was.state === 'shooting' && Number.isFinite(was.desktopSeconds) && fs.existsSync(path.join(out, host, 'shots', 'summary.json')));
@@ -562,7 +564,7 @@ function cli() {
 
   if (!['report', 'shoot', 'critic', 'add'].includes(cmd) || (cmd === 'add' && !target)) {
     console.error('usage: node calibrate.mjs report [runs.json] [--write [calibration.md]] [--include-original] [--json]\n' +
-      '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--limit min] [--quick] [--dry-run]\n' +
+      '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--redo] [--limit min] [--quick] [--dry-run]\n' +
       '       node calibrate.mjs add <awwwards site page url | saved page.html> [runs.json] [--award sotm]\n' +
       '       node calibrate.mjs critic [runs.json] [--only <host>] [--out dir] [--passes n] [--parallel n] [--pack] [--model id] [--apply] [--dry-run]');
     process.exit(1);
@@ -633,7 +635,7 @@ function cli() {
   if (!runs.length) { console.error(only ? `No run for ${only}.` : 'No runs.'); process.exit(1); }
   const sites = Math.max(1, Math.min(4, parseInt(value('--sites', '2'), 10) || 1));
   const limit = Math.max(1, parseInt(value('--limit', '20'), 10) || 20);
-  runBatch({ runs, out, sites, resume: flag('--resume'), quick: flag('--quick'), dryRun: flag('--dry-run'), limitMs: limit * 60000 }).then((m) => {
+  runBatch({ runs, out, sites, resume: flag('--resume'), redo: flag('--redo'), quick: flag('--quick'), dryRun: flag('--dry-run'), limitMs: limit * 60000 }).then((m) => {
     if (flag('--dry-run')) return;
     const all = Object.values(m.sites);
     const n = (st) => all.filter((x) => x.state === st).length;
