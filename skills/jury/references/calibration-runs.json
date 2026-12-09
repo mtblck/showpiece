@@ -818,29 +818,6 @@
     },
     {
       "scripts": "showpiece",
-      "site": "Ruinart - Digital fresco",
-      "url": "https://fresque.ruinart.com/",
-      "award": "sotd",
-      "date": "2026-04-21",
-      "jury": {
-        "overall": 7.32,
-        "design": 7.51,
-        "usability": 6.67,
-        "creativity": 7.71,
-        "content": 7.68,
-        "dev": {
-          "semantics": 6.8,
-          "animations": 7.8,
-          "accessibility": 6.2,
-          "wpo": 7.4,
-          "responsive": 7,
-          "markup": 6.8
-        }
-      },
-      "source": "https://www.awwwards.com/sites/ruinart-digital-fresco"
-    },
-    {
-      "scripts": "showpiece",
       "site": "Shader Development Studio",
       "url": "https://www.shader.se/",
       "award": "sotd",
