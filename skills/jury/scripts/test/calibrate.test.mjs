@@ -83,7 +83,7 @@ test('CLI: report --write, shoot --dry-run, and a bad file', () => {
 test('the shipped runs file is valid and gives the documented offset', () => {
   const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
   assert.deepEqual(validate(shipped), []);
-  assert.equal(compute(shipped).estimateOffset, 1);
+  assert.equal(compute(shipped).estimateOffset, 0.8);
 });
 
 test('several critic passes: the median per category, the swing, and bad passes named', () => {
@@ -129,7 +129,13 @@ test('the report says so when the estimate does no better than the mean jury sco
   const r = compute(shipped);
   assert.ok(r.error.offset > r.error.mean);
   assert.match(markdown(r), /says little about where a winner falls among winners/);
-  assert.equal(r.ranking.pairs, 3);
+  // A line that beats the flat offset but not the yardstick is not used.
+  assert.ok(r.error.line < r.error.offset && r.error.line >= r.error.mean);
+  assert.equal(r.method, 'offset');
+  assert.ok(r.ranking.pairs > 500, 'the 2026 pool gives hundreds of pairs');
+  // The card lists the ten widest inversions, not all of them.
+  assert.ok(r.warnings.length > 100);
+  assert.equal(markdown(r).split('\n').filter((l) => /from the critic, above/.test(l)).length, 10);
 });
 
 // A 2 x 2 PNG in two colors, so the evidence check sees a frame with something on it.

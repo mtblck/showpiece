@@ -155,7 +155,7 @@ Estimate, not affiliated with Awwwards. <Independent critic | Self-score>, from 
 
 **The idea, as the critic read it:** one sentence
 **Critic overall: 6.2** (0.4 Design + 0.3 Usability + 0.2 Creativity + 0.1 Content, on the critic's strict scale)
-**Jury estimate: about 7.2** (the first line `score.mjs` prints)
+**Jury estimate: about 7.0** (the first line `score.mjs` prints)
 **Phone visitor: 8.5 / 10** (the second line: measured, not judged, and not an Awwwards number)
 **Band, from the estimate:** below Honorable Mention (under 6.5) | Honorable Mention range (6.5 to 7.1) | Site of the Day range (7.2 and up)
 
@@ -190,7 +190,7 @@ The critic scores in half points, so the card's criteria can read 6.5. `score.mj
 estimate was off on calibration sites left out of the fit; keep that on the card.
 
 `score.mjs` takes the offset from `references/calibration-runs.json`, the same runs as the "Measured
-offsets" block in `references/calibration.md` (the 1.0 above is the offset when this was written). Follow
+offsets" block in `references/calibration.md` (0.8 when this was written, from 22 award winners scored on Dec 9 2026). Follow
 that file's rules: the critic's own numbers stay as scored, and
 the developer areas get no jury estimate.
 

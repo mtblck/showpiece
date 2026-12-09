@@ -73,6 +73,11 @@ version with the date and bumps `plugin.json` to match.
 - `check-design.mjs` now fails a project without wireframes, a Carries row with no wireframe, a frame with no
   family or carrier, a web section with no phone composition, and a layout family used twice on one page.
   Existing projects need `design/wireframes.html` to pass. (#22)
+- The jury estimate is now the critic plus 0.8 (it was 1.0), measured on 22 award winners from 2026 scored by
+  three blind critics each, with 19 Honorable Mentions and unawarded nominees as controls. The notes say
+  plainly what it can't do yet: among winners it predicts no better than the average jury score. A line per
+  category now replaces the flat offset only if it beats that average too. (#28)
+- The calibration report lists the ten widest ranking inversions instead of every one. (#28)
 - The critic scores Usability from the desktop and the phone layouts. The throttled phone's timings count
   once, in WPO and the phone visitor score, so Usability on new cards will read higher on slow sites than on
   cards from 0.2.0. The critic no longer scores the three measured developer areas. (#18)
