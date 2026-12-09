@@ -19,19 +19,19 @@
   <section><p>First section of the real page.</p></section>
   <section><p>Second section of the real page.</p></section>
 </main>
-<!-- A loader that holds for 1.2 s, then a start screen with a sound choice, then a skippable intro. -->
+<!-- A loader that holds for 1.2 s, then a start screen with a sound choice, then an intro whose Skip button shows 3 s in. -->
 <div class="gate preloader" id="wait">Loading</div>
 <div class="gate" id="start" hidden>
   <div><p>An interactive story</p>
   <span id="choices" hidden><button id="loud">Enter with sound</button> <button id="quiet">Enter without sound</button></span></div>
 </div>
-<div class="gate" id="intro" hidden><div><p>Intro playing</p><button id="skip" aria-label="Skip intro sequence">Skip</button></div></div>
+<div class="gate" id="intro" hidden><div><p>Intro playing</p><button id="skip" aria-label="Skip intro sequence" hidden>Skip</button></div></div>
 <script>
   const $ = (id) => document.getElementById(id);
   window.pressed = [];
   // The buttons show 2.5 s after the start screen does, as on sites that finish loading behind it.
   setTimeout(() => { $('wait').hidden = true; $('start').hidden = false; setTimeout(() => { $('choices').hidden = false; }, 2500); }, 1200);
-  for (const id of ['loud', 'quiet']) $(id).addEventListener('click', () => { window.pressed.push(id); $('start').hidden = true; $('intro').hidden = false; });
+  for (const id of ['loud', 'quiet']) $(id).addEventListener('click', () => { window.pressed.push(id); $('start').hidden = true; $('intro').hidden = false; setTimeout(() => { $('skip').hidden = false; }, 3000); });
   $('skip').addEventListener('click', () => { window.pressed.push('skip'); $('intro').hidden = true; document.title = 'Opened: ' + window.pressed.join(','); });
 </script>
 </body>

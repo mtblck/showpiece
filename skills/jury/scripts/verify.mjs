@@ -101,6 +101,10 @@ export function verify({ summary, home, frames = {} }) {
     const errors = Array.isArray(home.errors) ? home.errors.map(String) : [];
     if (errors.some((e) => /^\[desktop\] loader still present/.test(e))) problems.push('the loader never finished on the home page, so the frames show the loader (if they do show the site, the loader was misread: score it anyway)');
     if (errors.some((e) => /^\[desktop\] an age gate on screen/.test(e))) problems.push('the home page is an age gate, which only a visitor may answer, so there is nothing behind it to score');
+    // The phone pass runs slowed down, so a start screen or loader can outlast it there.
+    const pressed = (v) => (Array.isArray(v?.starts) ? v.starts.filter((x) => x && x.passed).length : 0);
+    if (home.mobile && pressed(home.desktop) > pressed(home.mobile)) warnings.push('the phone pass pressed fewer start controls than the desktop pass: look at m-01-hero for a start screen before scoring');
+    if (errors.some((e) => /^\[mobile\] loader still present/.test(e))) warnings.push('the loader never finished on the phone pass: look at m-01-hero before scoring');
     // One screen and nothing else found is how a click-through gate or a start button looks to the crawl.
     // It is also how a one-screen site looks, so it is only a warning.
     const tall = Number(home.desktop?.height);

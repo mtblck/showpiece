@@ -54,6 +54,13 @@ test('a browser wall and a stuck loader are not scorable, and a lone screen is a
   assert.match(run(home({ errors: ['[desktop] loader still present after 8s'] })).problems.join(), /loader never finished/);
   // A loader that only hung on the throttled phone leaves the desktop frames good.
   assert.equal(run(home({ errors: ['[mobile] loader still present after 20s'] })).ok, true);
+  assert.match(run(home({ errors: ['[mobile] loader still present after 90s'] })).warnings.join(), /loader never finished on the phone/);
+  // An age gate is the visitor's to answer; a start screen the phone pass did not get past is a warning.
+  assert.match(run(home({ errors: ["[desktop] an age gate on screen: it is the visitor's to answer, so nothing behind it was shot"] })).problems.join(), /age gate/);
+  const half = run(home({ desktop: { title: 'Planet', h1: [], height: 5200, starts: [{ text: 'start', passed: true }] }, mobile: { starts: [] } }));
+  assert.equal(half.ok, true);
+  assert.match(half.warnings.join(), /phone pass pressed fewer start controls/);
+  assert.deepEqual(run(home({ desktop: { title: 'Planet', h1: [], height: 5200, starts: [{ text: 'start', passed: true }] }, mobile: { starts: [{ text: 'start', passed: true }] } })).warnings, []);
   const gate = run(home({ desktop: { title: 'Planet', h1: [], height: 900 } }), [{ page: 'home' }, { page: '404' }]);
   assert.equal(gate.ok, true);
   assert.match(gate.warnings.join(), /one screen and no other page/);

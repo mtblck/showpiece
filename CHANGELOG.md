@@ -19,9 +19,12 @@ version with the date and bumps `plugin.json` to match.
 - `verify.mjs` names an age gate as a reason not to score a site: `shoot.mjs` records one when it meets it
   and leaves it unanswered. (#32)
 
+- `verify.mjs` warns when the slowed-down phone pass pressed fewer start controls than the desktop pass, or
+  its loader never finished, so a phone hero that still shows a start screen is caught before scoring. (#33)
+
 ### Changed
 
-- `shoot.mjs` waits up to 45 s for a loading screen on desktop and 60 s on the phone (was 8 s and 20 s),
+- `shoot.mjs` waits up to 45 s for a loading screen on desktop and 90 s on the phone (was 8 s and 20 s),
   and now recognizes a full-screen overlay that only says "loading". (#32)
 - On macOS `shoot.mjs` draws WebGL on the graphics card. Some 3D sites showed a "browser not supported"
   wall or never finished loading on the software renderer. `--software` goes back to it, and
@@ -37,6 +40,8 @@ version with the date and bumps `plugin.json` to match.
 
 ### Fixed
 
+- A start control that shows a while after the one before it was pressed, or late on the slowed-down
+  phone, is now found: `shoot.mjs` keeps looking for 20 s after each press (45 s on the phone). (#33)
 - A hover target that leaves the page while it is being tried no longer fails the whole page with a
   30 s timeout; it is skipped and listed under `hover.gone`. (#32)
 

@@ -24,7 +24,7 @@
 // Motion (home page of a crawl, or the one page): frame strips of the intro from navigation, a
 // wheel scroll and, with --nav, the page transition, each one PNG of timed frames the critic can
 // read, plus how much of the screen changed between frames. --no-motion skips it.
-// A loading screen is waited out for up to 45 s on desktop and 60 s on the phone. A start screen is
+// A loading screen is waited out for up to 45 s on desktop and 90 s on the phone. A start screen is
 // passed the way a visitor passes it, by pressing its one control ("Enter", "Start", "Skip intro",
 // "Hold to explore", "Click anywhere"; the quiet choice when it offers sound on or off): the screen is
 // kept as d-00-start and report.json lists what was pressed under desktop.starts. Forms, consent, age
@@ -123,9 +123,11 @@ async function ready(page, base, max, memo, onStart = null) {
   const starts = [];
   let loaderOver = true;
   let seen = null; let sawLoader = false;
+  let since = t0; // when the page last changed state: opened, loader gone, or a start control pressed
+  const patience = memo.patience || 20000;
   for (;;) {
     const loader = await page.evaluate(loaderState).catch(() => null);
-    if (loader !== null) sawLoader = true;
+    if (loader !== null) { sawLoader = true; since = Date.now(); }
     const gate = look && starts.length < 3 ? await page.evaluate(`(${gateScan})()`).catch(() => null) : null;
     // Press a start control once it has been there for two looks in a row, so one that is still
     // fading in, or flashes past during loading, is not pressed early.
@@ -149,15 +151,18 @@ async function ready(page, base, max, memo, onStart = null) {
       starts.push({ text: gate.text, el: gate.el, how: gate.how, hold: !!gate.hold, urlChanged: page.url() !== before, passed: !still || still.el !== gate.el || still.text !== gate.text });
       if (!starts[starts.length - 1].passed) break;
       seen = null;
+      since = Date.now();
       continue;
     }
     seen = gate;
     const waited = Date.now() - t0;
     if (loader === null && !gate) {
       // Nothing to press yet. A page that still looks like a start screen (an overlay over the whole
-      // window, or a page that cannot scroll) gets up to 20 s for its control to show; others 1.5 s.
-      const pending = look && waited < 20000 && (await page.evaluate(`(${gatePending})()`).catch(() => false));
-      if (!pending && (waited >= 1500 || !look)) break;
+      // window, or a page that cannot scroll) gets up to `patience` ms since the loader went or the last
+      // press for its control to show (20 s; 45 s on the slowed-down phone); others 1.5 s.
+      const idle = Date.now() - since;
+      const pending = look && idle < patience && (await page.evaluate(`(${gatePending})()`).catch(() => false));
+      if (!pending && (idle >= 1500 || !look)) break;
     }
     if (loader !== null && waited >= limit()) { loaderOver = false; break; }
     if (loader === null && gate && waited >= max) break;
@@ -619,7 +624,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     });
   };
 
-  const memo = {}; const phoneMemo = {}; // what the first desktop and phone pass learned about the loader and start screen
+  const memo = {}; const phoneMemo = { patience: 45000 }; // what the first desktop and phone pass learned about the loader and start screen
   // Desktop
   let introMs = 0; // from the page being ready (loaded, loader gone) to the hero frame
   if (doDesktop) {
@@ -795,8 +800,8 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const t0 = Date.now();
     const loadMs = await open(page, url, t0, 60000);
     const loader = await findLoader(page);
-    const got = await ready(page, 20000, 60000, phoneMemo);
-    if (!got.loaderOver) report.errors.push('[mobile] loader still present after 60s');
+    const got = await ready(page, 20000, 90000, phoneMemo);
+    if (!got.loaderOver) report.errors.push('[mobile] loader still present after 90s');
     for (const st of got.starts) if (!st.passed) report.errors.push(`[mobile] start screen still present after pressing "${st.text}"`);
     const loaderMs = loader ? Date.now() - t0 : null;
     const { settledMs } = await settle(page, t0, 1800, 8000);
@@ -842,7 +847,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     watch(page, key);
     const t0 = Date.now();
     await open(page, url, t0);
-    await ready(page, 20000, 60000, phoneMemo);
+    await ready(page, 20000, 90000, phoneMemo);
     await settle(page, t0, 1200, 6000);
     await shot(page, `${prefix}-01-hero`);
     const m = await metrics(page);
