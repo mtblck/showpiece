@@ -37,6 +37,10 @@ version with the date and bumps `plugin.json` to match.
 - Jury calibration now rests on 46 sites scored by three critics each (was 41): LPAS, Maria Vasilyeva,
   Cornwall Museum, The Real Estate Fund and Bruno Simon's portfolio were re-shot and scored. The offset
   stays at +0.8. (#31)
+- Jury calibration now rests on 50 sites (29 winners with jury scores): five sites that had shown a loader
+  or a start screen were re-shot with the new capture and scored; four moved from 4.05 to 6.05 up to
+  6.8 to 7.1 and the fifth became scorable.
+  The offset stays at +0.8, and a winner now outscores a control in 66% of pairs (was 60%). (#33, #34)
 
 ### Fixed
 

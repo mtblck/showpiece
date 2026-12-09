@@ -2499,6 +2499,8 @@
       "url": "https://www.planetono.space/",
       "award": "sotd",
       "date": "2026-03-14",
+      "scored": "2026-12-09",
+      "pages": 2,
       "jury": {
         "overall": 7.22,
         "design": 7.2,
@@ -2514,7 +2516,50 @@
           "markup": 7
         }
       },
-      "source": "https://www.awwwards.com/sites/planetono"
+      "source": "https://www.awwwards.com/sites/planetono",
+      "critics": [
+        {
+          "overall": 7.1,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7,
+          "content": 7.5,
+          "dev": {
+            "animations": 7,
+            "accessibility": 2.5,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.95,
+          "design": 7.5,
+          "usability": 6,
+          "creativity": 7,
+          "content": 7.5,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 7.05,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7,
+          "content": 7,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
       "scripts": "showpiece",
