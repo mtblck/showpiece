@@ -20,14 +20,17 @@
 //     Scoring stays with the skill: one fresh, blind critic per site, never shown the runs file or
 //     calibration.md.
 //   node calibrate.mjs critic [runs.json] [--out .jury/calibration] [--passes 3] [--parallel 4] [--pack]
-//                            [--only <host>] [--model <id>] [--apply] [--dry-run]
+//                            [--only <host>] [--model <id>] --account <plan> [--apply] [--dry-run]
 //     Scores every site the manifest marks shot, --passes fresh blind critics each, --parallel at a
 //     time, through headless Claude Code (`claude -p`), the way the skill's own critic runs. Each critic
 //     works inside the site's folder with a copy of the rubric and the brief from quality-bar.md, and can
 //     read nothing else: not this file's runs, not calibration.md. --pack builds a critic pack first
 //     (pack.mjs) and uses the pack brief. A pass is kept in <out>/<host>/critics/pass-N.json with its
 //     model, seconds, tokens and the hashes of the evidence and brief it read, and is reused while those
-//     hashes hold. --apply writes the passes into the runs file as "critics". Needs the `claude` CLI,
+//     hashes hold. --apply writes the passes into the runs file as "critics". Every pass is billed to the
+//     login the `claude` CLI holds, so the run first prints that login's plan from `claude auth status`
+//     (never its email or organization) and stops unless --account names the same plan. It also stops
+//     asking as soon as the account refuses a pass (a spend or usage limit, a sign-in error). Needs the `claude` CLI,
 //     signed in: a person's own machine has that, a cloud session's container does not.
 //   node calibrate.mjs add <awwwards.com/sites/... url | saved page.html> [runs.json] [--award sotm]
 //     Reads one award page and adds the site to the runs file (or updates it): name, live URL, award,
@@ -43,7 +46,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifyDir } from './verify.mjs';
 
@@ -433,9 +436,27 @@ function runClaude(args, { cwd, limitMs }) {
   });
 }
 
+// Which login the `claude` CLI would use, from `claude auth status` (no model call). Only what tells
+// one account from another without naming it: the plan, how it signed in, and the profile folder.
+// The email and the organization in that output are never read into the result.
+export function readAuthStatus(text) {
+  let j; try { j = JSON.parse(String(text || '')); } catch { return null; }
+  if (!j || typeof j !== 'object') return null;
+  const word = (v) => (typeof v === 'string' && /^[\w .:/~-]{1,200}$/.test(v) ? v : null);
+  return { loggedIn: j.loggedIn === true, plan: word(j.subscriptionType), method: word(j.authMethod), profile: word(j.configDirectory) };
+}
+function whoAmI() {
+  const r = spawnSync('claude', ['auth', 'status'], { encoding: 'utf8', timeout: 30000 });
+  return r.error || typeof r.stdout !== 'string' ? null : readAuthStatus(r.stdout);
+}
+// A refusal that every later pass would get too: stop instead of asking again.
+const ACCOUNT_STOP = /spend limit|usage limit|credit balance|not signed in|isn.t signed in|authentication|invalid api key|please run \/login/i;
+
 // One fresh, blind critic per site and pass. `ask(args, { cwd, limitMs })` runs Claude Code headless and
 // resolves to { status, stdout, stderr }; tests pass their own. Returns one entry per site and pass.
-export async function runCritics({ out, passes = 3, parallel = 4, pack = false, only, model, dryRun = false, limitMs = 45 * 60000, ask = runClaude, exec = run, log = console.log, scripts = here,
+// The passes are billed to whichever login the CLI holds, so `account` must name that login's plan
+// (as `claude auth status` gives it) before anything is asked.
+export async function runCritics({ out, passes = 3, parallel = 4, pack = false, only, model, account, dryRun = false, limitMs = 45 * 60000, ask = runClaude, who = whoAmI, exec = run, log = console.log, scripts = here,
   qualityBar = fs.readFileSync(path.join(scripts, '../references/quality-bar.md'), 'utf8') }) {
   let manifest;
   try { manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')); } catch { throw new Error(`no manifest.json in ${out}: run calibrate.mjs shoot first`); }
@@ -443,6 +464,16 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
   const hosts = Object.entries(manifest.sites || {}).filter(([h, s]) => s && s.state === 'shot' && h === path.basename(h) && (!only || h === only.replace(/^www\./, ''))).map(([h]) => h);
   if (!hosts.length) throw new Error(only ? `${only} is not marked shot in the manifest` : 'no site in the manifest is marked shot');
   const args = ['-p', brief, '--output-format', 'json', '--tools', 'Read', 'Glob', ...(model ? ['--model', model] : [])];
+  const login = who();
+  const profileHint = 'To use another login and leave this one alone, sign in to a separate profile (CLAUDE_CONFIG_DIR=<folder> claude, then /login) and run this command with the same variable.';
+  if (!login) log('Could not read `claude auth status`, so the login these passes would be billed to is unknown.');
+  else log(`Login: ${login.loggedIn ? `plan "${login.plan || 'unknown'}", signed in through ${login.method || 'an unknown method'}` : 'not signed in'}${login.profile ? `, profile ${login.profile}` : ''}.`);
+  if (!dryRun) {
+    if (login && !login.loggedIn) throw new Error(`the \`claude\` CLI is not signed in. ${profileHint}`);
+    const plan = login?.plan || 'unknown';
+    if (!account) throw new Error(`name the login to bill with --account <plan>: every pass is charged to the login the \`claude\` CLI holds, which is "${plan}" here. Check that this is the account you mean, then add --account ${plan}. ${profileHint}`);
+    if (String(account).toLowerCase() !== plan.toLowerCase()) throw new Error(`--account ${account} does not match the login the \`claude\` CLI holds ("${plan}"), so nothing was run. ${profileHint}`);
+  }
   if (dryRun) {
     for (const h of hosts) log(`${h}: ${passes} pass${passes === 1 ? '' : 'es'} in ${path.join(out, h)}${pack ? ' (from a pack)' : ''}\n  claude -p <brief> ${args.slice(2).join(' ')}`);
     return [];
@@ -460,6 +491,7 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
     for (let n = 1; n <= passes; n++) jobs.push({ host, pass: n, dir, evidence });
   }
   const results = [];
+  let stopped = null;
   const one = async (j) => {
     if (j.failed) { results.push({ host: j.host, pass: j.pass, error: j.failed }); return; }
     const file = path.join(j.dir, 'critics', `pass-${j.pass}.json`);
@@ -467,6 +499,7 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
       const kept = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (kept.scores && kept.evidence === j.evidence && kept.brief === briefHash && kept.pack === pack && (!model || kept.model === model)) { results.push({ ...kept, reused: true }); return; }
     } catch {}
+    if (stopped) { results.push({ host: j.host, pass: j.pass, error: `not asked: ${stopped}` }); return; }
     const t0 = Date.now();
     const res = await ask(args, { cwd: j.dir, limitMs });
     const seconds = Math.round((Date.now() - t0) / 1000);
@@ -477,11 +510,12 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
     const u = reply?.usage || {};
     const entry = { host: j.host, pass: j.pass, scores, model: model || used.sort((a, b) => (reply.modelUsage[b]?.outputTokens || 0) - (reply.modelUsage[a]?.outputTokens || 0))[0] || null,
       seconds, tokens: { input: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), output: u.output_tokens || 0 },
-      evidence: j.evidence, brief: briefHash, pack, scored: new Date().toISOString().slice(0, 10) };
+      evidence: j.evidence, brief: briefHash, pack, scored: new Date().toISOString().slice(0, 10), account: login?.plan || 'unknown' };
     if (!scores) entry.error = res.status === 0 ? 'the reply had no score line with all four criteria' : lastLine(res.stderr) || lastLine(typeof reply?.result === 'string' ? reply.result : '') || `exit ${res.status}`;
     fs.writeFileSync(path.join(j.dir, 'critics', `pass-${j.pass}.md`), text || '');
     fs.writeFileSync(file, JSON.stringify(entry, null, 2) + '\n');
     log(`${j.host} pass ${j.pass}: ${scores ? `overall ${scores.overall}` : `failed, ${entry.error}`} in ${seconds} s`);
+    if (!scores && !stopped && ACCOUNT_STOP.test(entry.error)) { stopped = entry.error; log(`Stopping: the account refused a pass (${entry.error}). No more passes will be asked.`); }
     results.push(entry);
   };
   const queue = [...jobs];
@@ -563,7 +597,7 @@ function cli() {
   const cmd = args[0];
   const flag = (f) => args.includes(f);
   const value = (f, d) => { const i = args.indexOf(f); return i > -1 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
-  const valued = ['--write', '--only', '--out', '--sites', '--limit', '--passes', '--parallel', '--model', '--award'];
+  const valued = ['--write', '--only', '--out', '--sites', '--limit', '--passes', '--parallel', '--model', '--award', '--account'];
   const positional = args.slice(1).filter((a, i, all) => !a.startsWith('--') && !valued.includes(all[i - 1]));
   const target = cmd === 'add' ? positional.shift() : null;
   const runsPath = path.resolve(positional[0] || path.join(here, '../references/calibration-runs.json'));
@@ -572,7 +606,7 @@ function cli() {
     console.error('usage: node calibrate.mjs report [runs.json] [--write [calibration.md]] [--include-original] [--json]\n' +
       '       node calibrate.mjs shoot [runs.json] [--only <host>] [--out dir] [--sites n] [--resume] [--redo] [--limit min] [--quick] [--dry-run]\n' +
       '       node calibrate.mjs add <awwwards site page url | saved page.html> [runs.json] [--award sotm]\n' +
-      '       node calibrate.mjs critic [runs.json] [--only <host>] [--out dir] [--passes n] [--parallel n] [--pack] [--model id] [--apply] [--dry-run]');
+      '       node calibrate.mjs critic [runs.json] [--only <host>] [--out dir] [--passes n] [--parallel n] [--pack] [--model id] --account <plan> [--apply] [--dry-run]');
     process.exit(1);
   }
   let data;
@@ -620,7 +654,7 @@ function cli() {
     const out = path.resolve(value('--out', '.jury/calibration'));
     const passes = Math.max(1, Math.min(5, parseInt(value('--passes', '3'), 10) || 3));
     const parallel = Math.max(1, Math.min(8, parseInt(value('--parallel', '4'), 10) || 4));
-    runCritics({ out, passes, parallel, pack: flag('--pack'), only: value('--only'), model: value('--model'), dryRun: flag('--dry-run'), limitMs: 45 * 60000 }).then((res) => {
+    runCritics({ out, passes, parallel, pack: flag('--pack'), only: value('--only'), model: value('--model'), account: value('--account'), dryRun: flag('--dry-run'), limitMs: 45 * 60000 }).then((res) => {
       if (flag('--dry-run')) return;
       const ok = res.filter((r) => r.scores); const bad = res.filter((r) => !r.scores);
       const secs = ok.filter((r) => !r.reused).map((r) => r.seconds);
