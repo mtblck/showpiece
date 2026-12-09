@@ -115,7 +115,8 @@ Building and shooting need Xcode or the Android SDK on your Mac; the checker nee
 
 1. Build and run `app`'s templates and `shoot-app.mjs` (with `--motion` and `--flows`) on a Mac, then
    calibrate the app rubric on real apps.
-2. Re-measure the jury offset with the motion strips (`calibrate.mjs shoot`), which came after the calibration runs.
+2. Get the capture past start screens, loaders and one-canvas sites, which the 2026 calibration showed the
+   critic sees least of, then re-score those sites (`calibrate.mjs shoot --resume --redo`, `calibrate.mjs critic`).
 
 ## Credits
 

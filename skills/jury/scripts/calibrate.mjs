@@ -156,7 +156,7 @@ export function compute(data, { includeOriginal = false } = {}) {
 
   // Ranking check over every run with a critic score: a lower award shouldn't outscore a higher one.
   const rank = { sotm: 3, sotd: 2, hm: 1, none: 0 };
-  const warnings = [];
+  const wrong = [];
   const scored = data.runs.filter((r) => criticOf(r) && mine(r)).map((r) => ({ ...r, critic: criticOf(r) }));
   let pairs = 0; let ordered = 0;
   for (const lo of scored) for (const hi of scored) {
@@ -164,15 +164,20 @@ export function compute(data, { includeOriginal = false } = {}) {
     pairs++;
     if (lo.critic.overall < hi.critic.overall) ordered++;
     if (lo.critic.overall > hi.critic.overall) {
-      warnings.push(`${lo.site} (${name(lo.award)}) scored ${lo.critic.overall} from the critic, above ${hi.site} (${name(hi.award)}) at ${hi.critic.overall}`);
+      wrong.push([lo.critic.overall - hi.critic.overall, `${lo.site} (${name(lo.award)}) scored ${lo.critic.overall} from the critic, above ${hi.site} (${name(hi.award)}) at ${hi.critic.overall}`]);
     }
   }
+  // The widest inversions first: with a pool of dozens of sites there are hundreds, and the card lists ten.
+  const warnings = wrong.sort((a, b) => b[0] - a[0]).map((w) => w[1]);
   const spread = offsets.overall ? round(offsets.overall.max - offsets.overall.min) : null;
 
   // How well each method predicts a site it hasn't seen.
   const full = used.filter((r) => hasCats(r.jury) && hasCats(r.critic));
   const error = { offset: leaveOneOut(used, fitOffset), mean: leaveOneOut(used, fitMean), line: full.length >= MIN_FOR_LINE && full.length === used.length ? leaveOneOut(full, fitLine) : null };
-  const method = error.line !== null && error.line < error.offset ? 'line' : 'offset';
+  // The line is fitted on winners only, so on a weaker site it reads outside what it has seen: a fit
+  // with flat slopes would answer about the mean jury score for any site. It replaces the flat offset
+  // only when it also beats that yardstick.
+  const method = error.line !== null && error.line < error.offset && error.line < error.mean ? 'line' : 'offset';
   const line = method === 'line' ? Object.fromEntries(Object.entries(fitLine(full).per).map(([c, { a, b }]) => [c, { a: round(a), b: round(b) }])) : null;
 
   // Swing: how far the overall moves between blind passes on the same evidence.
@@ -224,7 +229,7 @@ export function markdown(result, { includeOriginal = false, date } = {}) {
     lines.push('', `**Error on a site left out of the fit** (mean, in points): flat offset ${fmt(e.offset)}` +
       `${e.line !== null ? `, a line per category ${fmt(e.line)}` : ''}, and ${fmt(e.mean)} for answering the mean jury score whatever the critic said. ` +
       (Math.min(e.offset, e.line ?? Infinity) < e.mean ? `The estimate uses ${result.method === 'line' ? 'the line per category' : 'the flat offset'}.`
-        : 'Until a method beats that last number, the estimate says little about where a winner falls among winners.') +
+        : 'Until a method beats that last number, the estimate says little about where a winner falls among winners, and it stays on the flat offset.') +
       (e.line === null ? ` A line per category is fitted from ${MIN_FOR_LINE} scored sites.` : ''));
   }
   if (result.swing) lines.push('', `**Swing between blind passes on the same evidence:** ${fmt(result.swing.mean)} on average, ${fmt(result.swing.max)} at most, over ${result.swing.sites} site${result.swing.sites === 1 ? '' : 's'}.`);
@@ -232,8 +237,9 @@ export function markdown(result, { includeOriginal = false, date } = {}) {
   if (result.ranking) lines.push('', `**Ranking:** ${result.ranking.ordered} of ${result.ranking.pairs} pairs of sites with different awards are in the right order (${Math.round(result.ranking.share * 100)}%).`);
   if (result.models.length) lines.push('', `Scored by: ${result.models.join(', ')}.`);
   if (result.warnings.length) {
-    lines.push('', 'Ranking warnings (the critic ordered these against their awards):');
-    for (const w of result.warnings) lines.push(`- ${w}`);
+    const shown = result.warnings.slice(0, 10);
+    lines.push('', `Ranking warnings (the critic ordered these against their awards${result.warnings.length > shown.length ? `; the ${shown.length} widest of ${result.warnings.length}, \`report --json\` lists all` : ''}):`);
+    for (const w of shown) lines.push(`- ${w}`);
   }
   return lines.join('\n');
 }
