@@ -1234,6 +1234,8 @@
       "url": "https://thewatch.60fps.fr/",
       "award": "sotd",
       "date": "2026-08-17",
+      "scored": "2026-12-09",
+      "pages": 2,
       "jury": {
         "overall": 7.59,
         "design": 7.51,
@@ -1249,7 +1251,50 @@
           "markup": 7
         }
       },
-      "source": "https://www.awwwards.com/sites/the-watch"
+      "source": "https://www.awwwards.com/sites/the-watch",
+      "critics": [
+        {
+          "overall": 6.85,
+          "design": 7.5,
+          "usability": 6,
+          "creativity": 7,
+          "content": 6.5,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 6.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.6,
+          "design": 7,
+          "usability": 6,
+          "creativity": 7,
+          "content": 6,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 7
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.8,
+          "design": 7.5,
+          "usability": 6,
+          "creativity": 7,
+          "content": 6,
+          "dev": {
+            "animations": 7,
+            "accessibility": 3,
+            "responsive": 7
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
       "scripts": "showpiece",
@@ -1769,6 +1814,8 @@
       "url": "https://storytelling.noomoagency.com/",
       "award": "sotd",
       "date": "2026-06-08",
+      "scored": "2026-12-09",
+      "pages": 3,
       "jury": {
         "overall": 7.87,
         "design": 7.84,
@@ -1784,7 +1831,50 @@
           "markup": 7
         }
       },
-      "source": "https://www.awwwards.com/sites/the-power-of-storytelling"
+      "source": "https://www.awwwards.com/sites/the-power-of-storytelling",
+      "critics": [
+        {
+          "overall": 7.1,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7.5,
+          "content": 6.5,
+          "dev": {
+            "animations": 7.5,
+            "accessibility": 3,
+            "responsive": 5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 7.1,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7.5,
+          "content": 6.5,
+          "dev": {
+            "animations": 8,
+            "accessibility": 2,
+            "responsive": 4
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 7.2,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 8,
+          "content": 6.5,
+          "dev": {
+            "animations": 8,
+            "accessibility": 3.5,
+            "responsive": 5
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
       "scripts": "showpiece",
@@ -1792,6 +1882,8 @@
       "url": "https://sondaven.com/en",
       "award": "sotm",
       "date": "2026-06-05",
+      "scored": "2026-12-09",
+      "pages": 8,
       "jury": {
         "overall": 7.62,
         "design": 7.7,
@@ -1810,46 +1902,45 @@
       "source": "https://www.awwwards.com/sites/son-daven",
       "critics": [
         {
-          "overall": 6.05,
-          "design": 7,
-          "usability": 4.5,
+          "overall": 6.85,
+          "design": 7.5,
+          "usability": 6,
           "creativity": 7,
-          "content": 5,
+          "content": 6.5,
           "dev": {
-            "animations": 5.5,
+            "animations": 7,
             "accessibility": 4,
-            "responsive": 5.5
+            "responsive": 5
           },
           "model": "claude-opus-5-5"
         },
         {
-          "overall": 5.95,
-          "design": 7,
-          "usability": 4.5,
-          "creativity": 6.5,
-          "content": 5,
+          "overall": 6.9,
+          "design": 7.5,
+          "usability": 6,
+          "creativity": 7,
+          "content": 7,
           "dev": {
-            "animations": 5.5,
-            "accessibility": 4,
-            "responsive": 5.5
+            "animations": 7,
+            "accessibility": 3.5,
+            "responsive": 6
           },
           "model": "claude-opus-5-5"
         },
         {
-          "overall": 6.25,
+          "overall": 6.55,
           "design": 7,
-          "usability": 5,
+          "usability": 5.5,
           "creativity": 7,
-          "content": 5.5,
+          "content": 7,
           "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 5.5
+            "animations": 6.5,
+            "accessibility": 3.5,
+            "responsive": 5
           },
           "model": "claude-opus-5-5"
         }
       ],
-      "scored": "2026-12-09",
       "rubric": "dc2c7dcc98dc",
       "model": "claude-opus-5-5"
     },
@@ -2877,6 +2968,8 @@
       "url": "https://sleep-well-creatives.com/",
       "award": "sotd",
       "date": "2026-01-28",
+      "scored": "2026-12-09",
+      "pages": 2,
       "jury": {
         "overall": 8.03,
         "design": 8.03,
@@ -2892,7 +2985,50 @@
           "markup": 6.6
         }
       },
-      "source": "https://www.awwwards.com/sites/sleep-well-creative"
+      "source": "https://www.awwwards.com/sites/sleep-well-creative",
+      "critics": [
+        {
+          "overall": 6.65,
+          "design": 7,
+          "usability": 6,
+          "creativity": 7,
+          "content": 6.5,
+          "dev": {
+            "animations": 6.5,
+            "accessibility": 3.5,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.7,
+          "design": 7,
+          "usability": 6,
+          "creativity": 7,
+          "content": 7,
+          "dev": {
+            "animations": 6.5,
+            "accessibility": 3,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        },
+        {
+          "overall": 6.7,
+          "design": 7,
+          "usability": 6,
+          "creativity": 7,
+          "content": 7,
+          "dev": {
+            "animations": 6,
+            "accessibility": 3,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-5"
+        }
+      ],
+      "rubric": "dc2c7dcc98dc",
+      "model": "claude-opus-5-5"
     },
     {
       "site": "Bruno's Portfolio",
