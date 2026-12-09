@@ -9,6 +9,13 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Changed
+
+- `calibrate.mjs critic` now shows which login the `claude` CLI would bill (its plan, sign-in method and
+  profile folder, never the email or organization) and runs nothing unless `--account <plan>` names it. It
+  also stops asking once the account refuses a pass, such as at a spend limit. Existing commands need the
+  new flag. (#30)
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

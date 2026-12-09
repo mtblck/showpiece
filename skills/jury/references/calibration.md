@@ -211,7 +211,7 @@ Neither file goes to the critic.
    `verify.mjs` found: a bot wall, an error page, a stuck loader, a blank hero), its seconds, and a hash of the capture
    scripts and of the evidence. A failed site gets one more try; `--resume` skips what is already shot with
    the same scripts, so a batch that stops can be started again. Only score sites marked shot.
-3. Score it. `node $SKILL/scripts/calibrate.mjs critic --passes 3 --parallel 4 --apply` runs three fresh,
+3. Score it. `node $SKILL/scripts/calibrate.mjs critic --passes 3 --parallel 4 --account <plan> --apply` runs three fresh,
    blind critics on every site the manifest marks shot, four at a time, through headless Claude Code
    (`claude -p`, so it needs a machine where Claude Code is signed in; a cloud session's container isn't).
    Each critic works inside the site's folder with a copy of the rubric and the same brief the skill uses,
@@ -219,6 +219,15 @@ Neither file goes to the critic.
    and tokens, and reused until the evidence or the brief changes. `--pack` scores from a critic pack;
    `--apply` writes the passes into the runs file. Without the CLI, score each site with a fresh critic as
    in step 4 of the skill.
+
+   **Every pass is billed to the login the `claude` CLI holds, which may not be the account you are working
+   in.** A pool of 50 sites is about 150 passes and 300 million input tokens. The run prints that login's plan
+   (from `claude auth status`; never its email or organization) and stops unless `--account` names the same
+   plan, so run it once with `--dry-run`, ask the person whose machine it is whether that is the account to
+   charge, and only then pass `--account`. To use another login and leave the first alone, they sign in to a
+   separate profile (`CLAUDE_CONFIG_DIR=<folder> claude`, then `/login`) and the command runs with the same
+   variable. The run stops asking as soon as the account refuses a pass. The Dec 9 2026 panel was charged to
+   the wrong account because this check did not exist.
 4. Add the run to `calibration-runs.json` with the jury's scores, the critic's scores, the date scored, and
    `"scripts": "showpiece"`. Record `"model"` (the model that scored it: an offset measured with one model
    doesn't carry to the next) and, when you have them, `"rubric"` and `"shoot"` versions. For several blind

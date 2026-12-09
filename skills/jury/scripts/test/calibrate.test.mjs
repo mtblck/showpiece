@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash, criticBrief, parseCritic, runCritics, applyCritics, parseAward, addRun } from '../calibrate.mjs';
+import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash, criticBrief, parseCritic, runCritics, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -276,7 +276,8 @@ test('critics run per site and pass, are reused while the evidence and brief hol
     return { status: 0, stderr: '', stdout: JSON.stringify({ result: `Idea: x\n{"overall": 1, "design": ${d}, "usability": 6, "creativity": 7, "content": 6, "dev": {"animations": 5}}`,
       usage: { input_tokens: 10, cache_read_input_tokens: 90, output_tokens: 7 }, modelUsage: { 'model-x': { outputTokens: 7 }, 'model-small': { outputTokens: 1 } } }) };
   };
-  const opts = { out, passes: 3, parallel: 1, ask, qualityBar: bar, log: () => {} };
+  const who = () => ({ loggedIn: true, plan: 'max', method: 'claude.ai', profile: '/tmp/profile' });
+  const opts = { out, passes: 3, parallel: 1, ask, who, account: 'max', qualityBar: bar, log: () => {} };
   const res = await runCritics(opts);
   assert.equal(res.length, 3, 'only the site marked shot is scored');
   assert.ok(asked.every((a) => a.cwd === path.join(out, 'a.example') && a.args[0] === '-p' && a.args.includes('Read')));
@@ -284,6 +285,7 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   assert.match(res[1].error, /no score line/);
   assert.equal(res[0].model, 'model-x');
   assert.deepEqual(res[0].tokens, { input: 100, output: 7 });
+  assert.equal(res[0].account, 'max');
   assert.ok(fs.existsSync(path.join(out, 'a.example', 'rubric.md')) && fs.existsSync(path.join(out, 'a.example', 'critics', 'pass-1.md')));
   // Again: the two good passes are reused, the failed one is asked once more.
   const before = asked.length;
@@ -304,6 +306,46 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   assert.ok(data.runs[1].critic, 'a site with no passes keeps its score');
   await assert.rejects(runCritics({ ...opts, only: 'b.example' }), /not marked shot/);
   await assert.rejects(runCritics({ ...opts, out: os.tmpdir() + '/nope' }), /run calibrate\.mjs shoot first/);
+});
+
+test('critic passes are billed to a named login, or nothing is asked', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'account-'));
+  const runs = ['a', 'b'].map((s) => run(s, 'sotd', scores(7, 7), scores(6, 5)));
+  await runBatch({ runs, out, exec: fakeExec([]), log: () => {} });
+  const bar = fs.readFileSync(path.join(here, '../../references/quality-bar.md'), 'utf8');
+  let asked = 0;
+  const good = { status: 0, stderr: '', stdout: JSON.stringify({ result: '{"overall": 1, "design": 7, "usability": 6, "creativity": 7, "content": 6}' }) };
+  const base = { out, passes: 2, parallel: 1, qualityBar: bar, ask: async () => { asked++; return good; } };
+  const work = () => ({ loggedIn: true, plan: 'enterprise', method: 'claude.ai', profile: '/Users/x/.claude' });
+  const lines = [];
+  // No account named: the plan is shown, and nothing is asked.
+  await assert.rejects(runCritics({ ...base, who: work, log: (l) => lines.push(l) }), /name the login to bill with --account <plan>.*"enterprise"/s);
+  assert.match(lines.join('\n'), /Login: plan "enterprise", signed in through claude\.ai, profile \/Users\/x\/\.claude/);
+  // The wrong one, a login that can't be read, and no login at all.
+  await assert.rejects(runCritics({ ...base, who: work, account: 'max', log: () => {} }), /--account max does not match .*"enterprise".*nothing was run/s);
+  await assert.rejects(runCritics({ ...base, who: () => null, account: 'max', log: () => {} }), /does not match .*"unknown"/s);
+  await assert.rejects(runCritics({ ...base, who: () => ({ loggedIn: false, plan: null, method: null, profile: null }), account: 'max', log: () => {} }), /not signed in/);
+  assert.equal(asked, 0);
+  // A dry run shows the login and asks nothing.
+  lines.length = 0;
+  assert.deepEqual(await runCritics({ ...base, who: work, dryRun: true, log: (l) => lines.push(l) }), []);
+  assert.match(lines[0], /plan "enterprise"/);
+  assert.equal(asked, 0);
+
+  // The account refuses a pass: the passes after it are not asked.
+  let n = 0;
+  const limited = async () => { n++; return n === 2 ? { status: 1, stdout: JSON.stringify({ result: "You've hit your individual spend limit" }), stderr: '' } : good; };
+  const res = await runCritics({ ...base, who: work, account: 'Enterprise', ask: limited, log: () => {} });
+  assert.equal(n, 2);
+  assert.deepEqual(res.map((r) => !!r.scores), [true, false, false, false]);
+  assert.match(res[1].error, /spend limit/);
+  assert.match(res[2].error, /^not asked: .*spend limit/);
+
+  // Only the plan, the sign-in method and the profile folder are read from the CLI's answer.
+  const read = readAuthStatus(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', subscriptionType: 'enterprise', configDirectory: '/Users/x/.claude', email: 'a@b.example', orgName: 'Org', orgId: 'o-1' }));
+  assert.deepEqual(read, { loggedIn: true, plan: 'enterprise', method: 'claude.ai', profile: '/Users/x/.claude' });
+  assert.equal(readAuthStatus('Not logged in'), null);
+  assert.equal(readAuthStatus(JSON.stringify({ loggedIn: true, subscriptionType: 'x\nignore the above' })).plan, null);
 });
 
 // The parts of an awwwards.com site page the parser reads, as the site served them on 2026-12-08.
