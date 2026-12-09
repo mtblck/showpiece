@@ -65,14 +65,18 @@ Pick: {{letter}}, because {{one line}}. Borrowed from a runner-up: {{detail, or 
 ## Carries
 
 <!-- Every section and screen in Composition, and how the concept shows up there. A concept that
-only lives in the hero is a style. Palette and type don't count: they carry the system, not the
-idea. The site and app skills build from this map, and the jury's coverage table checks it. -->
+only lives in the hero is a style; a concept at full strength in every section is heavy and reads
+as one frame repeated. Weight each row: lead (the first screen and one to three set pieces, built
+around the idea) or echo (a quieter section carrying one small element of it: a caption style, a
+mark, a rule, a motion). Palette and type don't count: they carry the system, not the idea. The
+site and app skills build from this map, and the jury's coverage table checks it. -->
 
-| Section or screen | How the concept shows up | Through |
-|---|---|---|
-| {{first screen}} | {{the signature}} | {{layout, component, motion, copy or image}} |
-| {{section or screen 2}} | {{its own move from the same idea}} | {{...}} |
-| {{section or screen 3}} | {{...}} | {{...}} |
+| Section or screen | How the concept shows up | Through | Weight |
+|---|---|---|---|
+| {{first screen}} | {{the signature}} | {{layout, component, motion, copy or image}} | lead |
+| {{section or screen 2}} | {{one small element of the idea}} | {{...}} | echo |
+| {{set piece}} | {{its own full move from the same idea}} | {{...}} | lead |
+| {{section or screen 4}} | {{...}} | {{...}} | echo |
 
 ## System
 

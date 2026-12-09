@@ -415,7 +415,7 @@ export function parseCritic(text) {
     if (!c || typeof c !== 'object' || !Object.keys(WEIGHTS).every((k) => isScore(c[k]))) continue;
     const out = { overall: round(weighted(c)) };
     for (const k of Object.keys(WEIGHTS)) out[k] = c[k];
-    if (c.coverage && Number.isInteger(c.coverage.frames) && Number.isInteger(c.coverage.carry)) out.coverage = { frames: c.coverage.frames, carry: c.coverage.carry };
+    if (c.coverage && Number.isInteger(c.coverage.frames) && Number.isInteger(c.coverage.carry)) out.coverage = { frames: c.coverage.frames, carry: c.coverage.carry, ...(Number.isInteger(c.coverage.lead) ? { lead: c.coverage.lead } : {}) };
     const dev = {};
     for (const d of DEV) if (isScore(c.dev?.[d])) dev[d] = c.dev[d];
     if (Object.keys(dev).length) out.dev = dev;

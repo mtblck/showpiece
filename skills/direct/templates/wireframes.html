@@ -5,6 +5,8 @@
     data-section   the name, exactly as in the Carries map
     data-family    the layout family (site/references/layout.md for the web; for apps, the screen pattern)
     data-carrier   how the concept shows up here, visible in grey (a layout, a component, a motion, a copy device)
+    data-weight    lead or echo, as in the Carries map: a lead section is built around the idea, an echo is a quieter
+                   section with one small element of it
     data-phone     the 390 px composition in words, and the CSS under @media below makes it real
     data-page      the page it belongs to (home, case study...), so a family is used once per page
   Real headlines and real copy lengths; no color, no fonts, no images, no motion.
@@ -37,14 +39,14 @@
 </head>
 <body>
 
-<section data-page="home" data-section="{{Hero}}" data-family="{{Poster}}"
+<section data-page="home" data-section="{{Hero}}" data-family="{{Poster}}" data-weight="lead"
   data-carrier="{{how the concept shows up in grey}}" data-phone="{{the 390 px composition}}">
   <h1 class="full display">{{The real headline}}</h1>
   <div class="box a tall">{{what goes here, and what it does}}</div>
   <p class="b">{{Real copy at its real length.}}</p>
 </section>
 
-<section data-page="home" data-section="{{Next section}}" data-family="{{Index list}}"
+<section data-page="home" data-section="{{Next section}}" data-family="{{Index list}}" data-weight="{{lead | echo}}"
   data-carrier="{{...}}" data-phone="{{...}}">
   <div class="box full">{{...}}</div>
 </section>

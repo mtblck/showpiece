@@ -163,7 +163,9 @@ node $SKILL/../direct/scripts/drift.mjs .shots/.style/style.json --tokens design
 - Keep every pass's fix list. A fix that comes back in a second pass goes first in the next
   one, ahead of cheaper fixes, even when it's the biggest change on the list: it is what holds
   the score. Frames the coverage table marks as not carrying the idea count as one such fix,
-  and so does concept coverage under 70% in `score.mjs`.
+  and so does concept coverage under 70% in `score.mjs`. When the card says the site is heavy,
+  quiet the rows the Carries map marks echo before adding anything: an echo is one small
+  element of the idea on a plain section, not the set piece again.
   That's a Creativity problem to fix in the site, not in the critic's reading. Don't argue a
   score up; dispute one only by pointing to a screenshot the critic misread.
 - Repeat until you have:
@@ -182,7 +184,7 @@ node $SKILL/../direct/scripts/drift.mjs .shots/.style/style.json --tokens design
   - every critic score at 8 or above, with concrete evidence, and the three scripted developer scores
     at 8 or above (`node $JURY/scripts/score.mjs .shots --critic critic.json --audit .shots/audit.txt`;
     `node $JURY/scripts/dev.mjs .shots .shots/audit.txt` lists each miss)
-  - concept coverage at 70% or more of frames (`score.mjs` with the critic's JSON)
+  - concept coverage at 70% or more of frames, with lead frames at half or fewer (`score.mjs` with the critic's JSON)
 - Final pass: "remove one accessory". Cut the weakest decorative effect. Hover, press and
   focus feedback are not accessories; restyle them, never cut them.
 

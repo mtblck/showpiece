@@ -116,6 +116,27 @@ test('palette and type alone are a warning, not a carrier', () => {
   assert.ok(!has(r, 'carries', /Only the hero/))
 })
 
+test('rows are weighted lead or echo, with a few leads', () => {
+  const good = run(join(here, 'fixtures', 'good'))
+  assert.equal(good.summary.leads, 2)
+  assert.equal(good.summary.echoes, 1)
+  assert.ok(!has(good, 'carries', /Weight|lead/))
+  const head = '| Section | How | Through | Weight |\n|---|---|---|---|\n'
+  const row = (n, w) => `| ${n} | its own move | layout | ${w} |`
+  const heavy = withCarries(head + ['Hero', 'Work', 'Process', 'Proof', 'Footer'].map((n) => row(n, 'lead')).join('\n'))
+  assert.ok(has(heavy, 'carries', /5 of 5 rows lead/))
+  const thin = withCarries(head + [row('Hero', 'lead'), row('Work', 'echo'), row('Process', 'echo'), row('Footer', 'echo')].join('\n'))
+  assert.ok(has(thin, 'carries', /Only one row leads/))
+  const missing = withCarries(head + [row('Hero', 'lead'), row('Work', ''), row('Footer', 'big')].join('\n'))
+  assert.equal(missing.code, 1)
+  assert.ok(has(missing, 'carries', /"Work" has no weight/))
+  assert.ok(has(missing, 'carries', /"Footer" has no weight/))
+  const echoFirst = withCarries(head + [row('Hero', 'echo'), row('Work', 'lead'), row('Footer', 'echo')].join('\n'))
+  assert.ok(has(echoFirst, 'carries', /opens the site as an echo/))
+  const old = withCarries('| Section | How | Through |\n|---|---|---|\n| Hero | the signature | motion |\n| Week | a staff | component |\n| Footer | a mark | copy |')
+  assert.ok(has(old, 'carries', /no "Weight" column/))
+})
+
 function withWireframes(html, designEdit = (d) => d) {
   const dir = mkdtempSync(join(tmpdir(), 'wireframes-'))
   cpSync(join(here, 'fixtures', 'good'), dir, { recursive: true })

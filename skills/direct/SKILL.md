@@ -61,10 +61,14 @@ and `extract.mjs` also need Playwright's Chromium, and say so and stop without i
    verb, screenshot. The touch signature is designed, not removed: a phone visitor or an app
    user gets the idea through a thumb.
    Then the **Carries** map: every section or screen you plan, and how the concept shows up
-   there (a layout, a component, a motion, a copy device, an image). Palette and type don't
-   count. If a section has nothing, change the section or find its move now, before the build:
-   the jury's critic marks every frame that doesn't carry the idea, and Creativity stays at 7
-   while under 70% do.
+   there (a layout, a component, a motion, a copy device, an image), weighted **lead** or
+   **echo**. The first screen and one to three set pieces lead: they are built around the idea.
+   Every other section echoes it with one small element (a caption style, a mark, a rule, a
+   motion) on a quieter base, so the set pieces have room and the site doesn't get heavy.
+   Palette and type don't count. If a section has nothing, change the section or find its echo
+   now, before the build: the jury's critic marks every frame that doesn't carry the idea, and
+   Creativity stays at 7 while under 70% do. It also counts the lead frames, and past half of
+   them the score card calls the site heavy.
 5. **Wireframes.** Follow `references/wireframes.md`: grey boxes for every row of the Carries map
    in `design/wireframes.html` (from `templates/wireframes.html`), with real headlines, at 1440
    and 390 px for the web and 390 px for app screens, keeping the field's Keep list in the

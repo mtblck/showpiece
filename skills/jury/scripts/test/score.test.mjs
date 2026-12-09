@@ -87,6 +87,18 @@ test('CLI prints both lines and writes scores.json', () => {
   assert.equal(bad.status, 1);
 });
 
+test('lead frames past half of the frames mark the site heavy without changing a score', async () => {
+  const { conceptCoverage, card } = await import('../score.mjs');
+  const heavy = conceptCoverage({ overall: 8, creativity: 8, coverage: { frames: 10, carry: 9, lead: 8 } });
+  assert.equal(heavy.lead, 8);
+  assert.equal(heavy.heavy, true);
+  assert.equal(heavy.capped, false);
+  assert.match(card({ coverage: heavy, jury: null }), /Heavy: the idea runs at full strength in 8 of 10/);
+  const light = conceptCoverage({ overall: 8, creativity: 8, coverage: { frames: 10, carry: 9, lead: 4 } });
+  assert.equal(light.heavy, false);
+  assert.equal(conceptCoverage({ overall: 8, coverage: { frames: 10, carry: 3, lead: 5 } }).lead, undefined);
+});
+
 test('concept coverage holds Creativity at 7 when the idea shows in under 70% of frames', async () => {
   const { conceptCoverage } = await import('../score.mjs');
   assert.equal(conceptCoverage({ overall: 8 }), null);

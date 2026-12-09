@@ -21,7 +21,7 @@ if (!existsSync(root) || !statSync(root).isDirectory()) {
 }
 const findings = []
 const add = (level, rule, message, file) => findings.push({ level, rule, message, file: file ? relative(root, file) : undefined })
-const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, precedents: 0, carries: 0, wireframes: null, frames: 0 }
+const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, precedents: 0, carries: 0, leads: null, echoes: null, wireframes: null, frames: 0 }
 
 // ---- DESIGN.md ----
 const designPath = join(root, 'DESIGN.md')
@@ -75,14 +75,32 @@ if (design) {
     add('error', 'carries', 'DESIGN.md has no "## Carries" map: name every section or screen you plan and how the concept shows up there. A concept that only lives in the hero is a style', designPath)
   } else {
     const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
-    const tableRows = carries.split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l)).slice(1).map(cells)
+    const lines = carries.split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l))
+    const header = lines.length ? cells(lines[0]) : []
+    const tableRows = lines.slice(1).map(cells)
     const filled = tableRows.filter((r) => r[0] && !empty(r[1]))
     summary.carries = filled.length
     for (const r of tableRows) if (r[0]) carriesNames.push(r[0])
-    for (const r of tableRows) if (r[0] && empty(r[1])) add('error', 'carries', `"${r[0]}" carries nothing in the Carries map: give it a layout, component, motion, copy or image move from the concept`, designPath)
+    for (const r of tableRows) if (r[0] && empty(r[1])) add('error', 'carries', `"${r[0]}" carries nothing in the Carries map: give it a layout, component, motion, copy or image move from the concept, or one small element from it as an echo`, designPath)
     if (tableRows.length < 3) add('warn', 'carries', 'The Carries map has fewer than three sections or screens: list every one you plan', designPath)
     const heroOnly = /hero|first screen|above the fold|splash|landing|intro/i
-    if (filled.length && filled.every((r) => heroOnly.test(r[0]))) add('error', 'carries', 'Only the hero carries the concept in the Carries map: give every later section its own carrier', designPath)
+    if (filled.length && filled.every((r) => heroOnly.test(r[0]))) add('error', 'carries', 'Only the hero carries the concept in the Carries map: make one to three later sections set pieces (lead) and give the rest an echo', designPath)
+    // Lead or echo: the idea at full strength in the hero and a few set pieces, one small element of it everywhere else.
+    const wi = header.findIndex((h) => /^(weight|level|lead or echo)$/i.test(h))
+    if (wi < 0) {
+      if (tableRows.length) add('warn', 'carries', 'The Carries map has no "Weight" column: mark each row lead (the hero and one to three set pieces carry the idea at full strength) or echo (one small element of it on a quieter base)', designPath)
+    } else {
+      const weight = (r) => (r[wi] ?? '').toLowerCase()
+      for (const r of filled) if (!/^(lead|echo)$/.test(weight(r))) add('error', 'carries', `"${r[0]}" has no weight in the Carries map: write lead or echo`, designPath)
+      const leads = filled.filter((r) => weight(r) === 'lead')
+      summary.leads = leads.length
+      summary.echoes = filled.filter((r) => weight(r) === 'echo').length
+      if (filled[0] && weight(filled[0]) === 'echo') add('warn', 'carries', `"${filled[0][0]}" opens the site as an echo: the first screen leads with the signature`, designPath)
+      if (leads.length > 4 || (filled.length >= 4 && leads.length > filled.length / 2)) {
+        add('warn', 'carries', `${leads.length} of ${filled.length} rows lead: the idea at full strength in every section reads as one frame repeated and gets heavy. Keep the hero and one to three set pieces as lead and echo the rest`, designPath)
+      }
+      if (filled.length >= 4 && leads.length < 2) add('warn', 'carries', 'Only one row leads: pick one to three set pieces after the hero where the idea runs at full strength', designPath)
+    }
     const systemOnly = /^(palette|colou?rs?|type|typography|fonts?|accent|tokens?)(\s*(,|and|\+)\s*(palette|colou?rs?|type|typography|fonts?|accent|tokens?))*$/i
     for (const r of filled) if (r[2] && systemOnly.test(r[2])) add('warn', 'carries', `"${r[0]}" is carried by ${r[2]} alone: palette and type carry the system, not the idea`, designPath)
   }

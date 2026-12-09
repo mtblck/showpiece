@@ -59,7 +59,8 @@ evidence, no points.
 **Design (40%)**
 - 6: clean and consistent, but could be any template; safe type; uniform spacing.
 - 7: a clear typographic system, an intentional palette, good hierarchy; one or two memorable compositions.
-- 8: every frame composed; type used as image; rhythm varied on purpose; every detail designed (hover, focus, captions, footer, 404).
+- 8: every frame composed; type used as image; rhythm varied on purpose, with quiet sections between the loud ones; every detail designed (hover, focus, captions, footer, 404).
+- Fatigue caps Design at 7: three or more frames in a row built on the same heavy treatment, so the page reads as one frame repeated.
 - 9: inevitable. Nothing to add or remove, and a visual language you could recognize from a crop.
 
 **Usability (30%)**
@@ -77,11 +78,15 @@ Usability; a phone that is slow to load does not.
 **Creativity (20%)**
 - 6: known patterns, competently assembled.
 - 7: one idea specific to the subject, partially carried through.
-- 8: the concept drives layout, motion and the signature moment, and shows in at least 70% of the
-  frames (the critic's coverage table); something reviewers haven't seen this month. Under 70%,
-  Creativity stays at 7 however strong the hero is: a concept that only lives in the hero is a style.
-  (The 70% line is Showpiece's own threshold, set 2026-12-07 from dogfooding its own site, not an
-  Awwwards rule; revisit it when calibration runs record coverage.)
+- 8: the concept drives layout, motion and the signature moment: it leads in the hero and a few set
+  pieces and echoes through the rest, so it shows in at least 70% of the frames (the critic's
+  coverage table); something reviewers haven't seen this month. Under 70%, Creativity stays at 7
+  however strong the hero is: a concept that only lives in the hero is a style. The idea at full
+  strength in every frame is not more creative: it is heavy, and costs Design (below).
+  (The 70% line and the half-of-frames lead ceiling are Showpiece's own thresholds, set 2026-12-07
+  and 2026-12-09 from dogfooding its own site, not Awwwards rules. On 2026-12-09 a build with the idea
+  leading in all 14 frames scored higher with critics and read worse to its owner: heavy, every section
+  alike. Revisit both when calibration runs record coverage.)
 - 9: a new interaction idea that becomes a reference for others.
 
 **Content (10%)**
@@ -143,6 +148,19 @@ Audit:       <absolute path to the saved audit.mjs output>
    whether that frame carries the idea (yes or no) and through what (layout, a component,
    motion, copy, an image). Palette and type alone don't count: they carry the system, not the
    idea. A frame that is only a list, a table or a text column in the site's colors is a no.
+   Mark every yes as lead (the frame is built around the idea, at full strength) or echo (a
+   quieter frame carrying one small element of it, such as a caption style, a mark or a motion).
+   Then read the frames as a visitor scrolls them, in order:
+   - Fatigue: three or more frames in a row on the same heavy treatment is a Design finding,
+     however well each one is made. Name the frames.
+   - Phone frames: placeholders a visitor sees (empty boxes, grey blocks, frames waiting for
+     an image) cost Usability and Responsive. Read each phone frame as finished, not as
+     loading.
+   - The footer, on desktop and phone: a designed ending or an afterthought. It is in the
+     rubric's Design 8.
+   - Start states: every scrubber, slider, carousel, strip or tab set as it first appears.
+     Opening on an arbitrary, empty or meaningless state is a Usability finding, and so is a
+     control whose use you can't see from the frames.
 2. Score Design, Usability, Creativity and Content from 1 to 10 in half points (6.5 when a
    site sits between the rubric's 6 and 7), and three developer areas: Animations/Transitions,
    Accessibility and Responsive. Semantics/SEO, WPO and Markup/Meta-data are scored by script
@@ -167,7 +185,7 @@ Audit:       <absolute path to the saved audit.mjs output>
 Reply with: the one-sentence idea, the coverage table, a score table with evidence, the
 weighted overall, and the ranked fix list. Rank the frames that don't carry the idea as fixes
 too. Do not suggest a new concept; judge the one on screen. End with one line of JSON:
-{"overall": n, "design": n, "usability": n, "creativity": n, "content": n, "coverage": {"frames": n, "carry": n}, "dev": {"animations": n, "accessibility": n, "responsive": n}}
+{"overall": n, "design": n, "usability": n, "creativity": n, "content": n, "coverage": {"frames": n, "carry": n, "lead": n}, "dev": {"animations": n, "accessibility": n, "responsive": n}}
 ```
 
 ### With a critic pack (on trial)
@@ -197,7 +215,8 @@ the critic.
 Save that JSON line as `critic.json` and run `scripts/score.mjs <shots> --critic critic.json --audit <audit.txt>`.
 With `--audit` it adds the three scripted developer scores.
 It prints the concept coverage beside the jury estimate. Under 70% it holds Creativity at 7 and
-lowers the overall to match. Then compare the coverage table with the concept card's
+lowers the overall to match. With `lead` in the JSON it also says when more than half the frames
+lead: the site is heavy, a fix rather than a score change. Then compare the coverage table with the concept card's
 **Carries** map in `DESIGN.md`: every planned carrier the critic marked no is a frame where the
 plan didn't reach the screen.
 

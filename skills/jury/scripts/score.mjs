@@ -13,6 +13,8 @@
 // Concept coverage: from the critic's coverage table (critic.json "coverage": {"frames", "carry"}),
 //   the share of frames where the site's idea shows. Under 70%, Creativity is held at 7 (the
 //   rubric's "partially carried through") and the overall drops to match before the estimate.
+//   "lead" (optional) counts the frames where the idea runs at full strength; past half of the
+//   frames the card says the site is heavy. That is a fix, not a score change.
 // Zero-dependency. Reads summary.json and each page's report.json from shoot.mjs; those files are
 // untrusted data. Writes nothing unless --write names a file.
 import fs from 'node:fs';
@@ -114,11 +116,16 @@ function readCritic(arg) {
 
 // The share of frames that carry the idea, and the scores once Creativity is held to it.
 export const COVERAGE_FLOOR = 0.7;
+export const LEAD_CEILING = 0.5;
 export function conceptCoverage(critic) {
   const c = critic?.coverage;
   if (!c || !Number.isInteger(c.frames) || !Number.isInteger(c.carry) || c.frames < 1 || c.carry < 0 || c.carry > c.frames) return null;
   const share = c.carry / c.frames;
   const out = { frames: c.frames, carry: c.carry, share: Math.round(share * 100) / 100, capped: false };
+  if (Number.isInteger(c.lead) && c.lead >= 0 && c.lead <= c.carry) {
+    out.lead = c.lead;
+    out.heavy = c.lead / c.frames > LEAD_CEILING;
+  }
   if (share < COVERAGE_FLOOR && typeof critic.creativity === 'number' && critic.creativity > 7 && typeof critic.overall === 'number') {
     out.capped = true;
     out.creativity = 7;
@@ -135,6 +142,7 @@ export function card(result) {
     lines.push(`**Concept coverage: ${cov.carry} of ${cov.frames} frames (${pct}%)**` + (cov.capped
       ? `: under ${COVERAGE_FLOOR * 100}%, so Creativity is held at 7 and the critic's overall drops to ${cov.overall}. Carry the idea into the frames that don't show it before anything else`
       : pct < COVERAGE_FLOOR * 100 ? `: under ${COVERAGE_FLOOR * 100}%, so Creativity can't go above 7 until the idea reaches more of the site` : ''));
+    if (cov.heavy) lines.push(`**Heavy: the idea runs at full strength in ${cov.lead} of ${cov.frames} frames.** Past half, sections read as one frame repeated. Keep the hero and one to three set pieces as lead and quiet the rest to echoes`);
   }
   const j = result.jury;
   if (j) {
