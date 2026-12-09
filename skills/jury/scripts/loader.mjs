@@ -3,8 +3,8 @@
 // into the page.
 // Finds the page's loading screen: a #loader element (the site skill's own), or any fixed overlay
 // that covers at least 90% of the viewport with an opaque background and either a loader-like name
-// (loader, preloader, loading, splash) or a progress readout (<progress>, role=progressbar, or short
-// text that is a 0 to 100 count, with or without %). Self-contained: it runs inside the page.
+// (loader, preloader, loading, splash), a progress readout (<progress>, role=progressbar, or short
+// text that is a 0 to 100 count, with or without %) or a short text that says "loading". Self-contained: it runs inside the page.
 // mark: tag what it finds with data-shoot-loader, so a later check keeps following that element
 // after its readout is gone. Returns { how, el } or null once the loader is hidden, faded, or moved
 // off more than half the screen.
@@ -28,8 +28,9 @@ export const loaderScan = (mark) => {
     const name = /(^|[-_\s])(pre)?load(er|ing)?([-_\s]|$)|splash/i.test(`${e.id} ${typeof e.className === 'string' ? e.className : ''}`);
     const text = (e.innerText || '').trim();
     const progress = !!e.querySelector('progress, [role="progressbar"]') || (text.length <= 24 && /(^|\D)(100|0?\d?\d)\s*%|^\s*(100|0?\d?\d)\s*$/.test(text));
-    if (!name && !progress) continue;
-    const how = progress ? 'overlay with progress' : 'overlay named as a loader';
+    const says = text.length <= 60 && /\bloading\b/i.test(text);
+    if (!name && !progress && !says) continue;
+    const how = progress ? 'overlay with progress' : name ? 'overlay named as a loader' : 'overlay that says loading';
     if (mark) e.dataset.shootLoader = how;
     return { how, el: describe(e) };
   }

@@ -38,10 +38,18 @@ function cachedChromes() {
   return found;
 }
 
-export async function launch() {
+// gpu: draw WebGL on the machine's own graphics card, not the software renderer headless Chromium
+// falls back to. Sites built on a 3D canvas can refuse the software renderer ("browser not
+// supported") or never finish loading on it. Only macOS (Metal) has it, where it was measured
+// (Dec 9 2026, an M3 Pro: "ANGLE Metal Renderer" against "SwiftShader"); elsewhere the software
+// renderer stays, since a server or CI box has no card to use. shoot.mjs asks for it; the scripts
+// that only draw sheets or read styles don't.
+export async function launch({ gpu = false } = {}) {
   const pw = await loadPlaywright();
   const chromium = pw.chromium || pw.default?.chromium;
-  const args = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  const args = gpu && process.platform === 'darwin'
+    ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
+    : ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   try { return await chromium.launch({ args }); } catch {}
   for (const executablePath of cachedChromes()) {
     try { return await chromium.launch({ executablePath, args }); } catch {}

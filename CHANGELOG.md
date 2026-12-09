@@ -9,7 +9,21 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `shoot.mjs` gets past start screens the way a visitor does: it presses the one control on an "Enter",
+  "Start", "Skip intro", "Hold to explore" or "Click anywhere" screen (the quiet choice when the screen
+  offers sound on or off), keeps the screen as `d-00-start` and lists what it pressed in `report.json`.
+  It never fills a form, answers an age, consent or sign-in screen, or passes a bot check.
+  `--no-start` turns it off. (#32)
+
 ### Changed
+
+- `shoot.mjs` waits up to 45 s for a loading screen on desktop and 60 s on the phone (was 8 s and 20 s),
+  and now recognizes a full-screen overlay that only says "loading". (#32)
+- On macOS `shoot.mjs` draws WebGL on the graphics card. Some 3D sites showed a "browser not supported"
+  wall or never finished loading on the software renderer. `--software` goes back to it, and
+  `report.json` names the renderer. (#32)
 
 - `calibrate.mjs critic` now shows which login the `claude` CLI would bill (its plan, sign-in method and
   profile folder, never the email or organization) and runs nothing unless `--account <plan>` names it. It

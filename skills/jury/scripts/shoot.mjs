@@ -24,6 +24,12 @@
 // Motion (home page of a crawl, or the one page): frame strips of the intro from navigation, a
 // wheel scroll and, with --nav, the page transition, each one PNG of timed frames the critic can
 // read, plus how much of the screen changed between frames. --no-motion skips it.
+// A loading screen is waited out for up to 45 s on desktop and 60 s on the phone. A start screen is
+// passed the way a visitor passes it, by pressing its one control ("Enter", "Start", "Skip intro",
+// "Hold to explore", "Click anywhere"; the quiet choice when it offers sound on or off): the screen is
+// kept as d-00-start and report.json lists what was pressed under desktop.starts. Forms, consent, age
+// and sign-in screens and bot checks are never touched. --no-start leaves start screens alone.
+// On macOS WebGL is drawn on the graphics card (Metal); --software uses the software renderer everywhere.
 // Read every PNG it writes.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -31,11 +37,12 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { launch } from './browser.mjs';
 import { loaderScan } from './loader.mjs';
+import { gateScan } from './gate.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages', '--phase'];
 const url = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b]'); process.exit(1); }
+if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b] [--no-start] [--software]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const outRoot = path.resolve(opt('out', '.shots'));
 const steps = parseInt(opt('steps', '6'), 10);
@@ -51,6 +58,7 @@ const full = args.includes('--full');
 const parallel = Math.max(1, Math.min(6, parseInt(opt('parallel', '3'), 10) || 1));
 const throttle = !args.includes('--no-throttle');
 const motionOn = !args.includes('--no-motion');
+const startOn = !args.includes('--no-start'); // press a start screen's one control, as a visitor would
 
 // axe-core from the project, else a pinned CDN copy checked against its hash (the same file as in
 // the npm tarball), so runs are reproducible and a changed file is never run; without either the
@@ -96,8 +104,64 @@ async function pickPages(start, max) {
   return [...types].map(([name, href]) => ({ name: name.replace(/[^a-z0-9-]/gi, '_'), url: href }));
 }
 
-// For page.waitForFunction: true once no loader is showing.
-const loaderGone = `!(${loaderScan})(false)`;
+
+// What the tracked loader shows now (its text and opacity), so a readout that still moves can be told
+// from one that is stuck.
+const loaderState = `(() => { const l = (${loaderScan})(false); if (!l) return null; const e = document.querySelector('[data-shoot-loader]') || document.getElementById('loader'); return e ? (e.innerText || '').trim().slice(0, 60) + '|' + getComputedStyle(e).opacity : l.el; })()`;
+
+// Gets a freshly opened page to what a visitor scores: the loading screen over, and any start screen
+// ("Enter", "Skip intro", "Hold to explore", "Click anywhere") passed the way a visitor passes it, by
+// pressing its one control. It never fills or submits anything: gate.mjs leaves forms, consent, age
+// and sign-in alone. A loader gets `base` ms, and up to `max` ms while it is still on screen and the
+// first pass saw it end (memo.loaderEnded !== false). At most three start controls in a row are pressed.
+// Returns { loaderOver, starts }: starts lists { text, el, how, hold, urlChanged, passed }.
+// memo carries what the first pass of a page learned to its later passes: { loaderEnded, gated }.
+async function ready(page, base, max, memo, onStart = null) {
+  const t0 = Date.now();
+  const limit = () => (memo.loaderEnded === false ? base : max);
+  const look = startOn && memo.gated !== false;
+  const starts = [];
+  let loaderOver = true;
+  let seen = null; let sawLoader = false;
+  for (;;) {
+    const loader = await page.evaluate(loaderState).catch(() => null);
+    if (loader !== null) sawLoader = true;
+    const gate = look && starts.length < 3 ? await page.evaluate(`(${gateScan})()`).catch(() => null) : null;
+    // Press a start control once it has been there for two looks in a row, so one that is still
+    // fading in, or flashes past during loading, is not pressed early.
+    if (gate && seen && seen.el === gate.el && seen.text === gate.text) {
+      if (onStart) await onStart(gate, starts.length);
+      const before = page.url();
+      await page.mouse.move(gate.x, gate.y);
+      await page.mouse.down();
+      if (gate.hold) {
+        const end = Date.now() + 6000;
+        while (Date.now() < end) {
+          await page.waitForTimeout(400);
+          const g = await page.evaluate(`(${gateScan})()`).catch(() => null);
+          if (!g || g.text !== gate.text) break;
+        }
+      }
+      await page.mouse.up();
+      await page.waitForTimeout(1500);
+      await page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
+      const still = await page.evaluate(`(${gateScan})()`).catch(() => null);
+      starts.push({ text: gate.text, el: gate.el, how: gate.how, hold: !!gate.hold, urlChanged: page.url() !== before, passed: !still || still.el !== gate.el || still.text !== gate.text });
+      if (!starts[starts.length - 1].passed) break;
+      seen = null;
+      continue;
+    }
+    seen = gate;
+    const waited = Date.now() - t0;
+    if (loader === null && !gate && (waited >= 1500 || !look)) break;
+    if (loader !== null && waited >= limit()) { loaderOver = false; break; }
+    if (loader === null && gate && waited >= max) break;
+    await page.waitForTimeout(gate ? 600 : 300);
+  }
+  if (sawLoader && memo.loaderEnded == null) memo.loaderEnded = loaderOver;
+  if (memo.gated == null) memo.gated = starts.length > 0;
+  return { loaderOver, starts };
+}
 
 // Runs before any page script: records LCP (and its element), load-time CLS, and the loader, if
 // any: scanned at DOMContentLoaded and every 100 ms for the first 4 s, since one that removes
@@ -542,6 +606,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     });
   };
 
+  const memo = {}; const phoneMemo = {}; // what the first desktop and phone pass learned about the loader and start screen
   // Desktop
   let introMs = 0; // from the page being ready (loaded, loader gone) to the hero frame
   if (doDesktop) {
@@ -555,13 +620,24 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     report.desktop.loader = loader;
     await page.waitForTimeout(400);
     await shot(page, 'd-00-firstpaint');
-    await page.waitForFunction(loaderGone, null, { timeout: 8000 }).catch(() => report.errors.push('[desktop] loader still present after 8s'));
-    const ready = Date.now();
-    report.desktop.loaderMs = loader ? ready - t0 : null;
+    const got = await ready(page, 8000, 45000, memo, (gate, i) => shot(page, `d-00-start${i ? i + 1 : ''}`));
+    if (!got.loaderOver) report.errors.push('[desktop] loader still present after 45s');
+    report.desktop.starts = got.starts;
+    for (const st of got.starts) if (!st.passed) report.errors.push(`[desktop] start screen still present after pressing "${st.text}"`);
+    const readyAt = Date.now();
+    report.desktop.loaderMs = loader ? readyAt - t0 : null;
     report.desktop.settledMs = (await settle(page, t0, 1600, 8000)).settledMs;
-    introMs = Date.now() - ready;
+    introMs = Date.now() - readyAt;
     await shot(page, 'd-01-hero');
     report.desktop.vitals = await vitals(page);
+    // Which renderer drew WebGL: a software one (SwiftShader) can be why a 3D site shows a wall or a stuck loader.
+    report.desktop.renderer = await page.evaluate(() => {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl');
+        const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+        return gl ? String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 120) : null;
+      } catch { return null; }
+    }).catch(() => null);
     await page.mouse.move(720, 450);
     const m = await metrics(page);
     report.desktop = { ...report.desktop, ...m };
@@ -639,7 +715,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const page = await ctx.newPage();
     watch(page, 'keyboard');
     await open(page, url, Date.now());
-    await page.waitForFunction(loaderGone, null, { timeout: 8000 }).catch(() => {});
+    await ready(page, 8000, 45000, memo);
     await page.waitForTimeout(introWait(1600));
     report.keyboard = await keyboard(page, shot);
     await ctx.close();
@@ -651,7 +727,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const page = await ctx.newPage();
     watch(page, 'hover');
     await open(page, url, Date.now());
-    await page.waitForFunction(loaderGone, null, { timeout: 8000 }).catch(() => {});
+    await ready(page, 8000, 45000, memo);
     await page.waitForTimeout(introWait(2200));
     const { idleMotion, idleAt, ...h } = await hover(page, save);
     report.desktop.idleMotion = idleMotion;
@@ -670,7 +746,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
       const t0 = Date.now();
       await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
       const intro = await frames(page, 4000, t0);
-      await page.waitForFunction(loaderGone, null, { timeout: 8000 }).catch(() => {});
+      await ready(page, 8000, 45000, memo);
       await page.waitForTimeout(introWait(1000));
       await page.mouse.move(720, 450);
       const s0 = Date.now();
@@ -703,7 +779,9 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const t0 = Date.now();
     const loadMs = await open(page, url, t0, 60000);
     const loader = await findLoader(page);
-    await page.waitForFunction(loaderGone, null, { timeout: 20000 }).catch(() => report.errors.push('[mobile] loader still present after 20s'));
+    const got = await ready(page, 20000, 60000, phoneMemo);
+    if (!got.loaderOver) report.errors.push('[mobile] loader still present after 60s');
+    for (const st of got.starts) if (!st.passed) report.errors.push(`[mobile] start screen still present after pressing "${st.text}"`);
     const loaderMs = loader ? Date.now() - t0 : null;
     const { settledMs } = await settle(page, t0, 1800, 8000);
     await shot(page, 'm-01-hero');
@@ -727,7 +805,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     if (taps) { await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); }
     const v = await vitals(page);
     v.taps = taps;
-    report.mobile = { throttled: throttle, loadMs, loader, loaderMs, settledMs, vitals: v, ...(await metrics(page)) };
+    report.mobile = { throttled: throttle, loadMs, loader, loaderMs, starts: got.starts, settledMs, vitals: v, ...(await metrics(page)) };
     report.mobile.scrollFps = await fps(page, 2500, 6);
     await page.evaluate(() => scrollTo(0, 0));
     const max = report.mobile.height - 844;
@@ -748,7 +826,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     watch(page, key);
     const t0 = Date.now();
     await open(page, url, t0);
-    await page.waitForFunction(loaderGone, null, { timeout: 20000 }).catch(() => {});
+    await ready(page, 20000, 60000, phoneMemo);
     await settle(page, t0, 1200, 6000);
     await shot(page, `${prefix}-01-hero`);
     const m = await metrics(page);
@@ -773,6 +851,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     watch(page, 'reduced');
     const t0 = Date.now();
     await open(page, url, Date.now());
+    if (memo.gated || memo.loaderEnded) await ready(page, 8000, 45000, memo);
     // `moving`: the screen was still changing 1.5 s after load, with reduced motion requested.
     const { changing: moving } = await settle(page, t0, 1500, 4000);
     await shot(page, 'r-01-hero');
@@ -795,7 +874,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
   report.notes.push('mobile.vitals.inpMs: the slowest tap-to-next-paint among up to three in-place controls tapped on the throttled phone (mobile.vitals.taps), a lab stand-in for INP; null when nothing was tapped. small (s-*) is 360 x 800 and landscape (l-*) is 844 x 390, both unthrottled');
   report.notes.push('desktop FPS runs headless on a software GPU: treat it as a floor, not a measurement of real hardware');
   if (throttle) report.notes.push('mobile runs at 4x CPU slowdown on slow 4G: mobile.vitals and mobile.scrollFps are the numbers that count');
-  report.notes.push('loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loader: the loading screen found (#loader, or a fixed full-screen overlay with a loader-like name or a 0 to 100 readout) and how; loaderMs: ms until it ended, null when there was none. A loader with neither a name nor a readout is not detected: check d-00-firstpaint');
+  report.notes.push('loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loader: the loading screen found (#loader, or a fixed full-screen overlay with a loader-like name or a 0 to 100 readout) and how; loaderMs: ms until it ended, null when there was none. A loader with no name, no readout and no "loading" text is not detected: check d-00-firstpaint. starts: the start-screen controls pressed to get in (text, element, whether the screen went away); d-00-start shows the screen before the press. renderer: what drew WebGL');
   report.notes.push('settledMs: ms from navigation by which the first screen stopped changing, never before the fixed wait. null: still changing at the cap, either a long intro or continuous motion (a live shader, video); d-01-hero / m-01-hero tell which. reduced.moving: the screen was still changing 1.5 s after load with reduced motion on');
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
   return report;
@@ -830,7 +909,7 @@ const brief = (name, r) => ({
   idleMotion: r.desktop.idleMotion ?? null,
 });
 
-const browser = await launch();
+const browser = await launch({ gpu: !args.includes('--software') });
 const axeSource = await loadAxe();
 if (crawl) {
   // With --pages, reuse the earlier crawl's page list so names and URLs match, and keep its entries.
