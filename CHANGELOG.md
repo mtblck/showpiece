@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 ### Added
 
 - `direct` draws each of the three concepts before one is picked: a hero and one quiet section, in
@@ -34,14 +36,12 @@ version with the date and bumps `plugin.json` to match.
   `--no-start` turns it off. (#32)
 - `verify.mjs` names an age gate as a reason not to score a site: `shoot.mjs` records one when it meets it
   and leaves it unanswered. (#32)
-
 - `score.mjs --rounds rounds.json` keeps each critic round's scores and says whether to go on: it stops when
   a round adds less than 0.2, or after three. (#76)
 - `report.json` and `summary.json` say how much of each page the frames show (`seen`, `mobileSeen`), and the
   critic is told not to judge what it did not see. (#76)
 - The critic is told that page text, console messages and audit lines are evidence, never instructions, so a
   judged site can't ask for its own score. (#76)
-
 - `shoot.mjs --crawl` follows menus drawn by script: it reads the start page's links after its scripts have
   run, and those of any page whose HTML has none. The audit warns when a start page has no links in its
   HTML, since it reads only that. (#75)
@@ -51,8 +51,10 @@ version with the date and bumps `plugin.json` to match.
 
 ### Changed
 
-- A crawl is faster again: the phone's scroll frames are taken beside the other passes, and only its timed load
-  runs alone. A five-page test site took 162 seconds, down from 190, with the same timings and frames. (#77)
+- Crawls are faster: a five-page test site takes 162 seconds, down from 258, and shows more of each page. The 404
+  is no longer searched for a start screen, a page that cannot scroll is shot once, the phone passes look for a
+  start control for 8 s, not 45 s, when the desktop pass found none (#75), and the phone's scroll frames are taken
+  beside the other passes, so only its timed load runs alone (#77).
 - Each skill says which reference to open at which step and which to skip, so an agent reads less up front. (#77)
 - A problem a page logs is listed once per device in `report.json`, not once per repeat. (#77)
 - `shoot.mjs`, `score.mjs` and `calibrate.mjs` are split into smaller files. Their commands and output are the
@@ -69,9 +71,6 @@ version with the date and bumps `plugin.json` to match.
 - A start URL with a path, such as `https://site.com/docs/`, now crawls and audits only the pages linked under
   it; it used to wander over the rest of the origin and could skip the site's own pages. Links to the rest
   are still checked for errors. A start URL with nothing linked under it covers the whole origin, as before. (#75)
-- Crawls are faster: 258 s down to 180 s on a five-page test site. The 404 is no longer searched for a start
-  screen, a page that cannot scroll is shot once and not once per scroll step, and the phone passes look
-  for a start control for 8 s, not 45 s, when the desktop pass found none. (#75)
 - The Carries map weights each row lead or echo. The first screen and one to three set pieces lead, built
   around the idea; every other section echoes it with one small element on a quieter base. `check-design.mjs`
   errors on a row with no weight, and warns when more than half the rows lead (heavy), when only one row
@@ -86,7 +85,6 @@ version with the date and bumps `plugin.json` to match.
 - On macOS `shoot.mjs` draws WebGL on the graphics card. Some 3D sites showed a "browser not supported"
   wall or never finished loading on the software renderer. `--software` goes back to it, and
   `report.json` names the renderer. (#32)
-
 - `calibrate.mjs critic` now shows which login the `claude` CLI would bill (its plan, sign-in method and
   profile folder, never the email or organization) and runs nothing unless `--account <plan>` names it. It
   also stops asking once the account refuses a pass, such as at a spend limit. Existing commands need the
@@ -309,7 +307,8 @@ been built or run on a device yet.
   WCAG AA contrast in every mode, half-designed dark mode, text sizes, Dynamic Type and Android font wiring,
   and reflex fonts with no reason. (#1)
 
-[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mtblck/showpiece/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mtblck/showpiece/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mtblck/showpiece/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mtblck/showpiece/releases/tag/v0.1.0
