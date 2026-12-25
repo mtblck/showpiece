@@ -25,48 +25,27 @@
       "source": "https://www.awwwards.com/sites/premotio",
       "critics": [
         {
-          "overall": 6.9,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
+          "overall": 7.65,
+          "design": 8,
+          "usability": 7,
+          "creativity": 8,
           "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 6,
-            "responsive": 6
+          "coverage": {
+            "frames": 17,
+            "carry": 14,
+            "lead": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.9,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
           "dev": {
             "animations": 7,
             "accessibility": 6,
-            "responsive": 6.5
+            "responsive": 7
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.9,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 6,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -92,48 +71,27 @@
       "source": "https://www.awwwards.com/sites/monet-100",
       "critics": [
         {
-          "overall": 6.65,
+          "overall": 7.1,
           "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 4,
-            "responsive": 5
+          "usability": 6.5,
+          "creativity": 8,
+          "content": 7.5,
+          "coverage": {
+            "frames": 14,
+            "carry": 13,
+            "lead": 7
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.15,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 6,
           "dev": {
-            "animations": 6,
-            "accessibility": 4.5,
-            "responsive": 5
+            "animations": 7.5,
+            "accessibility": 3,
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -145,55 +103,33 @@
       "source": "https://www.awwwards.com/sites/conor-rafferty-motion-design",
       "critics": [
         {
-          "overall": 6.25,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4.5,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 6.5,
+          "overall": 6.6,
+          "design": 7,
           "usability": 6,
           "creativity": 6.5,
           "content": 7,
-          "dev": {
-            "animations": 7,
-            "accessibility": 4,
-            "responsive": 6.5
+          "coverage": {
+            "frames": 38,
+            "carry": 15,
+            "lead": 3
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.25,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6,
-          "content": 6.5,
           "dev": {
             "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 6
+            "accessibility": 5,
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "site": "Polpharma Biologics",
       "url": "https://www.polpharmabiologics.com/",
       "award": "sotd",
       "date": "2026-11-25",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 9,
       "jury": {
@@ -210,57 +146,13 @@
           "responsive": 7.8,
           "markup": 7.2
         }
-      },
-      "critics": [
-        {
-          "overall": 7.05,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.2,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.85,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      }
     },
     {
       "site": "Carter Ogunsola",
       "url": "https://carterogunsola.com",
       "award": "sotd",
       "date": "2026-11-19",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 9,
       "jury": {
@@ -280,47 +172,27 @@
       },
       "critics": [
         {
-          "overall": 6.9,
-          "design": 7,
+          "overall": 7.1,
+          "design": 7.5,
           "usability": 6.5,
           "creativity": 7,
           "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 5.5,
-            "responsive": 6
+          "coverage": {
+            "frames": 14,
+            "carry": 8,
+            "lead": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.2,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 7.5,
           "dev": {
             "animations": 7,
             "accessibility": 5.5,
-            "responsive": 6
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.2,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -332,55 +204,33 @@
       "source": "https://www.awwwards.com/sites/chef-masa",
       "critics": [
         {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 6.5,
+          "overall": 6.85,
+          "design": 7,
           "usability": 6.5,
           "creativity": 7,
           "content": 7,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
+          "coverage": {
+            "frames": 24,
+            "carry": 2,
+            "lead": 2
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7,
           "dev": {
-            "animations": 5.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
+            "animations": 6.5,
+            "accessibility": 4,
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "site": "Santal",
       "url": "https://santalarch.com",
       "award": "sotd",
       "date": "2026-11-15",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 1,
       "jury": {
@@ -400,47 +250,27 @@
       },
       "critics": [
         {
-          "overall": 7,
-          "design": 7.5,
+          "overall": 7.4,
+          "design": 8,
           "usability": 6.5,
-          "creativity": 7,
+          "creativity": 8,
           "content": 6.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 5.5
+          "coverage": {
+            "frames": 13,
+            "carry": 12,
+            "lead": 4
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 6.5,
           "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 5.5
+            "animations": 7.5,
+            "accessibility": 4,
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -452,48 +282,27 @@
       "source": "https://www.awwwards.com/sites/s-c-labs",
       "critics": [
         {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6.5,
+          "overall": 6.55,
+          "design": 7,
+          "usability": 6,
           "creativity": 6.5,
           "content": 6.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 4,
-            "responsive": 5
+          "coverage": {
+            "frames": 61,
+            "carry": 30,
+            "lead": 17
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
           "dev": {
             "animations": 5.5,
-            "accessibility": 4,
-            "responsive": 5
+            "accessibility": 5,
+            "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -516,104 +325,39 @@
           "markup": 6.8
         }
       },
-      "source": "https://www.awwwards.com/sites/zirka-interceptor",
-      "critics": [
-        {
-          "overall": 6.6,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3.5,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.95,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.95,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/zirka-interceptor"
     },
     {
       "site": "Clinia",
       "url": "https://clinia.com",
       "award": "hm",
       "date": "2026-11-09",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 9,
       "jury": null,
       "critics": [
         {
-          "overall": 6.8,
+          "overall": 6.85,
           "design": 7,
           "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.75,
-          "design": 7,
-          "usability": 6,
           "creativity": 7,
-          "content": 7.5,
+          "content": 7,
+          "coverage": {
+            "frames": 64,
+            "carry": 26,
+            "lead": 10
+          },
           "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
+            "animations": 7,
+            "accessibility": 4.5,
             "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -639,48 +383,27 @@
       "source": "https://www.awwwards.com/sites/extrafazant",
       "critics": [
         {
-          "overall": 7.1,
-          "design": 7.5,
+          "overall": 6.9,
+          "design": 7,
           "usability": 6.5,
           "creativity": 7,
           "content": 7.5,
+          "coverage": {
+            "frames": 50,
+            "carry": 31,
+            "lead": 7
+          },
           "dev": {
             "animations": 7.5,
-            "accessibility": 3,
-            "responsive": 5
+            "accessibility": 4,
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7.5,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.2,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 7.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -692,48 +415,27 @@
       "source": "https://www.awwwards.com/sites/king-river-wagyu",
       "critics": [
         {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 4.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.9,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7.5,
-            "accessibility": 4,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.85,
           "design": 7,
           "usability": 6.5,
           "creativity": 7,
           "content": 7,
+          "coverage": {
+            "frames": 61,
+            "carry": 37,
+            "lead": 15
+          },
           "dev": {
             "animations": 7.5,
-            "accessibility": 4,
+            "accessibility": 5,
             "responsive": 6
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -768,48 +470,27 @@
       "source": "https://www.awwwards.com/sites/astro",
       "critics": [
         {
-          "overall": 6.7,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.2,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7,
+          "overall": 6.85,
           "design": 7,
           "usability": 6.5,
-          "creativity": 7.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5
+          "creativity": 7,
+          "content": 7,
+          "coverage": {
+            "frames": 44,
+            "carry": 31,
+            "lead": 17
           },
-          "model": "claude-opus-5-5"
+          "dev": {
+            "animations": 7,
+            "accessibility": 5.5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -821,48 +502,27 @@
       "source": "https://www.awwwards.com/sites/bettr-academy",
       "critics": [
         {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.65,
-          "design": 6.5,
-          "usability": 6.5,
+          "design": 7,
+          "usability": 6,
           "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4.5,
-            "responsive": 6
+          "content": 6.5,
+          "coverage": {
+            "frames": 60,
+            "carry": 39,
+            "lead": 16
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.6,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7.5,
           "dev": {
-            "animations": 6,
-            "accessibility": 4.5,
-            "responsive": 6
+            "animations": 6.5,
+            "accessibility": 5.5,
+            "responsive": 5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -980,48 +640,27 @@
       "source": "https://www.awwwards.com/sites/realevate",
       "critics": [
         {
-          "overall": 6.55,
-          "design": 7,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 4,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 7,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 4
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 6,
+          "overall": 7,
+          "design": 7.5,
+          "usability": 6.5,
           "creativity": 7,
           "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5
+          "coverage": {
+            "frames": 47,
+            "carry": 27,
+            "lead": 10
           },
-          "model": "claude-opus-5-5"
+          "dev": {
+            "animations": 7,
+            "accessibility": 5,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1053,51 +692,7 @@
           "markup": 6.8
         }
       },
-      "source": "https://www.awwwards.com/sites/why-zero",
-      "critics": [
-        {
-          "overall": 6.25,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.05,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 5.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/why-zero"
     },
     {
       "scripts": "showpiece",
@@ -1109,48 +704,27 @@
       "source": "https://www.awwwards.com/sites/vectorelements",
       "critics": [
         {
-          "overall": 5.7,
-          "design": 5.5,
-          "usability": 6,
-          "creativity": 5.5,
-          "content": 6,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3,
-            "responsive": 4.5
+          "overall": 5.1,
+          "design": 5,
+          "usability": 5.5,
+          "creativity": 4.5,
+          "content": 5.5,
+          "coverage": {
+            "frames": 42,
+            "carry": 2,
+            "lead": 1
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 5.7,
-          "design": 5.5,
-          "usability": 6,
-          "creativity": 5.5,
-          "content": 6,
           "dev": {
             "animations": 5,
             "accessibility": 3.5,
-            "responsive": 5
+            "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 5.7,
-          "design": 5.5,
-          "usability": 6,
-          "creativity": 5.5,
-          "content": 6,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3,
-            "responsive": 4.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1176,48 +750,27 @@
       "source": "https://www.awwwards.com/sites/era-residence",
       "critics": [
         {
-          "overall": 6.45,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.9,
+          "overall": 7,
           "design": 7.5,
-          "usability": 6,
+          "usability": 6.5,
           "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5.5
+          "content": 6.5,
+          "coverage": {
+            "frames": 36,
+            "carry": 23,
+            "lead": 8
           },
-          "model": "claude-opus-5-5"
+          "dev": {
+            "animations": 7,
+            "accessibility": 4.5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1226,7 +779,30 @@
       "award": "hm",
       "date": "2026-08-19",
       "jury": null,
-      "source": "https://www.awwwards.com/sites/gather-ai"
+      "source": "https://www.awwwards.com/sites/gather-ai",
+      "critics": [
+        {
+          "overall": 6.5,
+          "design": 6.5,
+          "usability": 6,
+          "creativity": 7,
+          "content": 7,
+          "coverage": {
+            "frames": 40,
+            "carry": 12,
+            "lead": 5
+          },
+          "dev": {
+            "animations": 6,
+            "accessibility": 4,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1234,7 +810,6 @@
       "url": "https://thewatch.60fps.fr/",
       "award": "sotd",
       "date": "2026-08-17",
-      "scored": "2026-12-09",
       "pages": 2,
       "jury": {
         "overall": 7.59,
@@ -1254,47 +829,27 @@
       "source": "https://www.awwwards.com/sites/the-watch",
       "critics": [
         {
-          "overall": 6.85,
+          "overall": 7.05,
           "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.6,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
+          "usability": 6.5,
+          "creativity": 7.5,
           "content": 6,
+          "coverage": {
+            "frames": 13,
+            "carry": 11,
+            "lead": 6
+          },
           "dev": {
-            "animations": 7,
+            "animations": 7.5,
             "accessibility": 3,
             "responsive": 7
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.8,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 7
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1320,48 +875,27 @@
       "source": "https://www.awwwards.com/sites/sstr-friction-reduction",
       "critics": [
         {
-          "overall": 6.75,
+          "overall": 6.7,
           "design": 7,
           "usability": 6,
           "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5.5
+          "content": 7,
+          "coverage": {
+            "frames": 54,
+            "carry": 24,
+            "lead": 10
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.75,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7.5,
           "dev": {
             "animations": 6.5,
-            "accessibility": 4,
+            "accessibility": 4.5,
             "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.75,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1396,48 +930,27 @@
       "source": "https://www.awwwards.com/sites/made-with-gsap-1",
       "critics": [
         {
-          "overall": 6.9,
-          "design": 7,
+          "overall": 7.05,
+          "design": 7.5,
           "usability": 6.5,
           "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 6
+          "content": 7,
+          "coverage": {
+            "frames": 52,
+            "carry": 29,
+            "lead": 8
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.7,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
           "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 6
+            "animations": 7.5,
+            "accessibility": 4,
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.7,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1449,48 +962,27 @@
       "source": "https://www.awwwards.com/sites/agencidev",
       "critics": [
         {
-          "overall": 6.55,
+          "overall": 6.35,
           "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 5.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6.5,
+          "usability": 6,
           "creativity": 6.5,
           "content": 6.5,
+          "coverage": {
+            "frames": 25,
+            "carry": 3,
+            "lead": 1
+          },
           "dev": {
             "animations": 6.5,
             "accessibility": 5.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 5,
             "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1516,48 +1008,27 @@
       "source": "https://www.awwwards.com/sites/lama-lama-2",
       "critics": [
         {
-          "overall": 6.4,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
+          "overall": 6.9,
+          "design": 7.5,
           "usability": 6,
           "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3,
-            "responsive": 5
+          "content": 7,
+          "coverage": {
+            "frames": 8,
+            "carry": 5,
+            "lead": 4
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
           "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 5
+            "animations": 7,
+            "accessibility": 4,
+            "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1583,48 +1054,27 @@
       "source": "https://www.awwwards.com/sites/glitch-grit",
       "critics": [
         {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3.5,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.65,
           "design": 7,
           "usability": 6,
           "creativity": 7,
           "content": 6.5,
+          "coverage": {
+            "frames": 37,
+            "carry": 20,
+            "lead": 13
+          },
           "dev": {
             "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
+            "accessibility": 4,
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1636,48 +1086,27 @@
       "source": "https://www.awwwards.com/sites/sebastian-wittig-product-designer",
       "critics": [
         {
-          "overall": 6.75,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 7,
-            "accessibility": 5,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.85,
           "design": 7,
           "usability": 6.5,
           "creativity": 7,
           "content": 7,
+          "coverage": {
+            "frames": 20,
+            "carry": 20,
+            "lead": 4
+          },
           "dev": {
             "animations": 7,
             "accessibility": 5,
             "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.85,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 7,
-            "accessibility": 5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1709,51 +1138,7 @@
       "award": "hm",
       "date": "2026-06-16",
       "jury": null,
-      "source": "https://www.awwwards.com/sites/hero-studios",
-      "critics": [
-        {
-          "overall": 6.25,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 4.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.1,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 6,
-          "content": 6.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 4.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 4
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/hero-studios"
     },
     {
       "scripts": "showpiece",
@@ -1762,51 +1147,7 @@
       "award": "none",
       "date": "2026-06-12",
       "jury": null,
-      "source": "https://www.awwwards.com/sites/personalis-website",
-      "critics": [
-        {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.05,
-          "design": 6,
-          "usability": 6,
-          "creativity": 6,
-          "content": 6.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/personalis-website"
     },
     {
       "scripts": "showpiece",
@@ -1814,7 +1155,6 @@
       "url": "https://storytelling.noomoagency.com/",
       "award": "sotd",
       "date": "2026-06-08",
-      "scored": "2026-12-09",
       "pages": 3,
       "jury": {
         "overall": 7.87,
@@ -1834,47 +1174,27 @@
       "source": "https://www.awwwards.com/sites/the-power-of-storytelling",
       "critics": [
         {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 7.5,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 8,
-            "accessibility": 2,
-            "responsive": 4
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.2,
-          "design": 7.5,
+          "overall": 7.4,
+          "design": 8,
           "usability": 6.5,
           "creativity": 8,
           "content": 6.5,
+          "coverage": {
+            "frames": 14,
+            "carry": 12,
+            "lead": 7
+          },
           "dev": {
             "animations": 8,
-            "accessibility": 3.5,
-            "responsive": 5
+            "accessibility": 4,
+            "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -1882,7 +1202,6 @@
       "url": "https://sondaven.com/en",
       "award": "sotm",
       "date": "2026-06-05",
-      "scored": "2026-12-09",
       "pages": 8,
       "jury": {
         "overall": 7.62,
@@ -1902,47 +1221,27 @@
       "source": "https://www.awwwards.com/sites/son-daven",
       "critics": [
         {
-          "overall": 6.85,
+          "overall": 7.2,
           "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
+          "usability": 6.5,
+          "creativity": 8,
           "content": 6.5,
+          "coverage": {
+            "frames": 35,
+            "carry": 26,
+            "lead": 16
+          },
           "dev": {
-            "animations": 7,
+            "animations": 7.5,
             "accessibility": 4,
-            "responsive": 5
+            "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.9,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2011,51 +1310,7 @@
           "markup": 7.6
         }
       },
-      "source": "https://www.awwwards.com/sites/floema",
-      "critics": [
-        {
-          "overall": 6.8,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.8,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/floema"
     },
     {
       "scripts": "showpiece",
@@ -2067,48 +1322,27 @@
       "source": "https://www.awwwards.com/sites/the-renee-crown-wellness-institute",
       "critics": [
         {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 5,
-            "accessibility": 4,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.5,
           "design": 6.5,
           "usability": 6.5,
           "creativity": 6.5,
           "content": 6.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3.5,
-            "responsive": 5.5
+          "coverage": {
+            "frames": 42,
+            "carry": 16,
+            "lead": 9
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.45,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6,
-          "content": 7,
           "dev": {
             "animations": 5.5,
             "accessibility": 3.5,
-            "responsive": 6
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2120,48 +1354,27 @@
       "source": "https://www.awwwards.com/sites/here-away",
       "critics": [
         {
-          "overall": 6.55,
-          "design": 6.5,
+          "overall": 6.8,
+          "design": 7,
           "usability": 6.5,
           "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 4.5,
-            "responsive": 6
+          "content": 7.5,
+          "coverage": {
+            "frames": 41,
+            "carry": 12,
+            "lead": 4
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
           "dev": {
-            "animations": 6,
+            "animations": 6.5,
             "accessibility": 5,
             "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2210,48 +1423,27 @@
       "source": "https://www.awwwards.com/sites/oryzo-ai",
       "critics": [
         {
-          "overall": 7,
+          "overall": 7.35,
           "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
+          "usability": 6.5,
+          "creativity": 8,
           "content": 8,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 5.5
+          "coverage": {
+            "frames": 13,
+            "carry": 11,
+            "lead": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 8,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 8,
           "dev": {
             "animations": 7,
             "accessibility": 3,
-            "responsive": 5.5
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2263,48 +1455,27 @@
       "source": "https://www.awwwards.com/sites/apax",
       "critics": [
         {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.7,
           "design": 7,
           "usability": 6,
           "creativity": 7,
           "content": 7,
+          "coverage": {
+            "frames": 24,
+            "carry": 14,
+            "lead": 4
+          },
           "dev": {
             "animations": 7,
-            "accessibility": 4,
-            "responsive": 5
+            "accessibility": 5,
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.45,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2316,48 +1487,27 @@
       "source": "https://www.awwwards.com/sites/ibrahem-ghareib-portfolio",
       "critics": [
         {
-          "overall": 6.85,
+          "overall": 6.8,
           "design": 7,
           "usability": 6.5,
           "creativity": 7,
-          "content": 7,
+          "content": 6.5,
+          "coverage": {
+            "frames": 58,
+            "carry": 40,
+            "lead": 8
+          },
           "dev": {
             "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
+            "accessibility": 4,
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.85,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3.5,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.85,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2383,48 +1533,27 @@
       "source": "https://www.awwwards.com/sites/fluid-glass",
       "critics": [
         {
-          "overall": 6.55,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 7
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
           "overall": 6.75,
           "design": 7,
           "usability": 6.5,
           "creativity": 6.5,
           "content": 7,
+          "coverage": {
+            "frames": 8,
+            "carry": 5,
+            "lead": 3
+          },
           "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
+            "animations": 7,
+            "accessibility": 5,
             "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.75,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2447,51 +1576,7 @@
           "markup": 7
         }
       },
-      "source": "https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab",
-      "critics": [
-        {
-          "overall": 6.15,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 6,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.15,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 6.5,
-          "content": 6,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6,
-          "design": 6.5,
-          "usability": 5,
-          "creativity": 6.5,
-          "content": 6,
-          "dev": {
-            "animations": 4,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab"
     },
     {
       "scripts": "showpiece",
@@ -2499,7 +1584,6 @@
       "url": "https://www.planetono.space/",
       "award": "sotd",
       "date": "2026-03-14",
-      "scored": "2026-12-09",
       "pages": 2,
       "jury": {
         "overall": 7.22,
@@ -2520,46 +1604,26 @@
       "critics": [
         {
           "overall": 7.1,
-          "design": 7.5,
+          "design": 7,
           "usability": 6.5,
-          "creativity": 7,
+          "creativity": 8,
           "content": 7.5,
+          "coverage": {
+            "frames": 10,
+            "carry": 9,
+            "lead": 6
+          },
           "dev": {
-            "animations": 7,
-            "accessibility": 2.5,
+            "animations": 7.5,
+            "accessibility": 4,
             "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.95,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.05,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2568,51 +1632,7 @@
       "award": "none",
       "date": "2026-03-08",
       "jury": null,
-      "source": "https://www.awwwards.com/sites/where-colors-dream",
-      "critics": [
-        {
-          "overall": 6.7,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 3.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7.5,
-          "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 4
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 3.5
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/where-colors-dream"
     },
     {
       "scripts": "showpiece",
@@ -2624,48 +1644,27 @@
       "source": "https://www.awwwards.com/sites/let-us-ibiza",
       "critics": [
         {
-          "overall": 6.65,
+          "overall": 6.5,
           "design": 6.5,
-          "usability": 7,
+          "usability": 6.5,
           "creativity": 6,
           "content": 7.5,
+          "coverage": {
+            "frames": 67,
+            "carry": 27,
+            "lead": 9
+          },
           "dev": {
             "animations": 5.5,
             "accessibility": 7,
-            "responsive": 7
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.75,
-          "design": 6.5,
-          "usability": 7,
-          "creativity": 6.5,
-          "content": 7.5,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 7,
-            "responsive": 7
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 6.5,
-          "usability": 7,
-          "creativity": 6,
-          "content": 7.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 6.5,
-            "responsive": 7
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2691,48 +1690,27 @@
       "source": "https://www.awwwards.com/sites/telha-clarke",
       "critics": [
         {
-          "overall": 6.7,
-          "design": 7,
+          "overall": 7,
+          "design": 7.5,
           "usability": 6.5,
-          "creativity": 6.5,
+          "creativity": 7,
           "content": 6.5,
+          "coverage": {
+            "frames": 8,
+            "carry": 5,
+            "lead": 1
+          },
           "dev": {
             "animations": 7,
-            "accessibility": 4.5,
+            "accessibility": 5,
             "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.75,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.5,
-          "design": 6.5,
-          "usability": 6.5,
-          "creativity": 6.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 4.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2744,48 +1722,27 @@
       "source": "https://www.awwwards.com/sites/kira-muratovas-vers-libre",
       "critics": [
         {
-          "overall": 7.1,
-          "design": 7.5,
+          "overall": 7,
+          "design": 7,
           "usability": 6.5,
-          "creativity": 7,
+          "creativity": 7.5,
           "content": 7.5,
+          "coverage": {
+            "frames": 67,
+            "carry": 58,
+            "lead": 12
+          },
           "dev": {
             "animations": 5.5,
-            "accessibility": 3,
-            "responsive": 4.5
+            "accessibility": 4,
+            "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.95,
-          "design": 7.5,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 2.5,
-            "responsive": 4.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2811,48 +1768,27 @@
       "source": "https://www.awwwards.com/sites/the-renaissance-edition",
       "critics": [
         {
-          "overall": 6.9,
-          "design": 7,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.1,
+          "overall": 7.25,
           "design": 7.5,
-          "usability": 6.5,
+          "usability": 7,
           "creativity": 7,
           "content": 7.5,
+          "coverage": {
+            "frames": 63,
+            "carry": 20,
+            "lead": 9
+          },
           "dev": {
-            "animations": 7,
+            "animations": 7.5,
             "accessibility": 5,
             "responsive": 6.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 7.1,
-          "design": 7.5,
-          "usability": 6.5,
-          "creativity": 7,
-          "content": 7.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -2910,102 +1846,60 @@
       "source": "https://www.awwwards.com/sites/yucca-packaging",
       "critics": [
         {
-          "overall": 6.6,
+          "overall": 6.8,
           "design": 7,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
+          "usability": 6.5,
+          "creativity": 7,
+          "content": 6.5,
+          "coverage": {
+            "frames": 56,
+            "carry": 24,
+            "lead": 11
+          },
           "dev": {
             "animations": 6.5,
-            "accessibility": 3,
+            "accessibility": 4,
             "responsive": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "scored": "2026-12-09",
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "site": "The Real Estate Fund - DD.NYC®",
       "url": "https://tref.digitaldesignnyc.co/",
       "award": "hm",
       "date": "2026-01-30",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 8,
       "jury": null,
       "source": "https://www.awwwards.com/sites/the-real-estate-fund-dd-nyc-r",
       "critics": [
         {
-          "overall": 6.1,
-          "design": 6,
+          "overall": 6.55,
+          "design": 7,
           "usability": 6,
-          "creativity": 6.5,
-          "content": 6,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.2,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.25,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
+          "creativity": 7,
           "content": 5.5,
-          "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 6
+          "coverage": {
+            "frames": 33,
+            "carry": 13,
+            "lead": 1
           },
-          "model": "claude-opus-5-5"
+          "dev": {
+            "animations": 6.5,
+            "accessibility": 5,
+            "responsive": 5.5
+          },
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "scripts": "showpiece",
@@ -3013,7 +1907,6 @@
       "url": "https://sleep-well-creatives.com/",
       "award": "sotd",
       "date": "2026-01-28",
-      "scored": "2026-12-09",
       "pages": 2,
       "jury": {
         "overall": 8.03,
@@ -3033,54 +1926,33 @@
       "source": "https://www.awwwards.com/sites/sleep-well-creative",
       "critics": [
         {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.7,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
+          "overall": 7.25,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 8,
           "content": 7,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 3,
-            "responsive": 5.5
+          "coverage": {
+            "frames": 13,
+            "carry": 12,
+            "lead": 7
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.7,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 7,
           "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 5.5
+            "animations": 7,
+            "accessibility": 4,
+            "responsive": 7
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "site": "Bruno's Portfolio",
       "url": "https://bruno-simon.com/",
       "award": "sotm",
       "date": "2026-01-21",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 2,
       "jury": {
@@ -3098,104 +1970,40 @@
           "markup": 6.8
         }
       },
-      "source": "https://www.awwwards.com/sites/brunos-portfolio",
-      "critics": [
-        {
-          "overall": 6.4,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 5.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 2.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.4,
-          "design": 7,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 5.5,
-          "dev": {
-            "animations": 5,
-            "accessibility": 2.5,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.2,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 5.5,
-          "dev": {
-            "animations": 5.5,
-            "accessibility": 2.5,
-            "responsive": 6
-          },
-          "model": "claude-opus-5-5"
-        }
-      ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "source": "https://www.awwwards.com/sites/brunos-portfolio"
     },
     {
       "site": "Cornwall Museum & Art Gallery",
       "url": "https://cornwallmuseum.org/",
       "award": "none",
       "date": "2026-01-07",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 9,
       "jury": null,
       "source": "https://www.awwwards.com/sites/cornwall-museum-art-gallery",
       "critics": [
         {
-          "overall": 6.3,
-          "design": 6.5,
+          "overall": 6.6,
+          "design": 7,
           "usability": 6,
-          "creativity": 6,
+          "creativity": 6.5,
           "content": 7,
-          "dev": {
-            "animations": 5,
-            "accessibility": 3.5,
-            "responsive": 4.5
+          "coverage": {
+            "frames": 61,
+            "carry": 31,
+            "lead": 10
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.3,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6,
-          "content": 7,
           "dev": {
             "animations": 5.5,
             "accessibility": 3.5,
-            "responsive": 4.5
+            "responsive": 5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.3,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6,
-          "content": 7,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 4
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "site": "LPAS architecture studio",
@@ -3240,7 +2048,6 @@
       "url": "https://lpas.com",
       "award": "sotd",
       "date": "2026-10-10",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 9,
       "jury": {
@@ -3260,47 +2067,27 @@
       },
       "critics": [
         {
-          "overall": 6.35,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 6.5,
-          "dev": {
-            "animations": 6.5,
-            "accessibility": 4,
-            "responsive": 6.5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.3,
-          "design": 6.5,
+          "overall": 6.5,
+          "design": 7,
           "usability": 6,
           "creativity": 6.5,
           "content": 6,
-          "dev": {
-            "animations": 6,
-            "accessibility": 3,
-            "responsive": 5
+          "coverage": {
+            "frames": 51,
+            "carry": 26,
+            "lead": 6
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.35,
-          "design": 6.5,
-          "usability": 6,
-          "creativity": 6.5,
-          "content": 6.5,
           "dev": {
-            "animations": 6,
-            "accessibility": 4,
-            "responsive": 5
+            "animations": 6.5,
+            "accessibility": 4.5,
+            "responsive": 6
           },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     },
     {
       "site": "Maria Vasilyeva portfolio",
@@ -3345,7 +2132,6 @@
       "url": "https://mariavasilyeva.com",
       "award": "sotd",
       "date": "2026-10-09",
-      "scored": "2026-12-09",
       "scripts": "showpiece",
       "pages": 5,
       "jury": {
@@ -3365,47 +2151,647 @@
       },
       "critics": [
         {
-          "overall": 6.65,
-          "design": 7,
+          "overall": 7.05,
+          "design": 7.5,
           "usability": 6,
-          "creativity": 7,
+          "creativity": 8,
           "content": 6.5,
+          "coverage": {
+            "frames": 4,
+            "carry": 3,
+            "lead": 2
+          },
           "dev": {
-            "animations": 7,
+            "animations": 7.5,
             "accessibility": 4,
             "responsive": 5.5
           },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.65,
-          "design": 7,
-          "usability": 6,
-          "creativity": 7,
-          "content": 6.5,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 5
-          },
-          "model": "claude-opus-5-5"
-        },
-        {
-          "overall": 6.25,
-          "design": 6.5,
-          "usability": 5.5,
-          "creativity": 7,
-          "content": 6,
-          "dev": {
-            "animations": 7,
-            "accessibility": 3,
-            "responsive": 5.5
-          },
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
-      "rubric": "dc2c7dcc98dc",
-      "model": "claude-opus-5-5"
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Dwell | A new way home",
+      "url": "https://dwell.au/",
+      "award": "sotd",
+      "date": "2026-12-19",
+      "jury": {
+        "overall": 7.32,
+        "design": 7.29,
+        "usability": 7.32,
+        "creativity": 7.39,
+        "content": 7.26,
+        "dev": {
+          "semantics": 7,
+          "animations": 7.8,
+          "accessibility": 7,
+          "wpo": 7.6,
+          "responsive": 7.8,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/dwell-a-new-way-home",
+      "critics": [
+        {
+          "overall": 7.1,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7,
+          "content": 7.5,
+          "coverage": {
+            "frames": 8,
+            "carry": 5,
+            "lead": 3
+          },
+          "dev": {
+            "animations": 7.5,
+            "accessibility": 5.5,
+            "responsive": 6.5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "booleanSequence",
+      "url": "https://booleansequence.niceunderground.xyz/",
+      "award": "sotd",
+      "date": "2026-12-18",
+      "jury": {
+        "overall": 7.35,
+        "design": 7.39,
+        "usability": 7.23,
+        "creativity": 7.53,
+        "content": 7.17,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 8.2,
+          "accessibility": 7.2,
+          "wpo": 7.8,
+          "responsive": 8.2,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/booleansequence",
+      "critics": [
+        {
+          "overall": 7.45,
+          "design": 7.5,
+          "usability": 7,
+          "creativity": 8,
+          "content": 7.5,
+          "coverage": {
+            "frames": 15,
+            "carry": 13,
+            "lead": 8
+          },
+          "dev": {
+            "animations": 7,
+            "accessibility": 7,
+            "responsive": 7.5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Quynh Folio",
+      "url": "https://quynh.moe/",
+      "award": "sotd",
+      "date": "2026-12-17",
+      "jury": {
+        "overall": 7.44,
+        "design": 7.56,
+        "usability": 7.15,
+        "creativity": 7.63,
+        "content": 7.46,
+        "dev": {
+          "semantics": 7.6,
+          "animations": 8.2,
+          "accessibility": 7.4,
+          "wpo": 7.8,
+          "responsive": 7.4,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/quynh-folio",
+      "critics": [
+        {
+          "overall": 6.75,
+          "design": 7,
+          "usability": 6.5,
+          "creativity": 7,
+          "content": 6,
+          "coverage": {
+            "frames": 5,
+            "carry": 3,
+            "lead": 1
+          },
+          "dev": {
+            "animations": 7.5,
+            "accessibility": 5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "No Mercy Michel",
+      "url": "https://no.merci-michel.com/",
+      "award": "sotd",
+      "date": "2026-12-16",
+      "jury": {
+        "overall": 7.45,
+        "design": 7.4,
+        "usability": 7.33,
+        "creativity": 7.83,
+        "content": 7.29,
+        "dev": {
+          "semantics": 7,
+          "animations": 8,
+          "accessibility": 6.6,
+          "wpo": 7.6,
+          "responsive": 7.4,
+          "markup": 6.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/no-mercy-michel"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "The Content Architecture",
+      "url": "https://www.contentarchitecture.dev/",
+      "award": "sotd",
+      "date": "2026-12-15",
+      "jury": {
+        "overall": 7.46,
+        "design": 7.36,
+        "usability": 7.48,
+        "creativity": 7.61,
+        "content": 7.46,
+        "dev": {
+          "semantics": 8.2,
+          "animations": 9,
+          "accessibility": 7.8,
+          "wpo": 8,
+          "responsive": 8.6,
+          "markup": 7.6
+        }
+      },
+      "source": "https://www.awwwards.com/sites/the-content-architecture",
+      "critics": [
+        {
+          "overall": 7.25,
+          "design": 7.5,
+          "usability": 7,
+          "creativity": 7,
+          "content": 7.5,
+          "coverage": {
+            "frames": 34,
+            "carry": 16,
+            "lead": 8
+          },
+          "dev": {
+            "animations": 7.5,
+            "accessibility": 5,
+            "responsive": 6.5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Yogi Suria — One Thread",
+      "url": "https://ysuriadesign.co/",
+      "award": "sotd",
+      "date": "2026-12-14",
+      "jury": {
+        "overall": 7.46,
+        "design": 7.56,
+        "usability": 7.23,
+        "creativity": 7.63,
+        "content": 7.44,
+        "dev": {
+          "semantics": 7,
+          "animations": 8.4,
+          "accessibility": 7,
+          "wpo": 7.4,
+          "responsive": 7.2,
+          "markup": 7.2
+        }
+      },
+      "source": "https://www.awwwards.com/sites/yogi-suria-one-thread",
+      "critics": [
+        {
+          "overall": 7.25,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 8,
+          "content": 7,
+          "coverage": {
+            "frames": 13,
+            "carry": 13,
+            "lead": 9
+          },
+          "dev": {
+            "animations": 7,
+            "accessibility": 5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Fine Acts",
+      "url": "https://fineacts.co/",
+      "award": "sotd",
+      "date": "2026-12-13",
+      "jury": {
+        "overall": 7.33,
+        "design": 7.44,
+        "usability": 7.23,
+        "creativity": 7.23,
+        "content": 7.4,
+        "dev": {
+          "semantics": 7.4,
+          "animations": 7.4,
+          "accessibility": 6.8,
+          "wpo": 7,
+          "responsive": 7,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/fine-acts"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Ethiack",
+      "url": "https://ethiack.com/",
+      "award": "sotd",
+      "date": "2026-12-12",
+      "jury": {
+        "overall": 7.33,
+        "design": 7.41,
+        "usability": 6.95,
+        "creativity": 7.66,
+        "content": 7.5,
+        "dev": {
+          "semantics": 7.2,
+          "animations": 8.2,
+          "accessibility": 6.6,
+          "wpo": 7.4,
+          "responsive": 7.8,
+          "markup": 7
+        }
+      },
+      "source": "https://www.awwwards.com/sites/ethiack",
+      "critics": [
+        {
+          "overall": 7.2,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7.5,
+          "content": 7.5,
+          "coverage": {
+            "frames": 44,
+            "carry": 40,
+            "lead": 8
+          },
+          "dev": {
+            "animations": 6,
+            "accessibility": 5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Yehor Herasymenko '26",
+      "url": "https://herasymenkox.com/",
+      "award": "sotd",
+      "date": "2026-12-11",
+      "jury": {
+        "overall": 7.41,
+        "design": 7.38,
+        "usability": 7.35,
+        "creativity": 7.48,
+        "content": 7.6,
+        "dev": {
+          "semantics": 7.4,
+          "animations": 8.2,
+          "accessibility": 7.4,
+          "wpo": 7.6,
+          "responsive": 7.6,
+          "markup": 8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/yehor-herasymenko-26"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Monument",
+      "url": "https://monument.tv/",
+      "award": "sotd",
+      "date": "2026-12-10",
+      "jury": {
+        "overall": 7.43,
+        "design": 7.5,
+        "usability": 7.22,
+        "creativity": 7.53,
+        "content": 7.53,
+        "dev": {
+          "semantics": 7,
+          "animations": 8,
+          "accessibility": 7.2,
+          "wpo": 6.6,
+          "responsive": 7.2,
+          "markup": 7.4
+        }
+      },
+      "source": "https://www.awwwards.com/sites/monument"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Griflan Labs",
+      "url": "https://labs.griflan.com/",
+      "award": "sotd",
+      "date": "2026-12-09",
+      "jury": {
+        "overall": 7.47,
+        "design": 7.39,
+        "usability": 7.38,
+        "creativity": 7.8,
+        "content": 7.38,
+        "dev": {
+          "semantics": 7,
+          "animations": 8.6,
+          "accessibility": 7,
+          "wpo": 8.2,
+          "responsive": 7.6,
+          "markup": 7.2
+        }
+      },
+      "source": "https://www.awwwards.com/sites/griflan-labs",
+      "critics": [
+        {
+          "overall": 7.1,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7.5,
+          "content": 6.5,
+          "coverage": {
+            "frames": 4,
+            "carry": 4,
+            "lead": 1
+          },
+          "dev": {
+            "animations": 7,
+            "accessibility": 5,
+            "responsive": 6
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Continuance",
+      "url": "https://continuance.ai/",
+      "award": "sotd",
+      "date": "2026-12-08",
+      "jury": {
+        "overall": 7.47,
+        "design": 7.52,
+        "usability": 7.1,
+        "creativity": 7.9,
+        "content": 7.54,
+        "dev": {
+          "semantics": 7,
+          "animations": 8.2,
+          "accessibility": 6.8,
+          "wpo": 7,
+          "responsive": 7.4,
+          "markup": 6.8
+        }
+      },
+      "source": "https://www.awwwards.com/sites/continuance"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Ordix",
+      "url": "https://ordix.org/",
+      "award": "hm",
+      "date": "2026-11-23",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/ordix",
+      "critics": [
+        {
+          "overall": 7.15,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7.5,
+          "content": 7,
+          "coverage": {
+            "frames": 24,
+            "carry": 19,
+            "lead": 6
+          },
+          "dev": {
+            "animations": 7,
+            "accessibility": 4,
+            "responsive": 5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "La boite à slides",
+      "url": "https://laboiteaslides.fr/",
+      "award": "sotd",
+      "date": "2026-11-23",
+      "jury": {
+        "overall": 7.5,
+        "design": 7.27,
+        "usability": 7.66,
+        "creativity": 7.7,
+        "content": 7.58,
+        "dev": {
+          "semantics": 7.8,
+          "animations": 7.6,
+          "accessibility": 7.2,
+          "wpo": 7.6,
+          "responsive": 7.2,
+          "markup": 7.2
+        }
+      },
+      "source": "https://www.awwwards.com/sites/la-boite-a-slide"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "OTTO — Vase U (III)",
+      "url": "http://ottoobjects.com/",
+      "award": "hm",
+      "date": "2026-11-22",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/otto-vase-u-iii",
+      "critics": [
+        {
+          "overall": 7.25,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 8,
+          "content": 7,
+          "coverage": {
+            "frames": 54,
+            "carry": 47,
+            "lead": 27
+          },
+          "dev": {
+            "animations": 7,
+            "accessibility": 5,
+            "responsive": 6.5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "HUMAN.md",
+      "url": "https://human-md.ai/",
+      "award": "hm",
+      "date": "2026-11-22",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/human-md-1",
+      "critics": [
+        {
+          "overall": 7.45,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 8.5,
+          "content": 8,
+          "coverage": {
+            "frames": 13,
+            "carry": 13,
+            "lead": 9
+          },
+          "dev": {
+            "animations": 7.5,
+            "accessibility": 6,
+            "responsive": 7
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Motive One",
+      "url": "https://motiveone.com/",
+      "award": "hm",
+      "date": "2026-11-22",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/motive-one",
+      "critics": [
+        {
+          "overall": 7.05,
+          "design": 7.5,
+          "usability": 6.5,
+          "creativity": 7,
+          "content": 7,
+          "coverage": {
+            "frames": 52,
+            "carry": 15,
+            "lead": 11
+          },
+          "dev": {
+            "animations": 7,
+            "accessibility": 5,
+            "responsive": 6.5
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
+    },
+    {
+      "scripts": "showpiece",
+      "site": "Ethel Coppieters",
+      "url": "https://ethelcoppieters.com/",
+      "award": "hm",
+      "date": "2026-11-22",
+      "jury": null,
+      "source": "https://www.awwwards.com/sites/ethel-coppieters",
+      "critics": [
+        {
+          "overall": 6.85,
+          "design": 7,
+          "usability": 7,
+          "creativity": 6.5,
+          "content": 6.5,
+          "coverage": {
+            "frames": 13,
+            "carry": 9,
+            "lead": 1
+          },
+          "dev": {
+            "animations": 7.5,
+            "accessibility": 6.5,
+            "responsive": 7
+          },
+          "model": "claude-opus-5-6"
+        }
+      ],
+      "scored": "2026-12-25",
+      "rubric": "70a3562422fd",
+      "model": "claude-opus-5-6"
     }
   ]
 }
