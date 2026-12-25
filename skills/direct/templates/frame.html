@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  A style frame: one concept, drawn far enough to choose it. Copy to design/frames/a.html, b.html and c.html.
+  Two sections: the hero at full strength, and one plain section from lower down the page that only echoes the idea.
+    data-concept    the letter from the Concepts table (on <html>)
+    data-layout     the hero's layout rule in two or three words
+    data-signature  the signature moment this still is caught in
+  Real headline, real copy, the concept's own typeface, palette and signature element. Fonts: @font-face from files in
+  the project, or data URLs (nothing is fetched from the network). No scripts: draw the signature at its best moment.
+  Shoot them: node <direct skill>/scripts/frames.mjs <project dir>
+-->
+<html lang="en" data-concept="{{A}}" data-layout="{{layout rule}}" data-signature="{{the moment shown}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Project}}: concept {{A}}</title>
+<style>
+  /* @font-face { font-family: "Display"; src: url("../fonts/display.woff2"); } */
+  * { box-sizing: border-box; margin: 0; }
+  body { background: {{ground}}; color: {{ink}}; font: 18px/1.5 {{text face}}, sans-serif; }
+  section { position: relative; min-height: 100svh; padding: clamp(16px, 3vw, 48px); overflow: hidden; }
+  h1 { font-family: {{display face}}, sans-serif; }
+  @media (max-width: 600px) { /* composed for a thumb, not the desktop squeezed */ }
+</style>
+</head>
+<body>
+  <section data-frame="hero"><h1>{{the real headline}}</h1></section>
+  <section data-frame="echo"><h2>{{a real section title}}</h2><p>{{real copy at its real length}}</p></section>
+</body>
+</html>

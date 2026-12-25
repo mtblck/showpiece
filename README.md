@@ -59,12 +59,13 @@ Or try it from a clone: `claude --plugin-dir path/to/showpiece`.
 /showpiece:direct redesign this site so it stops looking like a template
 ```
 
-You get `DESIGN.md` (brief, assumptions, three scored concepts, the concept card, the system, what changes on
+You get `DESIGN.md` (brief, assumptions, three concepts drawn side by side, the concept card, the system, what changes on
 each platform, and a genericness test), grey-box wireframes of every section or screen in
 `design/wireframes.html`, reviewed before any color is chosen, and `design/tokens.json`. Then:
 
 ```bash
 node skills/direct/scripts/check-design.mjs .          # missing decisions and wireframes, contrast, sizes
+node skills/direct/scripts/frames.mjs .                # the three concepts, drawn side by side (Playwright)
 node skills/direct/scripts/wireframes.mjs .            # wireframe screenshots at 1440 and 390 px (Playwright)
 node skills/direct/scripts/tokens.mjs design/tokens.json --out src/styles --targets css
 node skills/direct/scripts/tokens.mjs design/tokens.json --out ios/App/Theme --targets swift

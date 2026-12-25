@@ -200,3 +200,19 @@ export function kind(t) {
   }
   return 'other'
 }
+
+// Two concepts that share a layout rule, or both a display face and a ground color, are one design twice.
+export function alike(concepts) {
+  const key = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const near = (a, b) => a && b && Math.hypot(...a.map((v, i) => v - b[i])) < 40
+  const out = []
+  for (let i = 0; i < concepts.length; i++) for (let j = i + 1; j < concepts.length; j++) {
+    const [a, b] = [concepts[i], concepts[j]]
+    const same = []
+    if (key(a.layout) && key(a.layout) === key(b.layout)) same.push(`the layout rule "${a.layout}"`)
+    if (key(a.signature) && key(a.signature) === key(b.signature)) same.push(`the signature "${a.signature}"`)
+    if (key(a.face) && key(a.face) === key(b.face) && near(a.ground, b.ground)) same.push(`the display face (${a.face}) on nearly the same ground color`)
+    if (same.length) out.push(`${a.name} and ${b.name} share ${same.join(' and ')}: a choice between them is a choice of words`)
+  }
+  return out
+}

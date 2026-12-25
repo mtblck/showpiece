@@ -49,7 +49,9 @@ Break: {{the field's habits the concept leaves behind: usually looks}}
 
 Scores 1 to 5: originality, fit, feasibility on every named platform, portability (lower is better).
 
-Pick: {{letter}}, because {{one line}}. Borrowed from a runner-up: {{detail, or "nothing"}}.
+Frames: `design/frames/` (references/frames.md)
+
+Pick: {{letter}}, chosen by {{the person, a fresh critic, or you}} from the frames, because {{one line}}. Borrowed from a runner-up: {{detail, or "nothing"}}.
 
 ## Concept card
 

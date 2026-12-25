@@ -38,7 +38,8 @@ Write one concept from each of three different territories.
 4. Score 1 to 5: originality, fit, feasibility on **every named platform**, and portability
    (lower is better). A concept that only works with a pointer, or only in WebGL, scores low on
    feasibility when phones or native apps are in scope.
-5. Pick the best total. A runner-up can lend one detail (the 404, an empty state, the app icon),
+5. Draw all three (`frames.md`) and choose from the pictures. The totals break a tie and rule out what a
+   platform can't do. A runner-up can lend one detail (the 404, an empty state, the app icon),
    never the structure.
 6. Kill a concept whose only expression is the hero or the onboarding. It has to reach the
    footer, the settings screen, the empty state and the 404.

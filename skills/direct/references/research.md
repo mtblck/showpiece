@@ -152,3 +152,20 @@ nominees; a site's own page shows whether it won. The approach of studying real 
 before designing comes from ethanplusai/designtaste's design-taste skill (MIT), read
 2026-12-08. That skill clones one reference's whole system, and Showpiece deliberately
 doesn't (see guidelines section 1).
+
+## [R15] Compare several drawn options, side by side
+
+- Dow, Glassco, Kass, Schwarz, Schwartz and Klemmer, "Parallel Prototyping Leads to Better Design Results, More
+  Divergence, and Increased Self-Efficacy", ACM TOCHI 2010: novice designers who made several web ads before
+  getting critique did better on click-through and expert ratings, and made more varied designs, than those who
+  revised one ad at a time. https://cs303.stanford.edu/papers/ParallelPrototyping2010-final.pdf
+- Models judging pictures agreed with people more often when picking between two than when giving scores, by a
+  margin that varied a lot between models: "MLLM-as-a-Judge", https://arxiv.org/pdf/2402.04788. UI-Bench
+  compares designs in pairs because it found absolute ratings too noisy: https://arxiv.org/pdf/2508.20410.
+- Judges can favor the left or the right option whatever it holds, so each pair is shown in both orders:
+  "Judging the Judges", https://arxiv.org/html/2406.07791v6 (a study of text, not pictures).
+- Showpiece's own critic gives scores that bunch: over 150 passes on 50 sites, Design never went above 7.5
+  (`jury/references/calibration.md`).
+- Limits: the prototyping study is about people making banner ads, not models making sites, and nothing here
+  shows that style frames raise a jury score. Secondhand: search summaries of these papers, read 2026-12-25;
+  re-read them before leaning on a number.

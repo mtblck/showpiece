@@ -11,6 +11,11 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `direct` draws each of the three concepts before one is picked: a hero and one quiet section, in
+  `design/frames/`. `frames.mjs` shoots them at desktop and phone size and sets them side by side, so you choose
+  from pictures. Without you, a fresh critic picks between pairs, each shown in both orders. (#77)
+- `frames.mjs` and `check-design.mjs` warn when two concepts share a layout rule or a signature. `frames.mjs` also
+  compares display face and ground color, and says when a font didn't load. (#77)
 - `qa.mjs` in the `site` skill runs the whole measured QA pass (crawl, audit, style read, drift check) in one
   command and prints one list of what to fix, worst first. (#76)
 - `engine.mjs` in the `site` skill copies the motion engine, the stack's adapter, the base CSS and, with

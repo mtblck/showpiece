@@ -8,9 +8,9 @@
 // Usage: node check-design.mjs [project dir] [--json]
 // Reads only local files and never edits anything. Exit code 1 if any error.
 
-import { readFileSync, existsSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { resolve, join, relative, isAbsolute } from 'node:path'
-import { flatten, resolveAll, parseColor, contrast, toHex, toPx, families, kind } from './lib.mjs'
+import { flatten, resolveAll, parseColor, contrast, toHex, toPx, families, kind, alike } from './lib.mjs'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json')
@@ -21,7 +21,7 @@ if (!existsSync(root) || !statSync(root).isDirectory()) {
 }
 const findings = []
 const add = (level, rule, message, file) => findings.push({ level, rule, message, file: file ? relative(root, file) : undefined })
-const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, precedents: 0, carries: 0, leads: null, echoes: null, wireframes: null, frames: 0 }
+const summary = { design: null, tokens: null, platforms: [], modes: ['light'], concepts: 0, precedents: 0, carries: 0, leads: null, echoes: null, wireframes: null, frames: 0, styleFrames: 0 }
 
 // ---- DESIGN.md ----
 const designPath = join(root, 'DESIGN.md')
@@ -110,6 +110,19 @@ if (design) {
   summary.concepts = Math.max(0, rows.length - 1)
   const listed = (concepts.match(/^\s*(?:###|\d+\.|[-*])\s+\S/gm) ?? []).length
   if (Math.max(summary.concepts, listed) < 3) add('warn', 'concepts', 'Fewer than three concepts written down: generate three from different territories and score them', designPath)
+
+  // Style frames: one drawn page per concept, so the pick is made from pictures. A warning, like precedents.
+  const framesDir = join(root, 'design', 'frames')
+  let drawn = []
+  try { drawn = readdirSync(framesDir).filter((f) => f.endsWith('.html')) } catch {}
+  summary.styleFrames = drawn.length
+  if (drawn.length < 3) add('warn', 'frames', `${drawn.length} style frame(s) in design/frames: draw a hero and an echo section for each concept before you pick (references/frames.md)`, designPath)
+  const told = drawn.map((f) => {
+    const tag = (readFileSync(join(framesDir, f), 'utf8').match(/<html\b[^>]*>/i) ?? [''])[0]
+    const data = (k) => tag.match(new RegExp(`data-${k}="([^"]*)"`, 'i'))?.[1]
+    return { name: f, layout: data('layout'), signature: data('signature') }
+  })
+  for (const m of alike(told)) add('warn', 'frames', m, designPath)
 
   // Precedents and the profile are warnings, so designs written before the step still build.
   const precedents = section('Precedents')
