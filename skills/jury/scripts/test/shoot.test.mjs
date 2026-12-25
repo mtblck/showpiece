@@ -1,6 +1,6 @@
 // Runs shoot.mjs on the mobile fixture when Playwright and a Chromium can be found; CI without
 // Playwright skips it and says why.
-import { test } from 'node:test'
+import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -13,6 +13,9 @@ import { serve } from '../serve.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 let playwright = null
 try { playwright = createRequire(join(process.cwd(), 'noop.js')).resolve('playwright') } catch {}
+
+// Each test mostly waits on its own browser, so three run side by side.
+describe('shoot.mjs', { concurrency: 3 }, () => {
 
 test('shoots desktop, a throttled phone, a 360 px phone and landscape', { skip: playwright ? false : 'Playwright is not installed here', timeout: 240000 }, async () => {
   const server = await serve(join(here, 'fixtures', 'mobile'), 0)
@@ -139,4 +142,5 @@ test('times a loader as it ran, shoots a one-screen page once, and follows a men
   } finally {
     server.close()
   }
+})
 })
