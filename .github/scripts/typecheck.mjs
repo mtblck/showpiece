@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BUGS = new Set(['TS1192', 'TS2304', 'TS2305', 'TS2307', 'TS2448', 'TS2551', 'TS2552', 'TS2554', 'TS2555', 'TS2613', 'TS2614', 'TS2724']);
+const BUGS = new Set(['TS1192', 'TS2304', 'TS2305', 'TS2307', 'TS2448', 'TS2459', 'TS2551', 'TS2552', 'TS2554', 'TS2555', 'TS2613', 'TS2614', 'TS2724']);
 const require = createRequire(path.join(process.cwd(), 'noop.js'));
 let tsc; let types;
 try {

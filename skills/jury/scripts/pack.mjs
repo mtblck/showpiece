@@ -157,7 +157,7 @@ async function main() {
     const audit = fs.readFileSync(path.resolve(auditPath), 'utf8');
     fs.writeFileSync(path.join(out, 'audit.txt'), audit);
     const { devScores, devMarkdown } = await import('./dev.mjs');
-    const { loadShots } = await import('./score.mjs');
+    const { loadShots } = await import('./shots.mjs');
     const dev = devScores(loadShots(shots), audit);
     fs.writeFileSync(path.join(out, 'dev.md'), devMarkdown(dev));
     fs.writeFileSync(path.join(out, 'dev.json'), JSON.stringify(dev, null, 2) + '\n');

@@ -5,7 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validate, compute, markdown, replaceBlock, criticOf, estimate, runBatch, evidenceHash, criticBrief, parseCritic, runCritics, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
+import { criticBrief } from '../brief.mjs';
+import { validate, compute, markdown, criticOf, estimate } from '../fit.mjs';
+import { replaceBlock, runBatch, evidenceHash, parseCritic, runCritics, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
