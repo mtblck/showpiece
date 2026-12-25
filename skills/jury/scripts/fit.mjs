@@ -11,6 +11,8 @@ export const WEIGHTS = { design: 0.4, usability: 0.3, creativity: 0.2, content: 
 export const MIN_FOR_LINE = 8;
 // A site scored within this many days of its award is still likely the one the jury saw.
 export const FRESH_DAYS = 35;
+// With this many fresh winners the offset is measured on them alone; with fewer, on every winner.
+export const MIN_FRESH = 8;
 
 export const isScore = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 10;
 
@@ -124,13 +126,20 @@ export function compute(data, { includeOriginal = false } = {}) {
   const warnings = wrong.sort((a, b) => b[0] - a[0]).map((w) => w[1]);
   const spread = offsets.overall ? round(offsets.overall.max - offsets.overall.min) : null;
 
+  // The winners the estimate is fitted on: an old site has often changed since its jury saw it.
+  const recent = used.filter((r) => { const d = days(r); return d !== null && d <= FRESH_DAYS; });
+  const basis = recent.length >= MIN_FRESH ? 'fresh' : 'all';
+  const base = basis === 'fresh' ? recent : used;
+
   // How well each method predicts a site it hasn't seen.
-  const full = used.filter((r) => hasCats(r.jury) && hasCats(r.critic));
-  const error = { offset: leaveOneOut(used, fitOffset), mean: leaveOneOut(used, fitMean), line: full.length >= MIN_FOR_LINE && full.length === used.length ? leaveOneOut(full, fitLine) : null };
+  const full = base.filter((r) => hasCats(r.jury) && hasCats(r.critic));
+  const error = { offset: leaveOneOut(base, fitOffset), mean: leaveOneOut(base, fitMean), line: full.length >= MIN_FOR_LINE && full.length === base.length ? leaveOneOut(full, fitLine) : null };
   // The line is fitted on winners only, so on a weaker site it reads outside what it has seen: a fit
   // with flat slopes would answer about the mean jury score for any site. It replaces the flat offset
   // only when it also beats that yardstick.
   const method = error.line !== null && error.line < error.offset && error.line < error.mean ? 'line' : 'offset';
+  // An estimate worth showing beats the yardstick. Too few sites to tell: null.
+  const useful = error.offset === null ? null : error[method] < error.mean;
   const line = method === 'line' ? Object.fromEntries(Object.entries(fitLine(full).per).map(([c, { a, b }]) => [c, { a: round(a), b: round(b) }])) : null;
 
   // Swing: how far the overall moves between blind passes on the same evidence.
@@ -144,8 +153,8 @@ export function compute(data, { includeOriginal = false } = {}) {
   const age = fresh.length && old.length ? { fresh: { n: fresh.length, gap: round(mean(fresh.map((x) => x.gap))) }, old: { n: old.length, gap: round(mean(old.map((x) => x.gap))) } } : null;
   const models = [...new Set(scored.flatMap((r) => [r.model, ...(r.critics || []).map((c) => c.model)]).filter((m) => typeof m === 'string'))];
 
-  return { runs: used.length, offsets, dev, perSite, warnings, spread, estimateOffset: offsets.overall ? round1(offsets.overall.mean) : null,
-    error, method, line, swing, age, models, ranking: pairs ? { pairs, ordered, share: round(ordered / pairs) } : null };
+  return { runs: used.length, offsets, dev, perSite, warnings, spread, estimateOffset: base.length ? round1(mean(base.map((r) => r.jury.overall - r.critic.overall))) : null,
+    basis, fitted: base.length, useful, error, method, line, swing, age, models, ranking: pairs ? { pairs, ordered, share: round(ordered / pairs) } : null };
 }
 
 // The jury estimate for one critic score, by the method that did best on sites left out.
@@ -154,7 +163,7 @@ export function estimate(critic, data, opts) {
   if (!critic || !isScore(critic.overall) || r.estimateOffset === null) return null;
   const byLine = r.method === 'line' && hasCats(critic);
   const value = byLine ? Object.entries(WEIGHTS).reduce((a, [c, w]) => a + w * (r.line[c].a + r.line[c].b * critic[c]), 0) : critic.overall + r.estimateOffset;
-  return { estimate: round1(value), method: byLine ? 'line' : 'offset', offset: r.estimateOffset, error: byLine ? r.error.line : r.error.offset, baseline: r.error.mean, runs: r.runs, spread: r.spread, models: r.models };
+  return { estimate: round1(value), method: byLine ? 'line' : 'offset', offset: r.estimateOffset, error: byLine ? r.error.line : r.error.offset, baseline: r.error.mean, useful: r.useful, basis: r.basis, runs: r.fitted, spread: r.spread, models: r.models };
 }
 const round1 = (n) => Math.round(n * 10) / 10;
 export const name = (a) => ({ sotm: 'Site of the Month', sotd: 'Site of the Day', hm: 'Honorable Mention', none: 'no award' }[a]);
@@ -175,14 +184,14 @@ export function markdown(result, { includeOriginal = false, date } = {}) {
     lines.push('', '| Developer area | Mean gap | Min | Max | Runs |', '|---|---|---|---|---|');
     for (const d of devRows) lines.push(`| ${LABEL[d]} | ${fmt(result.dev[d].mean)} | ${fmt(result.dev[d].min)} | ${fmt(result.dev[d].max)} | ${result.dev[d].n} |`);
   }
-  lines.push('', `**Jury estimate offset: +${result.estimateOffset.toFixed(1)}** (the mean overall gap, to one decimal).` +
+  lines.push('', `**Jury estimate offset: +${result.estimateOffset.toFixed(1)}** (the mean overall gap${result.basis === 'fresh' ? ` on the ${result.fitted} winners scored within ${FRESH_DAYS} days of the award` : ''}, to one decimal).` +
     ` Overall spread across runs: ${fmt(result.spread)}.`);
   const e = result.error;
   if (e && e.offset !== null) {
     lines.push('', `**Error on a site left out of the fit** (mean, in points): flat offset ${fmt(e.offset)}` +
       `${e.line !== null ? `, a line per category ${fmt(e.line)}` : ''}, and ${fmt(e.mean)} for answering the mean jury score whatever the critic said. ` +
       (Math.min(e.offset, e.line ?? Infinity) < e.mean ? `The estimate uses ${result.method === 'line' ? 'the line per category' : 'the flat offset'}.`
-        : 'Until a method beats that last number, the estimate says little about where a winner falls among winners, and it stays on the flat offset.') +
+        : 'Until a method beats that last number, the estimate says nothing a guess would not, and score cards leave it out.') +
       (e.line === null ? ` A line per category is fitted from ${MIN_FOR_LINE} scored sites.` : ''));
   }
   if (result.swing) lines.push('', `**Swing between blind passes on the same evidence:** ${fmt(result.swing.mean)} on average, ${fmt(result.swing.max)} at most, over ${result.swing.sites} site${result.swing.sites === 1 ? '' : 's'}.`);

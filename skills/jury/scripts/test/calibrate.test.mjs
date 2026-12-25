@@ -126,20 +126,31 @@ test('with enough sites a line per category is used only when it beats the flat 
   assert.match(markdown(compute(many)), /a line per category 0\.00/);
 });
 
-test('the report says so when the estimate does no better than the mean jury score', () => {
+test('an estimate that does no better than the mean jury score is marked as no use', () => {
+  // The jury's scores have nothing to do with the critic's, so adding a gap only adds noise.
+  const jury = [7.2, 7.6, 7.3, 7.7, 7.2, 7.6]; const critic = [7, 6, 6.9, 6.1, 7.1, 6.2];
+  const r = compute({ runs: jury.map((j, i) => run(`s${i}`, 'sotd', scores(j, 7), scores(critic[i], 6))) });
+  assert.ok(r.error.offset > r.error.mean);
+  assert.equal(r.useful, false);
+  assert.match(markdown(r), /score cards leave it out/);
+  assert.equal(compute(data).useful, null, 'two sites are too few to tell');
+});
+
+test('the offset comes from fresh winners once there are eight of them', () => {
+  const at = (i, scored, gap) => ({ ...run(`s${i}`, 'sotd', scores(7.5, 7), scores(7.5 - gap, 6)), date: '2026-12-01', scored });
+  const mix = (fresh) => compute({ runs: [...Array.from({ length: fresh }, (_, i) => at(i, '2026-12-20', 0.4)), ...Array.from({ length: 5 }, (_, i) => at(50 + i, '2027-06-01', 1.4))] });
+  assert.deepEqual([mix(8).basis, mix(8).fitted, mix(8).estimateOffset], ['fresh', 8, 0.4]);
+  assert.deepEqual([mix(7).basis, mix(7).fitted, mix(7).estimateOffset], ['all', 12, 0.8]);
+  assert.match(markdown(mix(8)), /on the 8 winners scored within 35 days/);
+});
+
+test('the report lists the ten widest inversions, not all of them', () => {
   const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
   const r = compute(shipped);
-  assert.ok(r.error.offset > r.error.mean);
-  assert.match(markdown(r), /says little about where a winner falls among winners/);
-  // A line that beats the flat offset but not the yardstick is not used.
-  assert.ok(r.error.line < r.error.offset && r.error.line >= r.error.mean);
-  assert.equal(r.method, 'offset');
   assert.ok(r.ranking.pairs > 500, 'the 2026 pool gives hundreds of pairs');
-  // The card lists the ten widest inversions, not all of them.
   assert.ok(r.warnings.length > 100);
   assert.equal(markdown(r).split('\n').filter((l) => /from the critic, above/.test(l)).length, 10);
 });
-
 // A 2 x 2 PNG in two colors, so the evidence check sees a frame with something on it.
 const HERO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP8z8Dwn4GBgYmBgQEADRMCAchVdWYAAAAASUVORK5CYII=', 'base64');
 
