@@ -117,3 +117,25 @@ test('--phase desktop then --phase phone leaves the same evidence as one crawl',
     server.close()
   }
 })
+
+test('times a loader as it ran, shoots a one-screen page once, and follows a menu drawn by script', { skip: playwright ? false : 'Playwright is not installed here', timeout: 240000 }, async () => {
+  const { mkdirSync, writeFileSync, readdirSync } = await import('node:fs')
+  const site = mkdtempSync(join(tmpdir(), 'jury-spa-'))
+  writeFileSync(join(site, 'index.html'), '<!doctype html><title>Home</title><main style="height:2400px"><h1>Home</h1><nav></nav></main><div id="loader" style="position:fixed;inset:0;background:#111"></div><script src="/app.js"></script>')
+  writeFileSync(join(site, 'app.js'), "document.querySelector('nav').innerHTML = '<a href=\"/about/\">About</a>'; setTimeout(() => document.getElementById('loader').remove(), 1000)")
+  mkdirSync(join(site, 'about'))
+  writeFileSync(join(site, 'about', 'index.html'), `<!doctype html><title>About</title><h1>About</h1><p>${'One screen of words, long enough not to look like a start screen. '.repeat(12)}</p>`)
+  const server = await serve(site, 0)
+  const out = mkdtempSync(join(tmpdir(), 'jury-spa-out-'))
+  try {
+    await new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${server.address().port}/`, '--crawl', '--out', out, '--hovers', '0', '--steps', '2', '--no-throttle', '--no-motion'], { timeout: 230000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok())))
+    const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'))
+    assert.deepEqual(summary.map((s) => s.page), ['home', 'about', '404'])
+    const home = JSON.parse(readFileSync(join(out, 'home', 'report.json'), 'utf8'))
+    for (const ms of [home.desktop.loaderMs, home.mobile.loaderMs]) assert.ok(ms >= 1000 && ms < 1900, `the loader ran 1000 ms, recorded as ${ms}`)
+    assert.ok(existsSync(join(out, 'home', 'd-03-scroll.png')))
+    for (const p of ['about', '404']) assert.ok(!readdirSync(join(out, p)).some((f) => /-scroll/.test(f)), `${p} cannot scroll, so it has no scroll frames`)
+  } finally {
+    server.close()
+  }
+})

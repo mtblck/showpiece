@@ -192,3 +192,21 @@ test('template placeholders and paths outside the project are errors', () => {
   const out = withWireframes('', (d) => d.replace('Tokens:', 'Wireframes: ../elsewhere.html\nTokens:'))
   assert.ok(has(out, 'wireframes', /points outside the project/))
 })
+
+test('only the first name in a font stack counts as a family', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'design-'))
+  cpSync(join(here, 'fixtures', 'good'), dir, { recursive: true })
+  const file = join(dir, 'design', 'tokens.json')
+  const tokens = JSON.parse(readFileSync(file, 'utf8'))
+  let i = 0
+  const walk = (o) => {
+    for (const v of Object.values(o)) if (v && typeof v === 'object') {
+      if (v.$value?.fontFamily) v.$value.fontFamily = i++ % 2 ? ['Archivo', 'Arial Narrow', 'Helvetica', 'sans-serif'] : ['Host Grotesk', 'Segoe UI', 'Arial', 'sans-serif']
+      walk(v)
+    }
+  }
+  walk(tokens)
+  assert.ok(i >= 2)
+  writeFileSync(file, JSON.stringify(tokens))
+  assert.ok(!has(run(dir), 'families', /font families/))
+})

@@ -51,7 +51,7 @@ else if (existsSync(target) && statSync(target).isDirectory()) {
   console.error(`No page at ${target}: give a URL, an HTML file or a build folder`)
   process.exit(2)
 }
-const urls = [base, ...(opt('--pages') ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((p) => new URL(p, base).href)]
+const urls = [...new Set([new URL(base).href, ...(opt('--pages') ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((p) => new URL(p, base).href)])]
 const origin = new URL(base).origin
 for (const u of urls) if (new URL(u).origin !== origin) {
   console.error(`--pages stays on ${origin}: ${u} is another site`)

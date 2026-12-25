@@ -261,7 +261,7 @@ const sha = (parts) => { const h = crypto.createHash('sha256'); for (const p of 
 
 // A hash of the scripts that make the evidence: when it changes, earlier captures are stale.
 export function scriptsHash(dir = here) {
-  return sha(['shoot.mjs', 'loader.mjs', 'browser.mjs', 'audit.mjs'].map((f) => { try { return fs.readFileSync(path.join(dir, f)); } catch { return ''; } }));
+  return sha(['shoot.mjs', 'crawl.mjs', 'loader.mjs', 'gate.mjs', 'browser.mjs', 'audit.mjs'].map((f) => { try { return fs.readFileSync(path.join(dir, f)); } catch { return ''; } }));
 }
 // A hash of one site's evidence: every report and the audit by content, every frame by name and size.
 // A critic's result is only good for the evidence hash it was scored on.

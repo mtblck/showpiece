@@ -16,6 +16,8 @@
 // site-wide parts); --full runs them on every page. Pages are shot --parallel at a time (3), and
 // then each page's throttled phone pass runs alone, so its timings aren't skewed by the others.
 // --quick crawls only the home page and the 404.
+// A start URL with a path (https://site.com/docs/) crawls only what is linked under it; --whole-origin
+// crawls the rest of the origin too.
 // --pages home,work re-shoots only those pages of an earlier crawl in <out>, keeping the rest of
 // summary.json. The old evidence for each moves to <out>/.before/<page>/ first, for diff.mjs.
 // --phase desktop stops a crawl before the throttled phone passes; --phase phone runs only those, on
@@ -36,13 +38,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { launch } from './browser.mjs';
+import { pickPages } from './crawl.mjs';
 import { loaderScan } from './loader.mjs';
 import { gateScan, gatePending, wallScan } from './gate.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--out', '--steps', '--max', '--tabs', '--hovers', '--parallel', '--pages', '--phase'];
 const url = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b] [--no-start] [--software]'); process.exit(1); }
+if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b] [--no-start] [--software] [--whole-origin]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const outRoot = path.resolve(opt('out', '.shots'));
 const steps = parseInt(opt('steps', '6'), 10);
@@ -67,7 +70,7 @@ const AXE_CDN = { url: 'https://cdn.jsdelivr.net/npm/axe-core@4.14.0/axe.min.js'
 async function loadAxe() {
   try { return fs.readFileSync(createRequire(path.join(process.cwd(), 'noop.js')).resolve('axe-core/axe.min.js'), 'utf8'); } catch {}
   try {
-    const r = await fetch(AXE_CDN.url);
+    const r = await fetch(AXE_CDN.url, { signal: AbortSignal.timeout(20000) });
     if (!r.ok) return null;
     const body = Buffer.from(await r.arrayBuffer());
     if (crypto.createHash('sha384').update(body).digest('base64') === AXE_CDN.sha384) return body.toString('utf8');
@@ -76,34 +79,16 @@ async function loadAxe() {
   return null;
 }
 
-// One representative URL per page type: home, each top-level page, one item per collection
-// (/work/a and /work/b are both "work-item"), plus a missing URL for the 404.
-async function pickPages(start, max) {
-  const origin = new URL(start).origin;
-  const types = new Map([['home', new URL(start).href]]);
-  const queue = [new URL(start).href];
-  const seen = new Set(queue);
-  for (let fetched = 0; queue.length && fetched < 30 && types.size < max; fetched++) {
-    const u = queue.shift();
-    let html = '';
-    try { const r = await fetch(u); if (!r.ok || !(r.headers.get('content-type') || '').includes('html')) continue; html = await r.text(); } catch { continue; }
-    for (const m of html.matchAll(/<a\b[^>]*\shref=["']([^"'#]+)[^"']*["']/gi)) {
-      let next;
-      try { next = new URL(m[1].replace(/&amp;/g, '&'), u); } catch { continue; }
-      next.hash = ''; next.search = '';
-      if (next.origin !== origin || seen.has(next.href) || /\.(?!html?$)[a-z0-9]{2,5}$/i.test(next.pathname)) continue;
-      seen.add(next.href);
-      const segs = next.pathname.split('/').filter(Boolean);
-      if (!segs.length) continue;
-      const type = segs.length === 1 ? segs[0] : `${segs[0]}-item`;
-      if (!types.has(type) && types.size < max) types.set(type, next.href);
-      queue.push(next.href);
-    }
-  }
-  types.set('404', new URL(`/__shoot-missing-page-${Date.now()}`, origin).href);
-  return [...types].map(([name, href]) => ({ name: name.replace(/[^a-z0-9-]/gi, '_'), url: href }));
-}
-
+// The links a page shows once its scripts have run, for sites whose menu is not in the HTML.
+const renderedLinks = async (browser, u) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await page.goto(u, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    await page.waitForSelector('a[href]', { state: 'attached', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    return await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.href));
+  } finally { await page.close(); }
+};
 
 // What the tracked loader shows now (its text and opacity), so a readout that still moves can be told
 // from one that is stuck.
@@ -114,7 +99,8 @@ const loaderState = `(() => { const l = (${loaderScan})(false); if (!l) return n
 // pressing its one control. It never fills or submits anything: gate.mjs leaves forms, consent, age
 // and sign-in alone. A loader gets `base` ms, and up to `max` ms while it is still on screen and the
 // first pass saw it end (memo.loaderEnded !== false). At most three start controls in a row are pressed.
-// Returns { loaderOver, starts }: starts lists { text, el, how, hold, urlChanged, passed }.
+// Returns { loaderOver, loaderGoneAt, starts }: loaderGoneAt is when a look first found the loader gone;
+// starts lists { text, el, how, hold, urlChanged, passed }.
 // memo carries what the first pass of a page learned to its later passes: { loaderEnded, gated }.
 async function ready(page, base, max, memo, onStart = null) {
   const t0 = Date.now();
@@ -122,12 +108,12 @@ async function ready(page, base, max, memo, onStart = null) {
   const look = startOn && memo.gated !== false;
   const starts = [];
   let loaderOver = true;
-  let seen = null; let sawLoader = false;
+  let seen = null; let sawLoader = false; let loaderGoneAt = null;
   let since = t0; // when the page last changed state: opened, loader gone, or a start control pressed
   const patience = memo.patience || 20000;
   for (;;) {
     const loader = await page.evaluate(loaderState).catch(() => null);
-    if (loader !== null) { sawLoader = true; since = Date.now(); }
+    if (loader !== null) { sawLoader = true; loaderGoneAt = null; since = Date.now(); } else loaderGoneAt ??= Date.now();
     const gate = look && starts.length < 3 ? await page.evaluate(`(${gateScan})()`).catch(() => null) : null;
     // Press a start control once it has been there for two looks in a row, so one that is still
     // fading in, or flashes past during loading, is not pressed early.
@@ -170,15 +156,17 @@ async function ready(page, base, max, memo, onStart = null) {
   }
   if (sawLoader && memo.loaderEnded == null) memo.loaderEnded = loaderOver;
   if (memo.gated == null) memo.gated = starts.length > 0;
-  return { loaderOver, starts };
+  return { loaderOver, loaderGoneAt, starts };
 }
 
 // Runs before any page script: records LCP (and its element), load-time CLS, and the loader, if
 // any: scanned at DOMContentLoaded and every 100 ms for the first 4 s, since one that removes
 // itself early, or that a script adds after parsing, would otherwise go unseen.
 const vitalsInit = (scan) => {
-  window.__vitals = { lcpMs: null, lcpElement: null, cls: 0, inpMs: null, loader: null };
-  const look = () => { if (!window.__vitals.loader) window.__vitals.loader = scan(true); if (!window.__vitals.loader && performance.now() < 4000) setTimeout(look, 100); };
+  window.__vitals = { lcpMs: null, lcpElement: null, cls: 0, inpMs: null, loader: null, loaderEndMs: null };
+  // Once found it is followed until it goes, so its time is its own and not that of a later check.
+  const follow = () => { if (scan(false)) setTimeout(follow, 100); else window.__vitals.loaderEndMs = Math.round(performance.now()); };
+  const look = () => { window.__vitals.loader ||= scan(true); if (window.__vitals.loader) follow(); else if (performance.now() < 4000) setTimeout(look, 100); };
   document.addEventListener('DOMContentLoaded', look);
   const describe = (e) => !e ? null : e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '');
   try {
@@ -190,11 +178,18 @@ const vitalsInit = (scan) => {
 };
 const vitalsScript = { content: `(${vitalsInit})(${loaderScan});` };
 const vitals = (page) => page.evaluate(() => {
-  const { loader, ...v } = window.__vitals;
+  const { loader, loaderEndMs, ...v } = window.__vitals;
   return { ...v, cls: Math.round(v.cls * 1000) / 1000 };
 });
 // The loader the init script saw, else one showing now; null if the page has none.
 const findLoader = (page) => page.evaluate(`window.__vitals?.loader || (${loaderScan})(true)`);
+
+// How long the loading screen held, from navigation: as the page timed it, else when a look first found
+// it gone. One that never went counts up to now.
+const loaderTime = async (page, got, t0) => {
+  if (!got.loaderOver) return Date.now() - t0;
+  return (await page.evaluate(() => window.__vitals?.loaderEndMs ?? null).catch(() => null)) ?? (got.loaderGoneAt ?? Date.now()) - t0;
+};
 
 // Opens a page the way a visitor meets it: as soon as the HTML is parsed, then up to `cap` ms
 // for the load event. A heavy page on the throttled phone can take longer than any timeout to
@@ -608,7 +603,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     report.files.push(file);
   };
   // Shooting a missing URL on purpose (to review the 404 page) is not an error.
-  const expect404 = /404|not-?found|nothing|missing/i.test(new URL(url).pathname);
+  const expect404 = /(?:^|\/)(?:404|not-?found)(?:\.html?)?\/?$|\/__shoot-missing-page/i.test(new URL(url).pathname);
   const watch = (page, tag) => {
     page.on('console', (m) => {
       if (m.type() !== 'error') return;
@@ -616,7 +611,8 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
       report.errors.push(`[${tag}] ${m.text()}`);
     });
     page.on('pageerror', (e) => report.errors.push(`[${tag}] pageerror: ${e.message}`));
-    page.on('requestfailed', (r) => report.failed.push(`[${tag}] ${r.url()} ${r.failure()?.errorText}`));
+    // A browser cancels a video it only needed the start of; that is not a failure.
+    page.on('requestfailed', (r) => r.resourceType() === 'media' && /ERR_ABORTED/.test(r.failure()?.errorText || '') ? null : report.failed.push(`[${tag}] ${r.url()} ${r.failure()?.errorText}`));
     page.on('response', (r) => {
       if (r.status() < 400) return;
       if (expect404 && r.status() === 404 && r.request().resourceType() === 'document') return;
@@ -624,7 +620,12 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     });
   };
 
-  const memo = {}; const phoneMemo = { patience: 45000 }; // what the first desktop and phone pass learned about the loader and start screen
+  // What the first desktop and phone pass learned about the loader and start screen. The 404 has no start
+  // screen to wait for. When the desktop pass found none, the phone passes look for a short while only:
+  // 8 s on the slowed-down phone, 3 s on the others.
+  const memo = expect404 ? { gated: false } : {};
+  const phoneMemo = expect404 ? { gated: false } : {};
+  const phonePatience = (short) => { phoneMemo.patience = report.desktop.starts?.length === 0 ? short : 45000; };
   // Desktop
   let introMs = 0; // from the page being ready (loaded, loader gone) to the hero frame
   if (doDesktop) {
@@ -646,7 +647,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const wall = await page.evaluate(`(${wallScan})()`).catch(() => null);
     if (wall) report.errors.push(`[desktop] ${wall} on screen: it is the visitor's to answer, so nothing behind it was shot`);
     const readyAt = Date.now();
-    report.desktop.loaderMs = loader ? readyAt - t0 : null;
+    report.desktop.loaderMs = loader ? await loaderTime(page, got, t0) : null;
     report.desktop.settledMs = (await settle(page, t0, 1600, 8000)).settledMs;
     introMs = Date.now() - readyAt;
     await shot(page, 'd-01-hero');
@@ -663,7 +664,8 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const m = await metrics(page);
     report.desktop = { ...report.desktop, ...m };
     const max = m.height - 900;
-    for (let i = 1; i <= steps; i++) {
+    // A page that cannot scroll would only repeat the first frame.
+    for (let i = 1; max > 8 && i <= steps; i++) {
       await wheelTo(page, Math.round((max * i) / steps));
       await shot(page, `d-${String(i + 1).padStart(2, '0')}-scroll`);
     }
@@ -800,10 +802,11 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const t0 = Date.now();
     const loadMs = await open(page, url, t0, 60000);
     const loader = await findLoader(page);
+    phonePatience(8000);
     const got = await ready(page, 20000, 90000, phoneMemo);
     if (!got.loaderOver) report.errors.push('[mobile] loader still present after 90s');
     for (const st of got.starts) if (!st.passed) report.errors.push(`[mobile] start screen still present after pressing "${st.text}"`);
-    const loaderMs = loader ? Date.now() - t0 : null;
+    const loaderMs = loader ? await loaderTime(page, got, t0) : null;
     const { settledMs } = await settle(page, t0, 1800, 8000);
     await shot(page, 'm-01-hero');
     // Tap up to three controls that open or toggle something in place (menus, accordions,
@@ -829,8 +832,8 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     report.mobile = { throttled: throttle, loadMs, loader, loaderMs, starts: got.starts, settledMs, vitals: v, ...(await metrics(page)) };
     report.mobile.scrollFps = await fps(page, 2500, 6);
     await page.evaluate(() => scrollTo(0, 0));
-    const max = report.mobile.height - 844;
-    for (let i = 1; i <= Math.min(steps, 5); i++) {
+    const max = report.mobile.height - await page.evaluate(() => innerHeight); // taller than 844 on a page with no viewport meta
+    for (let i = 1; max > 8 && i <= Math.min(steps, 5); i++) {
       await page.evaluate((y) => scrollTo(0, y), Math.round((max * i) / Math.min(steps, 5)));
       await page.waitForTimeout(1500);
       await shot(page, `m-${String(i + 1).padStart(2, '0')}-scroll`);
@@ -847,6 +850,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     watch(page, key);
     const t0 = Date.now();
     await open(page, url, t0);
+    phonePatience(3000);
     await ready(page, 20000, 90000, phoneMemo);
     await settle(page, t0, 1200, 6000);
     await shot(page, `${prefix}-01-hero`);
@@ -943,7 +947,7 @@ if (crawl) {
   }
   const all = earlier
     ? earlier.filter((e) => e && typeof e.page === 'string' && typeof e.url === 'string').map((e) => ({ name: e.page.replace(/[^a-z0-9-]/gi, '_'), url: e.url }))
-    : await pickPages(url, quick ? 1 : parseInt(opt('max', '8'), 10));
+    : await pickPages(url, quick ? 1 : parseInt(opt('max', '8'), 10), { wholeOrigin: args.includes('--whole-origin'), render: (u) => renderedLinks(browser, u) });
   const targets = only ? all.filter((t) => only.includes(t.name)) : all;
   if (only) {
     const missing = only.filter((n) => !all.some((t) => t.name === n));

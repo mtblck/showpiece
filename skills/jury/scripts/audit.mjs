@@ -2,14 +2,17 @@
 // Adapted from juliobsz/skills jury/scripts/audit.mjs (MIT, see NOTICE).
 // Static audit of a production build: semantics/SEO, metadata, accessibility basics, page weight,
 // leftover placeholders and AI-copy tells. Crawls same-origin links from the start page.
-//   node audit.mjs <url | build-dir> [--max 40]
+//   node audit.mjs <url | build-dir> [--max 40] [--whole-origin]
 //     url:        a running production server, e.g. `next start` → http://127.0.0.1:4400/
 //     build-dir:  a static output folder (dist/, out/); served internally
+//     a url with a path (https://site.com/docs/) audits only the pages linked under it, and checks that
+//     links to the rest of the origin load; --whole-origin audits those too
 //   exit code 1 if any FAIL
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { serve } from './serve.mjs';
+import { fetchPage, pageLinks, sameOrigin, scopeFor, under } from './crawl.mjs';
 
 const args = process.argv.slice(2);
 const target = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--max') || 'dist';
@@ -50,11 +53,11 @@ const meta = (html, key) => {
   return tag ? attr(tag, 'content') : null;
 };
 const onSite = (u) => { const x = new URL(u); return new URL(x.pathname + x.search, origin).href; }; // production URLs → local server
+const WAIT = +process.env.SHOWPIECE_FETCH_MS || 15000;
 const get = async (u) => {
   try {
-    const r = await fetch(u, { redirect: 'follow' });
-    return { status: r.status, type: r.headers.get('content-type') || '', body: Buffer.from(await r.arrayBuffer()), url: r.url };
-  } catch (e) { return { status: 0, type: '', body: Buffer.alloc(0), url: u, error: e.message }; }
+    return await fetchPage(u, WAIT);
+  } catch (e) { return { status: 0, type: '', body: Buffer.alloc(0), url: u, error: e.name === 'TimeoutError' ? `no answer in ${WAIT / 1000} s` : e.message }; }
 };
 
 const PLACEHOLDERS = [/lorem ipsum/i, /\bName Surname\b/, /example\.com/, /Replace with/i, /\bTODO\b/, /\bAcme\b/, /\bJohn Doe\b/i, /\bJane Doe\b/i, /One plain sentence about/i];
@@ -69,25 +72,35 @@ const TELLS = [
 
 // Crawl
 const pages = new Map(); // url → html
-const queue = [new URL(base).href];
+const home = new URL(base).href;
+const queue = [home];
 const seen = new Set(queue);
+const outside = new Set(); // same origin, but not under the start path: checked, not audited
+const dead = (u, r) => { if (r.status >= 400 || r.status === 0) add('FAIL', new URL(u).pathname, r.status ? `HTTP ${r.status} for an internal link` : `internal link did not load: ${r.error}`); return r.status >= 400 || r.status === 0; };
+let scope = null;
 while (queue.length && pages.size < maxPages) {
-  const u = queue.shift();
-  const r = await get(u);
-  if (r.status >= 400 || r.status === 0) { add('FAIL', new URL(u).pathname, `HTTP ${r.status || r.error} for an internal link`); continue; }
-  if (!r.type.includes('html')) continue;
-  const html = r.body.toString('utf8');
-  pages.set(u, html);
-  for (const a of tags(html, 'a')) {
-    const href = attr(a, 'href');
-    if (!href || href.startsWith('#')) continue;
-    let next;
-    try { next = new URL(href.replace(/&amp;/g, '&'), u); } catch { continue; }
-    next.hash = ''; next.search = '';
-    if (next.origin !== origin || seen.has(next.href) || /\.(?!html?$)[a-z0-9]{2,5}$/i.test(next.pathname)) continue;
-    seen.add(next.href);
-    queue.push(next.href);
+  const batch = queue.splice(0, Math.min(6, maxPages - pages.size));
+  const got = await Promise.all(batch.map(get));
+  for (const [i, u] of batch.entries()) {
+    const r = got[i];
+    if (dead(u, r) || !r.type.includes('html')) continue;
+    const html = r.body.toString('utf8');
+    pages.set(u, html);
+    const links = pageLinks(tags(html, 'a').map((a) => attr(a, 'href')), sameOrigin(r.url, u) ? r.url : u);
+    if (scope === null) {
+      scope = scopeFor(home, links, args.includes('--whole-origin'));
+      if (!links.length && /<script[\s>]/i.test(html)) add('WARN', new URL(u).pathname, 'no links in the HTML: this page is drawn by script, and the audit reads only the HTML (prerender it, so search engines and link previews see it too)');
+    }
+    for (const next of links) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      if (under(next, scope)) queue.push(next); else outside.add(next);
+    }
   }
+}
+for (const some = [...outside].slice(0, 40); some.length;) {
+  const batch = some.splice(0, 6);
+  for (const [i, r] of (await Promise.all(batch.map(get))).entries()) dead(batch[i], r);
 }
 if (!pages.size) { console.error(`Could not load ${base}`); add('FAIL', 'site', `start page ${base} did not load as HTML`); }
 
@@ -203,6 +216,7 @@ async function size(u) {
   if (sizes.has(u)) return sizes.get(u);
   const r = await get(u);
   const text = /javascript|css|html|json|svg/.test(r.type);
+  if (r.status === 0) add('WARN', 'site', `${u.replace(origin, '').slice(0, 90)} did not load (${r.error}), so its weight is not counted`);
   const entry = { bytes: r.status === 200 ? (text ? zlib.gzipSync(r.body).length : r.body.length) : 0, type: r.type, body: r.body, url: u };
   sizes.set(u, entry);
   return entry;
@@ -270,7 +284,7 @@ const order = { FAIL: 0, WARN: 1 };
 results.sort((a, b) => order[a.level] - order[b.level]);
 for (const r of results) console.log(`${r.level.padEnd(4)}  ${r.where.padEnd(28)}  ${r.msg}`);
 const fails = results.filter((r) => r.level === 'FAIL').length;
-console.log(`\n${pages.size} pages crawled from ${base}`);
+console.log(`\n${pages.size} pages crawled from ${base}${scope && scope !== '/' ? ` (only under ${scope}; --whole-origin for the rest)` : ''}`);
 if (worst) console.log(`heaviest page ${worst.where}: ~${kb(worst.total)} KB | html ${kb(worst.html)} | JS ${kb(worst.js)} (gz) | CSS ${kb(worst.css)} (gz) | fonts ${kb(worst.fonts)} | images ${kb(worst.img)}`);
 console.log(`${fails} FAIL, ${results.length - fails} WARN`);
 // Let Node exit on its own: process.exit() right after fetch() aborts Node on Windows (libuv

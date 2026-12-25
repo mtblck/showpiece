@@ -6,7 +6,7 @@ argument-hint: "[build | review] [screen or feature] (default: build)"
 
 # App
 
-> Preview in 0.2: the templates and `shoot-app.mjs` (including `--motion` and `--flows`) haven't been compiled
+> Preview: the templates and `shoot-app.mjs` (including `--motion` and `--flows`) haven't been compiled
 > or run on a device yet. Say so
 > when you use them, and report what fails.
 

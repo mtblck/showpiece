@@ -249,11 +249,12 @@ if (tokens) {
 
   // Type
   const fams = new Set()
+  const firstFamily = (v) => families(v)[0]?.split(',')[0].replace(/["']/g, '').trim() // the rest of a stack is fallbacks
   const typeTokens = [...tokens.values()].filter((t) => t.type === 'typography')
   if (!typeTokens.length) add('error', 'type', 'No typography tokens: write at least display, body and label', tokensPath)
   for (const t of typeTokens) {
     const v = t.resolved ?? {}
-    for (const f of families(v.fontFamily)) fams.add(f)
+    if (firstFamily(v.fontFamily)) fams.add(firstFamily(v.fontFamily))
     const size = toPx(v.fontSize)
     if (size === null) { add('error', 'type', `${t.path}: fontSize must be a dimension in px or rem`, tokensPath); continue }
     const name = t.segments.at(-1).toLowerCase()
@@ -263,7 +264,7 @@ if (tokens) {
     if (typeof v.lineHeight === 'number' && /^body|^text$|^paragraph/.test(name) && (v.lineHeight < 1.4 || v.lineHeight > 1.7)) add('warn', 'leading', `${t.path}: body leading ${v.lineHeight}; 1.45 to 1.6 reads best`, tokensPath)
     if (summary.platforms.includes('ios') && !t.ext.textStyle) add('warn', 'dynamic-type', `${t.path}: no showpiece.textStyle, so SwiftUI scales it with .body; name the iOS text style it should track`, tokensPath)
   }
-  for (const t of tokens.values()) if (t.type === 'fontFamily') for (const f of families(t.resolved)) fams.add(f)
+  for (const t of tokens.values()) if (t.type === 'fontFamily') if (firstFamily(t.resolved)) fams.add(firstFamily(t.resolved))
   const named = [...fams].filter((f) => !/^(system-ui|sans-serif|serif|monospace|ui-\w+|-apple-system|BlinkMacSystemFont|cursive)$/i.test(f))
   if (named.length > 3) add('warn', 'families', `${named.length} font families (${named.join(', ')}); two is the norm, a third only if small and functional`, tokensPath)
   const reflex = named.filter((f) => /^(Inter|Fraunces|Instrument Serif|Playfair Display|Playfair)$/i.test(f))

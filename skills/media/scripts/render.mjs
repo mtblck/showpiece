@@ -32,7 +32,10 @@ if (preset?.kind === 'video') {
 }
 if (preset) args.still = true
 const defaultExt = args.still ? '.png' : '.gif'
-const out = resolve(args.out ?? join(dirname(file), basename(file, extname(file)) + (preset ? `-${args.preset}` : '') + defaultExt))
+const asked = resolve(args.out ?? join(dirname(file), basename(file, extname(file)) + (preset ? `-${args.preset}` : '') + defaultExt))
+// --out may name the GIF or the video: clip.mp4 asks for the video too, and the GIF is clip.gif.
+if (!args.still && /\.mp4$/i.test(asked)) args.mp4 = true
+const out = args.still ? asked : asked.replace(/\.mp4$/i, '.gif')
 const fps = Number(args.fps ?? 25)
 let scale = Number(args.scale ?? 2)
 if (!args.still || (preset && !preset.alpha)) needFfmpeg()

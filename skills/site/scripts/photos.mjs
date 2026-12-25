@@ -30,7 +30,7 @@ if (cmd === 'sheet') {
   fs.mkdirSync(out, { recursive: true });
   const all = await list();
   fs.writeFileSync(path.join(out, 'list.json'), JSON.stringify(all, null, 1));
-  const { launch } = await import('./browser.mjs');
+  const { launch } = await import('../../jury/scripts/browser.mjs');
   const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   const per = 192;

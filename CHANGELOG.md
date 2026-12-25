@@ -19,11 +19,21 @@ version with the date and bumps `plugin.json` to match.
 - `verify.mjs` names an age gate as a reason not to score a site: `shoot.mjs` records one when it meets it
   and leaves it unanswered. (#32)
 
+- `shoot.mjs --crawl` follows menus drawn by script: it reads the start page's links after its scripts have
+  run, and those of any page whose HTML has none. The audit warns when a start page has no links in its
+  HTML, since it reads only that. (#75)
+- `--whole-origin` on `shoot.mjs` and `audit.mjs`, for a site that lives under a path (see Changed). (#75)
 - `verify.mjs` warns when the slowed-down phone pass pressed fewer start controls than the desktop pass, or
   its loader never finished, so a phone hero that still shows a start screen is caught before scoring. (#33)
 
 ### Changed
 
+- A start URL with a path, such as `https://site.com/docs/`, now crawls and audits only the pages linked under
+  it; it used to wander over the rest of the origin and could skip the site's own pages. Links to the rest
+  are still checked for errors. A start URL with nothing linked under it covers the whole origin, as before. (#75)
+- Crawls are faster: 258 s down to 180 s on a five-page test site. The 404 is no longer searched for a start
+  screen, a page that cannot scroll is shot once and not once per scroll step, and the phone passes look
+  for a start control for 8 s, not 45 s, when the desktop pass found none. (#75)
 - The Carries map weights each row lead or echo. The first screen and one to three set pieces lead, built
   around the idea; every other section echoes it with one small element on a quieter base. `check-design.mjs`
   errors on a row with no weight, and warns when more than half the rows lead (heavy), when only one row
@@ -53,6 +63,20 @@ version with the date and bumps `plugin.json` to match.
 
 ### Fixed
 
+- `photos.mjs sheet` no longer crashes on a missing module. (#75)
+- The audit and the crawl give up on a link after 15 s, and the audit names it. One link that never answered
+  used to hold the whole run. (#75)
+- A loading screen's time is when it went, not when the capture was next idle. A 1 s loader was recorded as
+  2.3 s on desktop and 2.7 s on the phone, which cost a performance point. (#75)
+- `check-design.mjs` counts the first name of each font stack, so fallbacks no longer look like extra
+  families. (#75)
+- `render.mjs --out clip.mp4` writes `clip.mp4` and `clip.gif`, not a GIF named `clip.mp4` and
+  `clip.mp4.mp4`. (#75)
+- A video request the browser cancels is no longer listed as failed, and `extract.mjs --pages` reads the
+  start page once when it is in the list. (#75)
+- `calibrate.mjs shoot --resume` shoots again after a change to the start-screen detector or the crawl. (#75)
+- The plugin's description says the app skill is a preview, and the jury skill says its estimate rests on 29
+  award winners, not 22. (#75)
 - A start control that shows a while after the one before it was pressed, or late on the slowed-down
   phone, is now found: `shoot.mjs` keeps looking for 20 s after each press (45 s on the phone). (#33)
 - A hover target that leaves the page while it is being tried no longer fails the whole page with a

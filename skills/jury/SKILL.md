@@ -96,6 +96,8 @@ node $SKILL/scripts/audit.mjs <url> > <abs>/.jury/<host>/audit.txt
   parts (`--full` runs them on every page). Pages are shot three at a time (`--parallel`), then
   each throttled phone pass runs alone so its timings hold. On a 7-page test site that took
   3.7 minutes, against 10 before; a heavy live site takes longer.
+- For a site that lives under a path (`https://site.com/docs/`), give that URL with its path: the crawl and
+  the audit stay under it. `--whole-origin` on both widens them.
 - `--quick` shoots only the home page and the 404, for a first look in a minute or two. Say on the
   card that it covers two pages.
 - `audit.mjs` exits with code 1 when it finds a FAIL. That is a finding, not a broken run.
@@ -200,7 +202,7 @@ The critic scores in half points, so the card's criteria can read 6.5. `score.mj
 estimate was off on calibration sites left out of the fit; keep that on the card.
 
 `score.mjs` takes the offset from `references/calibration-runs.json`, the same runs as the "Measured
-offsets" block in `references/calibration.md` (0.8 when this was written, from 22 award winners scored on Dec 9 2026). Follow
+offsets" block in `references/calibration.md` (0.8 when this was written, from 29 award winners scored on Dec 9 2026). Follow
 that file's rules: the critic's own numbers stay as scored, and
 the developer areas get no jury estimate.
 
