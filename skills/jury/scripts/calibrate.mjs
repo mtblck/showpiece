@@ -201,9 +201,14 @@ export function parseCritic(text) {
   return null;
 }
 
-function runClaude(args, { cwd, limitMs }) {
+// A critic gets its own files and nothing else. Without --strict-mcp-config it also loads every connector on
+// the account: on Dec 25 2026 that was 414 tool descriptions and about 335,000 tokens before the first image,
+// so critics had their reading condensed to a summary part way and scored from that. With auto-compaction
+// off, a critic that runs out of room fails instead, which a score can't hide.
+export function runClaude(args, { cwd, limitMs }) {
   return new Promise((done) => {
-    const child = spawn('claude', args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('claude', [...args, '--strict-mcp-config'], { cwd, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: 'false', DISABLE_AUTO_COMPACT: '1' } });
     let stdout = ''; let stderr = '';
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-2000); });
@@ -222,12 +227,12 @@ export function readAuthStatus(text) {
   const word = (v) => (typeof v === 'string' && /^[\w .:/~-]{1,200}$/.test(v) ? v : null);
   return { loggedIn: j.loggedIn === true, plan: word(j.subscriptionType), method: word(j.authMethod), profile: word(j.configDirectory) };
 }
-function whoAmI() {
+export function whoAmI() {
   const r = spawnSync('claude', ['auth', 'status'], { encoding: 'utf8', timeout: 30000 });
   return r.error || typeof r.stdout !== 'string' ? null : readAuthStatus(r.stdout);
 }
 // A refusal that every later pass would get too: stop instead of asking again.
-const ACCOUNT_STOP = /spend limit|usage limit|credit balance|not signed in|isn.t signed in|authentication|invalid api key|please run \/login/i;
+export const ACCOUNT_STOP = /spend limit|usage limit|credit balance|not signed in|isn.t signed in|authentication|invalid api key|please run \/login/i;
 
 // One fresh, blind critic per site and pass. `ask(args, { cwd, limitMs })` runs Claude Code headless and
 // resolves to { status, stdout, stderr }; tests pass their own. Returns one entry per site and pass.
@@ -274,7 +279,7 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
     const file = path.join(j.dir, 'critics', `pass-${j.pass}.json`);
     try {
       const kept = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (kept.scores && kept.evidence === j.evidence && kept.brief === briefHash && kept.pack === pack && (!model || kept.model === model)) { results.push({ ...kept, reused: true }); return; }
+      if (kept.scores && kept.evidence === j.evidence && kept.brief === briefHash && kept.pack === pack && kept.isolated && (!model || kept.model === model)) { results.push({ ...kept, reused: true }); return; }
     } catch {}
     if (stopped) { results.push({ host: j.host, pass: j.pass, error: `not asked: ${stopped}` }); return; }
     const t0 = Date.now();
@@ -287,12 +292,13 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
     const u = reply?.usage || {};
     const entry = { host: j.host, pass: j.pass, scores, model: model || used.sort((a, b) => (reply.modelUsage[b]?.outputTokens || 0) - (reply.modelUsage[a]?.outputTokens || 0))[0] || null,
       seconds, tokens: { input: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), output: u.output_tokens || 0 },
-      evidence: j.evidence, brief: briefHash, pack, scored: new Date().toISOString().slice(0, 10), account: login?.plan || 'unknown' };
-    if (!scores) entry.error = res.status === 0 ? 'the reply had no score line with all four criteria' : lastLine(res.stderr) || lastLine(typeof reply?.result === 'string' ? reply.result : '') || `exit ${res.status}`;
+      evidence: j.evidence, brief: briefHash, pack, isolated: true, scored: new Date().toISOString().slice(0, 10), account: login?.plan || 'unknown' };
+    // What the critic's own session said comes first: stderr can end on a notice that isn't the reason.
+    if (!scores) entry.error = res.status === 0 ? 'the reply had no score line with all four criteria' : lastLine(typeof reply?.result === 'string' ? reply.result : '') || lastLine(res.stderr) || `exit ${res.status}`;
     fs.writeFileSync(path.join(j.dir, 'critics', `pass-${j.pass}.md`), text || '');
     fs.writeFileSync(file, JSON.stringify(entry, null, 2) + '\n');
     log(`${j.host} pass ${j.pass}: ${scores ? `overall ${scores.overall}` : `failed, ${entry.error}`} in ${seconds} s`);
-    if (!scores && !stopped && ACCOUNT_STOP.test(entry.error)) { stopped = entry.error; log(`Stopping: the account refused a pass (${entry.error}). No more passes will be asked.`); }
+    if (!scores && !stopped && ACCOUNT_STOP.test(`${entry.error} ${lastLine(res.stderr)}`)) { stopped = entry.error; log(`Stopping: the account refused a pass (${entry.error}). No more passes will be asked.`); }
     results.push(entry);
   };
   const queue = [...jobs];
@@ -310,6 +316,8 @@ function evidenceHashOf(dir) {
 export function applyCritics(data, results) {
   let n = 0;
   for (const r of data.runs) {
+    // The original author's runs were scored with other scripts: they are history, never rescored here.
+    if (r.scripts === 'original') continue;
     const mine = results.filter((x) => x.scores && x.host === hostOf(r.url));
     if (!mine.length) continue;
     r.critics = mine.map((x) => ({ ...x.scores, ...(x.model ? { model: x.model } : {}) }));

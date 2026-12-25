@@ -54,3 +54,18 @@ it's a tie.
 Five briefs is a small sample: 5 to 0 happens by luck about once in 16 tries, 4 to 1 often. Treat it as a check
 against making things worse, and read the reasons. The builds also differ from run to run, so repeat a brief
 before you trust a surprise.
+
+## Side by side with known sites
+
+`anchors.mjs` asks another question: does judging a site next to four known sites tell award winners from the rest
+better than a plain critic score? It reads a calibration folder (`calibrate.mjs shoot`, then `critic --pack`), and
+every pass is billed to the account your `claude` command is signed in to. `plan` names the anchors and asks nothing.
+
+```bash
+node evals/anchors.mjs plan .jury/calibration
+node evals/anchors.mjs run .jury/calibration --account <plan> --model <id>
+node evals/anchors.mjs report .jury/calibration
+```
+
+The Dec 25 2026 run's points per site are in `anchors-2026-12-25.json`, and what they say is in
+[calibration.md](../skills/jury/references/calibration.md).

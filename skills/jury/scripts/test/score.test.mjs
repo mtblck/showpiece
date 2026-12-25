@@ -117,14 +117,23 @@ test('the capped overall feeds the jury estimate and the card says so', () => {
   fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(report()));
   const critic = path.join(dir, 'critic.json');
   fs.writeFileSync(critic, JSON.stringify({ overall: 8, creativity: 9, coverage: { frames: 10, carry: 5 } }));
-  const r = spawnSync(process.execPath, [script, dir, '--critic', critic, '--json'], { encoding: 'utf8' });
+  fs.writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs));
+  const cmd = [script, dir, '--critic', critic, '--runs', path.join(dir, 'runs.json')];
+  const r = spawnSync(process.execPath, [...cmd, '--json'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout);
   assert.equal(out.coverage.overall, 7.6);
-  const text = spawnSync(process.execPath, [script, dir, '--critic', critic], { encoding: 'utf8' }).stdout;
+  const text = spawnSync(process.execPath, cmd, { encoding: 'utf8' }).stdout;
   assert.match(text, /Concept coverage: 5 of 10 frames \(50%\)/);
   assert.match(text, /held at 7/);
   assert.match(text, /critic 7\.6 \+/);
+});
+
+test('an estimate no better than a guess is left off the card, with the reason', async () => {
+  const { card } = await import('../score.mjs');
+  const text = card({ critic: { overall: 6.5 }, jury: { estimate: 7.3, offset: 0.8, method: 'offset', error: 0.29, baseline: 0.24, useful: false, runs: 29 } });
+  assert.match(text, /Jury estimate: none\..*missed the jury by 0\.29.*missed by 0\.24/);
+  assert.doesNotMatch(text, /7\.3/);
 });
 
 test('the critic loop ends when a round stops adding, or at three', () => {

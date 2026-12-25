@@ -6,7 +6,8 @@
 //   audit and the throttled phone, and replace any the critic gave.
 // Jury estimate: the critic's overall plus the measured offset from the calibration runs
 //   (calibrate.mjs). It says nothing about awards: the offset is fitted on winners, and sites that won
-//   nothing get about the same number. Needs --critic.
+//   nothing get about the same number. When it predicts a left-out winner no better than the average
+//   winner's score does, the card says so and shows no number. Needs --critic.
 // Critic loop: --rounds rounds.json adds this critic's scores to that file and says whether another round
 //   is worth it: stop once a round adds less than 0.2 to the overall, or after three.
 // Phone visitor: 0 to 10, measured, not judged. Each page's throttled phone pass is checked
@@ -88,7 +89,7 @@ export function phoneVisitor(pages) {
 export function juryEstimate(critic, runs) {
   const e = estimate(typeof critic === 'number' ? { overall: critic } : critic, runs);
   if (!e) return null;
-  return { estimate: e.estimate, offset: e.offset, method: e.method, error: e.error, runs: e.runs, spread: e.spread };
+  return { estimate: e.estimate, offset: e.offset, method: e.method, error: e.error, baseline: e.baseline, useful: e.useful, runs: e.runs, spread: e.spread };
 }
 
 // True when the runs were scored with another version of the rubric or the brief than the one here.
@@ -155,7 +156,11 @@ export function card(result) {
     if (cov.heavy) lines.push(`**Heavy: the idea runs at full strength in ${cov.lead} of ${cov.frames} frames.** Past half, sections read as one frame repeated. Keep the hero and one to three set pieces as lead and quiet the rest to echoes`);
   }
   const j = result.jury;
-  if (j) {
+  if (j && j.useful === false) {
+    lines.push(`**Jury estimate: none.** On ${j.runs} award winners, adding the measured gap to the critic's score missed the jury by ${j.error.toFixed(2)} on average; ` +
+      `answering the average winner's score for every site missed by ${j.baseline.toFixed(2)}. Read the critic's own scores and its fix list` +
+      `${j.stale ? ". The critic's brief has changed since that was measured" : ''}`);
+  } else if (j) {
     const criticOverall = cov?.capped ? cov.overall : result.critic.overall;
     const how = j.method === 'line' ? `fitted per category on ${j.runs} award winners` : `critic ${criticOverall} + ${j.offset.toFixed(1)}, the gap measured on ${j.runs} award winners`;
     const off = typeof j.error === 'number' ? `, off by ${j.error.toFixed(1)} on average for a winner left out` : '';

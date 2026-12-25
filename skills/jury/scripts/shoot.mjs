@@ -41,7 +41,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { launch } from './browser.mjs';
+import { launch, ownContexts } from './browser.mjs';
 import { pickPages } from './crawl.mjs';
 import { shootPage } from './shoot-page.mjs';
 
@@ -166,16 +166,18 @@ if (crawl) {
   }
   // One page the browser can't get through must not cost the rest of the crawl. A failure closes
   // only that page's own contexts (shootPage closes each it opens; a throw leaves its open), so
-  // pages running beside it carry on.
+  // pages running beside it carry on. Comparing the browser's contexts before and after would also
+  // close the ones a page beside it opened meanwhile.
   const attempt = async (t, opts) => {
-    const before = new Set(browser.contexts());
+    const own = ownContexts(browser);
     try {
-      reports.set(t.name, await shootPage(browser, axeSource, t.url, path.join(outRoot, t.name), settings, { ...opts, report: reports.get(t.name) }));
+      reports.set(t.name, await shootPage(own, axeSource, t.url, path.join(outRoot, t.name), settings, { ...opts, report: reports.get(t.name) }));
+      failed.delete(t.name);
     } catch (e) {
       const why = e.message.split('\n')[0];
       console.error(`  ${t.name} failed: ${why}`);
       failed.set(t.name, why);
-      for (const c of browser.contexts()) if (!before.has(c)) await c.close().catch(() => {});
+      await own.closeAll();
     }
   };
   // Every pass but the throttled phone, a few pages at a time.
@@ -186,6 +188,11 @@ if (crawl) {
       await attempt(t, { mobile: false, extras: full || t.name === 'home' });
     }
   }));
+  // A page that failed gets one more try with nothing beside it: a slow answer often comes the second time.
+  for (const t of phase === 'phone' ? [] : targets.filter((x) => failed.has(x.name))) {
+    console.error(`once more ${t.name}: ${t.url}`);
+    await attempt(t, { mobile: false, extras: full || t.name === 'home' });
+  }
   // Then the throttled phone, one page at a time with nothing else running.
   for (const t of phase === 'desktop' ? [] : targets) {
     if (!reports.has(t.name)) continue;

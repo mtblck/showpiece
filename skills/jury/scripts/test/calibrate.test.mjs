@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { criticBrief } from '../brief.mjs';
 import { validate, compute, markdown, criticOf, estimate } from '../fit.mjs';
-import { replaceBlock, runBatch, evidenceHash, parseCritic, runCritics, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
+import { replaceBlock, runBatch, evidenceHash, parseCritic, runCritics, runClaude, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -85,7 +85,7 @@ test('CLI: report --write, shoot --dry-run, and a bad file', () => {
 test('the shipped runs file is valid and gives the documented offset', () => {
   const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
   assert.deepEqual(validate(shipped), []);
-  assert.equal(compute(shipped).estimateOffset, 0.8);
+  assert.equal(compute(shipped).estimateOffset, 0.2);
 });
 
 test('several critic passes: the median per category, the swing, and bad passes named', () => {
@@ -126,20 +126,31 @@ test('with enough sites a line per category is used only when it beats the flat 
   assert.match(markdown(compute(many)), /a line per category 0\.00/);
 });
 
-test('the report says so when the estimate does no better than the mean jury score', () => {
+test('an estimate that does no better than the mean jury score is marked as no use', () => {
+  // The jury's scores have nothing to do with the critic's, so adding a gap only adds noise.
+  const jury = [7.2, 7.6, 7.3, 7.7, 7.2, 7.6]; const critic = [7, 6, 6.9, 6.1, 7.1, 6.2];
+  const r = compute({ runs: jury.map((j, i) => run(`s${i}`, 'sotd', scores(j, 7), scores(critic[i], 6))) });
+  assert.ok(r.error.offset > r.error.mean);
+  assert.equal(r.useful, false);
+  assert.match(markdown(r), /score cards leave it out/);
+  assert.equal(compute(data).useful, null, 'two sites are too few to tell');
+});
+
+test('the offset comes from fresh winners once there are eight of them', () => {
+  const at = (i, scored, gap) => ({ ...run(`s${i}`, 'sotd', scores(7.5, 7), scores(7.5 - gap, 6)), date: '2026-12-01', scored });
+  const mix = (fresh) => compute({ runs: [...Array.from({ length: fresh }, (_, i) => at(i, '2026-12-20', 0.4)), ...Array.from({ length: 5 }, (_, i) => at(50 + i, '2027-06-01', 1.4))] });
+  assert.deepEqual([mix(8).basis, mix(8).fitted, mix(8).estimateOffset], ['fresh', 8, 0.4]);
+  assert.deepEqual([mix(7).basis, mix(7).fitted, mix(7).estimateOffset], ['all', 12, 0.8]);
+  assert.match(markdown(mix(8)), /on the 8 winners scored within 35 days/);
+});
+
+test('the report lists the ten widest inversions, not all of them', () => {
   const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
   const r = compute(shipped);
-  assert.ok(r.error.offset > r.error.mean);
-  assert.match(markdown(r), /says little about where a winner falls among winners/);
-  // A line that beats the flat offset but not the yardstick is not used.
-  assert.ok(r.error.line < r.error.offset && r.error.line >= r.error.mean);
-  assert.equal(r.method, 'offset');
   assert.ok(r.ranking.pairs > 500, 'the 2026 pool gives hundreds of pairs');
-  // The card lists the ten widest inversions, not all of them.
   assert.ok(r.warnings.length > 100);
   assert.equal(markdown(r).split('\n').filter((l) => /from the critic, above/.test(l)).length, 10);
 });
-
 // A 2 x 2 PNG in two colors, so the evidence check sees a frame with something on it.
 const HERO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP8z8Dwn4GBgYmBgQEADRMCAchVdWYAAAAASUVORK5CYII=', 'base64');
 
@@ -294,10 +305,17 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   const again = await runCritics(opts);
   assert.equal(asked.length, before + 1);
   assert.deepEqual(again.map((r) => !!r.reused), [true, false, true]);
+  // A pass from before critics ran without the account's connectors is asked again.
+  const first = path.join(out, 'a.example', 'critics', 'pass-1.json');
+  const { isolated, ...old } = JSON.parse(fs.readFileSync(first, 'utf8'));
+  assert.equal(isolated, true);
+  fs.writeFileSync(first, JSON.stringify(old));
+  await runCritics(opts);
+  assert.equal(asked.length, before + 2);
   // New evidence: nothing is reused.
   fs.writeFileSync(path.join(out, 'a.example', 'audit.txt'), 'changed');
   await runCritics(opts);
-  assert.equal(asked.length, before + 4);
+  assert.equal(asked.length, before + 5);
 
   const data = { runs: structuredClone(runs) };
   assert.equal(applyCritics(data, again), 1);
@@ -308,6 +326,34 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   assert.ok(data.runs[1].critic, 'a site with no passes keeps its score');
   await assert.rejects(runCritics({ ...opts, only: 'b.example' }), /not marked shot/);
   await assert.rejects(runCritics({ ...opts, out: os.tmpdir() + '/nope' }), /run calibrate\.mjs shoot first/);
+});
+
+test('a critic starts without the account\'s connectors, and fails when it runs out of room', { skip: process.platform === 'win32' }, async () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-'));
+  fs.writeFileSync(path.join(bin, 'claude'), '#!/bin/sh\necho "$* $ENABLE_CLAUDEAI_MCP_SERVERS $DISABLE_AUTO_COMPACT"\n', { mode: 0o755 });
+  const PATH = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${PATH}`;
+  try {
+    const r = await runClaude(['-p', 'hi'], { cwd: bin, limitMs: 10000 });
+    assert.equal(r.stdout.trim(), '-p hi --strict-mcp-config false 1');
+  } finally { process.env.PATH = PATH; }
+});
+
+test('a failed pass names the critic\'s own error, not a notice on stderr', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'why-'));
+  fs.mkdirSync(path.join(out, 'a.example', 'shots'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ sites: { 'a.example': { state: 'shot' } } }));
+  const ask = async () => ({ status: 1, stdout: JSON.stringify({ result: 'Prompt is too long' }), stderr: '[notice] unrecognized_model' });
+  const res = await runCritics({ out, passes: 1, account: 'max', who: () => ({ loggedIn: true, plan: 'max', method: null, profile: null }), ask, log: () => {} });
+  assert.equal(res[0].error, 'Prompt is too long');
+});
+
+test('applying scores leaves the original author\'s runs alone', () => {
+  const own = run('s', 'sotd', scores(7.3, 7), scores(6.3, 5)); const theirs = { ...structuredClone(own), scripts: 'original' };
+  const data = { runs: [theirs, own] };
+  assert.equal(applyCritics(data, [{ host: new URL(own.url).hostname, scores: scores(7, 7), brief: 'b', scored: '2026-12-25' }]), 1);
+  assert.equal(data.runs[0].scripts, 'original');
+  assert.equal(data.runs[0].critic.overall, 6.3);
 });
 
 test('critic passes are billed to a named login, or nothing is asked', async () => {
