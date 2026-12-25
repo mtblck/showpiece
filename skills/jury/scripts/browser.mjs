@@ -60,3 +60,13 @@ export async function launch({ gpu = false } = {}) {
   console.error('No Chromium found. Run: npx playwright install chromium');
   process.exit(1);
 }
+
+// The browser as one page's shoot sees it: it opens contexts, and closeAll() closes those and no others,
+// so a page that fails can't close what the pages beside it are still using.
+export function ownContexts(browser) {
+  const opened = [];
+  return {
+    async newContext(options) { const c = await browser.newContext(options); opened.push(c); return c; },
+    async closeAll() { for (const c of opened.splice(0)) await c.close().catch(() => {}); },
+  };
+}

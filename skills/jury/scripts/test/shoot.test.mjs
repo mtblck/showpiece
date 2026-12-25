@@ -8,6 +8,7 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createServer } from 'node:http'
 import { serve } from '../serve.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -32,6 +33,30 @@ test('shoots desktop, a throttled phone, a 360 px phone and landscape', { skip: 
     for (const f of ['d-80-motion-intro', 'd-81-motion-scroll']) assert.ok(existsSync(join(out, `${f}.png`)), f)
     assert.ok(r.motion.intro.frames > 5 && r.motion.intro.times.length <= 12, 'the intro strip has timed frames')
     assert.ok(r.motion.scroll.changed.some((c) => c > 0), 'the scroll strip saw the page move')
+  } finally {
+    server.close()
+  }
+})
+
+test('a page that fails leaves the pages beside it alone, and gets one more try', { skip: playwright ? false : 'Playwright is not installed here', timeout: 300000 }, async () => {
+  // /bad drops every connection once the pages beside it are being shot; /flaky drops only the first.
+  let flaky = 0
+  const server = createServer((req, res) => {
+    const nav = req.headers['sec-fetch-dest'] === 'document'
+    if (nav && (req.url === '/bad/' || (req.url === '/flaky/' && !flaky++))) { setTimeout(() => req.socket.destroy(), 2500); return }
+    res.setHeader('content-type', 'text/html')
+    res.end(`<!doctype html><html lang="en"><title>${req.url}</title><h1>Page ${req.url}</h1><a href="/bad/">Bad</a> <a href="/flaky/">Flaky</a><p style="height:1800px">Text</p>`)
+  })
+  await new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(undefined)))
+  const { port } = /** @type {import('node:net').AddressInfo} */ (server.address())
+  const out = mkdtempSync(join(tmpdir(), 'jury-fail-'))
+  try {
+    await new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${port}/`, '--crawl', '--phase', 'desktop', '--out', out, '--hovers', '0', '--steps', '1'], { timeout: 280000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))))
+    const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'))
+    const failed = summary.filter((s) => s.shootFailed)
+    assert.deepEqual(failed.map((s) => s.page), ['bad'], JSON.stringify(failed))
+    assert.match(failed[0].shootFailed, /page\.goto/)
+    assert.ok(existsSync(join(out, 'flaky', 'report.json')), 'the second try got it')
   } finally {
     server.close()
   }
