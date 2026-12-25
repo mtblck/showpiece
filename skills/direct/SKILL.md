@@ -1,6 +1,6 @@
 ---
 name: direct
-description: Art-direct a website or app from a one-line brief - a profile of the site and a read of the best sites in its business space, three concepts from different territories scored on originality and fit, a concept card with a signature moment for pointer and touch, grey-box wireframes of every section or screen reviewed before any color, a palette, type, grid and motion system written to DESIGN.md, and one design-tokens file that generates CSS, SwiftUI, Jetpack Compose and React Native themes. Covers desktop web, mobile web, iOS and Android. Use before building or redesigning a site or app, when asked for a design direction, wireframes, concept, brand system, design tokens or a theme shared across web and native, or when a design looks generic.
+description: Art-direct a website or app from a one-line brief - a profile of the site and a read of the best sites in its business space, three concepts from different territories drawn as style frames and chosen side by side, a concept card with a signature moment for pointer and touch, grey-box wireframes of every section or screen reviewed before any color, a palette, type, grid and motion system written to DESIGN.md, and one design-tokens file that generates CSS, SwiftUI, Jetpack Compose and React Native themes. Covers desktop web, mobile web, iOS and Android. Use before building or redesigning a site or app, when asked for a design direction, wireframes, concept, brand system, design tokens or a theme shared across web and native, or when a design looks generic.
 argument-hint: "[brief, e.g. \"a site and iOS app for my bakery in Porto\"] [--platforms web,ios,android]"
 ---
 
@@ -16,23 +16,25 @@ every platform the brief names. Read `references/guidelines.md` first, every tim
 
 Files next to this one:
 
-- `references/guidelines.md`: the rules, with the reason for each. Read it first.
-- `references/concepts.md`: how to find an idea that can't be moved to someone else.
-- `references/typography.md`: free fonts with sources, pairings, and how type behaves on each platform.
-- `references/tokens.md`: the tokens format, the `showpiece` extensions, what each platform gets,
+- `references/guidelines.md`: the rules, with the reason for each. Read it first. Open the others at their step, not before.
+- `references/concepts.md` (step 3): how to find an idea that can't be moved to someone else.
+- `references/typography.md` (step 6): free fonts with sources, pairings, and how type behaves on each platform.
+- `references/tokens.md` (step 6, and step 1 of a redesign): the tokens format, the `showpiece` extensions, what each platform gets,
   reading tokens off a live site and checking a build against them.
-- `references/research.md`: the evidence behind the guidelines.
-- `references/wireframes.md`: grey-box wireframes and their review, before the system.
-- `references/precedents.md`: the site's profile, and reading its field before the concepts.
-- `templates/DESIGN.md`, `templates/tokens.json` and `templates/wireframes.html`: the starting points.
+- `references/research.md`: the evidence behind the guidelines, for changing the rules. Skip it when designing.
+- `references/wireframes.md` (step 5): grey-box wireframes and their review, before the system.
+- `references/frames.md` (step 3): one drawn frame per concept, and how the choice is made.
+- `references/precedents.md` (step 2): the site's profile, and reading its field before the concepts.
+- `templates/DESIGN.md`, `templates/tokens.json`, `templates/frame.html` and `templates/wireframes.html`: the starting points.
 - `scripts/tokens.mjs`: `node <skill>/scripts/tokens.mjs design/tokens.json --out <dir> [--targets css,swift,kotlin,ts] [--package com.example.theme]`
 - `scripts/check-design.mjs`: `node <skill>/scripts/check-design.mjs <project dir> [--json]`
+- `scripts/frames.mjs`: `node <skill>/scripts/frames.mjs <project dir> [--out <dir>] [--json]`
 - `scripts/wireframes.mjs`: `node <skill>/scripts/wireframes.mjs <project dir> [--out <dir>]`
 - `scripts/extract.mjs`: `node <skill>/scripts/extract.mjs <url | page.html | build dir> [--out <dir>] [--pages /,/work/] [--tokens <new file>]`
 - `scripts/drift.mjs`: `node <skill>/scripts/drift.mjs <style.json> [--tokens design/tokens.json] [--json]`
 
-`tokens.mjs`, `check-design.mjs` and `drift.mjs` need Node 18+ and nothing else. `wireframes.mjs`
-and `extract.mjs` also need Playwright's Chromium, and say so and stop without it.
+`tokens.mjs`, `check-design.mjs` and `drift.mjs` need Node 18+ and nothing else. `frames.mjs`,
+`wireframes.mjs` and `extract.mjs` also need Playwright's Chromium, and say so and stop without it.
 
 ## Steps
 
@@ -55,8 +57,11 @@ and `extract.mjs` also need Playwright's Chromium, and say so and stop without i
    listings and screenshots of its competitors.
 3. **Three concepts.** Follow `references/concepts.md`: three ideas from three territories, each
    with its anchor and its signature moment, scored on originality, fit, feasibility on every
-   named platform, and portability, with originality scored against the Precedents table. Pick
-   one and say why in one line.
+   named platform, and portability, with originality scored against the Precedents table.
+   Then draw them before you pick, following `references/frames.md`: a hero and one quiet section
+   per concept in `design/frames/`, shot by `scripts/frames.mjs` at 1440 and 390 px and set side
+   by side. The person chooses from the boards; without them, fresh subagents choose between
+   pairs. Don't pick your own favorite from the text.
 4. **Concept card.** Idea, anchor, metaphor, signature, **signature on touch**, emotion, motion
    verb, screenshot. The touch signature is designed, not removed: a phone visitor or an app
    user gets the idea through a thumb.
@@ -96,7 +101,8 @@ and `extract.mjs` also need Playwright's Chromium, and say so and stop without i
    line to the project's `CLAUDE.md` or `AGENTS.md` (or start `AGENTS.md` if it has neither):
    "Read DESIGN.md before you design, build or write copy. Change design/tokens.json, never the
    generated theme files, and regenerate with <the command>."
-10. **Show the direction.** Tell the person, in a few lines: the idea, the wireframes
+10. **Show the direction.** Tell the person, in a few lines: the idea, the frames it was chosen
+   from (`design/frames/shots/board-desktop.png`), the wireframes
    (`design/wireframes/desktop.png` and `phone.png`), the signature on each platform, the
    palette and type in words, the assumptions to confirm, and what would make it stronger (usually real photos, real copy or a real product detail). Then hand over to the
    build: the `site` skill for the web, the `app` skill for iOS and Android, if this plugin has

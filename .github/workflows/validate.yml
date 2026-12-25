@@ -23,7 +23,7 @@ jobs:
       - name: Check scripts parse
         run: for f in skills/*/scripts/*.mjs; do node --check "$f"; done
       - name: Test the checkers
-        run: node --test "skills/*/scripts/test/*.test.mjs"
+        run: node --test "skills/*/scripts/test/*.test.mjs" "evals/*.test.mjs"
       - name: Check the scripts' imports, names and calls
         run: |
           npm install --no-save --no-package-lock typescript@5 @types/node@22

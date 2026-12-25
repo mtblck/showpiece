@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadShots } from './score.mjs';
+import { loadShots } from './shots.mjs';
 
 // Which area an audit line belongs to. First match wins; lines that match nothing are content
 // findings (placeholders, repeated sentences) and are left to the critic.

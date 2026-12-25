@@ -13,6 +13,10 @@ touch, native and tokens.
   rely on, because Usability is 30% of the score [R1] and visitors expect a site to work like
   the others they use [R14]. Break at least one habit of the field's look, because Creativity
   is scored on originality [R1]. Never take a precedent's signature, palette or type pairing.
+- **Choose from pictures.** Draw a hero and one quiet section for each of the three concepts and set
+  them side by side before picking; the person picks, or a fresh critic that sees pairs in both
+  orders. Seeing several options before refining one gave better and more varied work [R15].
+  `frames.md` has the method.
 - **One signature moment, executed perfectly, everything else quiet.** One unforgettable
   interaction beats ten competent effects. [R1] [R2]
 - **The signature exists on touch.** On a phone, the signature is redesigned for a thumb (tap,
@@ -145,7 +149,8 @@ phone is in scope, missing wireframes or a Carries row without one, a wireframe 
 carrier, a web section with no phone composition, a layout family repeated on one page, a
 missing color role, AA contrast failures in any mode, half-designed dark mode, body text under
 16 px, broken aliases, and leftover placeholders. It warns on no Precedents section, fewer than
-three precedents, no Keep or Break line, a Brief with no Field or Compared with, fewer than three concepts, a
+three precedents, no Keep or Break line, a Brief with no Field or Compared with, fewer than three concepts, fewer than three
+style frames or two that share a layout rule or signature, a
 wireframed section missing from the Carries map, an empty genericness test, platforms named but not described, reflex fonts with
 no reason, iOS styles with no Dynamic Type style, Android families with no font files, and no
 springs when apps are in scope.

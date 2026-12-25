@@ -11,6 +11,17 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `direct` draws each of the three concepts before one is picked: a hero and one quiet section, in
+  `design/frames/`. `frames.mjs` shoots them at desktop and phone size and sets them side by side, so you choose
+  from pictures. Without you, a fresh critic picks between pairs, each shown in both orders. (#77)
+- `frames.mjs` and `check-design.mjs` warn when two concepts share a layout rule or a signature. `frames.mjs` also
+  compares display face and ground color, and says when a font didn't load. (#77)
+- `picks.mjs` in the `jury` skill records which of two versions you preferred and reports how often the critic
+  agreed with you. (#77)
+- `site` covers a site of several static pages on Vite and React (`references/vite.md`): one HTML file per page,
+  prerendered, with the motion engine. (#77)
+- `evals/` has five fixed briefs and a blind side-by-side comparison, to check whether a change to the skills
+  makes better sites. (#77)
 - `qa.mjs` in the `site` skill runs the whole measured QA pass (crawl, audit, style read, drift check) in one
   command and prints one list of what to fix, worst first. (#76)
 - `engine.mjs` in the `site` skill copies the motion engine, the stack's adapter, the base CSS and, with
@@ -40,6 +51,12 @@ version with the date and bumps `plugin.json` to match.
 
 ### Changed
 
+- A crawl is faster again: the phone's scroll frames are taken beside the other passes, and only its timed load
+  runs alone. A five-page test site took 162 seconds, down from 190, with the same timings and frames. (#77)
+- Each skill says which reference to open at which step and which to skip, so an agent reads less up front. (#77)
+- A problem a page logs is listed once per device in `report.json`, not once per repeat. (#77)
+- `shoot.mjs`, `score.mjs` and `calibrate.mjs` are split into smaller files. Their commands and output are the
+  same. Captures from an older version count as stale for `calibrate.mjs --resume`. (#77)
 - The build loop has a finish it can reach. `site` and `app` used to go on until every critic score was 8,
   which none of the 150 recorded passes gave, winners included. Now the hard checks must pass, and the critic
   rounds end when one stops adding. (#76)

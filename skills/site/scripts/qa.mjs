@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pickPages } from '../../jury/scripts/crawl.mjs';
 import { devScores, parseAudit } from '../../jury/scripts/dev.mjs';
-import { loadShots } from '../../jury/scripts/score.mjs';
+import { loadShots } from '../../jury/scripts/shots.mjs';
 import { verifyDir } from '../../jury/scripts/verify.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

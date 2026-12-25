@@ -20,7 +20,7 @@ ways to make a loop, one renderer, and a checker for the stores:
 Adapted from mtblck/front-door's media skill (MIT), which made README media. Files next to this one:
 
 - `references/guidelines.md`: the rules. Read it first, every time.
-- `references/research.md`: the stores' specs, WCAG on moving content, and what was measured.
+- `references/research.md`: skip it when making media. The stores' specs, WCAG on moving content, and what was measured.
 - `templates/scene.html`: the starting point for an explainer scene.
 - `templates/store-screen.html`: the starting point for a store screenshot.
 - `templates/shots.json`: the starting point for a shot list.

@@ -1,0 +1,12 @@
+[
+  { "id": "bakery", "tests": "a small local business with little copy and no assets",
+    "prompt": "A website for Padaria Lima, a bakery in Porto that bakes one kind of bread. It opens at 6:30 and closes when the bread runs out, usually before noon. No online orders. Two people run it. Visitors want to know if there is bread left today and where it is." },
+  { "id": "observatory", "tests": "an institution with real information to organize: dates, prices, access",
+    "prompt": "A website for Kestrel Hill Observatory, a volunteer-run public observatory with a 1961 refractor. Public nights are Fridays from October to March, weather permitting, 40 places, 6 dollars. School visits on weekdays. It needs the next open night, how a cancellation is announced, how to get there without a car, and wheelchair access to the dome." },
+  { "id": "ledger-tool", "tests": "a software product, where the reflex is a gradient hero and three feature cards",
+    "prompt": "A landing page for Tally, a command-line tool that reconciles bank exports against invoices for freelancers. It runs on your own machine and never uploads anything. Free for one account, 40 dollars once for unlimited. Developers and bookkeepers read it. The page has to get them to install it." },
+  { "id": "architect", "tests": "a portfolio with almost no imagery supplied",
+    "prompt": "A portfolio for Ines Duarte, an architect who converts disused industrial buildings into housing. Eleven projects in nine years, four worth a case study. She has drawings and text but only a few photographs. Clients are city councils and housing cooperatives, and they judge on how the building works, not on renders." },
+  { "id": "ferry", "tests": "a utility used on a phone, outdoors, in a hurry",
+    "prompt": "A mobile-first site for the Skerry Line, a ferry between two islands, 25 minutes each way, nine sailings a day in summer and four in winter. People open it on the quay to see the next sailing, whether it is running, and what a car costs. Bookings are by phone." }
+]

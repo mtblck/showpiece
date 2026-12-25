@@ -17,7 +17,8 @@ with evidence for every number and a ranked list of fixes.
 
 **Skill root:** the directory containing this file (`$SKILL`; substitute the absolute path in
 commands). The scripts need Node 20+ and Playwright, plus axe-core for the accessibility pass.
-`references/quality-bar.md` has the system, the rubric and the critic brief.
+`references/quality-bar.md` has the system, the rubric and the critic brief: open it at step 4 (the critic reads
+it whole, you need the brief). `references/research.md` is the evidence behind it; skip it when scoring.
 `references/calibration.md` has the measured gap between this critic and real juries. It is for
 you, for the score card. Never give it to the critic. Its runs are in `references/calibration-runs.json`,
 and `scripts/calibrate.mjs` re-shoots them and recomputes the offset; the critic never sees either.
@@ -216,6 +217,19 @@ Then, in chat only:
 - The two fixes that would move the overall most.
 - An offer: fix the list in this project if it's here, or run the `direct` and `site` skills in it
   for a redesign.
+
+### Which version is better
+
+The critic and the person can rank two versions of a site differently, and the person decides. When they have
+seen two versions, ask which they prefer before you show them the scores, then keep it:
+
+```bash
+node $SKILL/scripts/picks.mjs add <a critic.json> <b critic.json> --pick a --why "calmer after the hero"
+node $SKILL/scripts/picks.mjs report
+```
+
+A build loop's rounds work too (`.shots/rounds.json#1`). The picks stay in the project, in `design/picks.json`,
+and the report says how often the critic agreed.
 
 ### Re-scoring after fixes
 
