@@ -25,7 +25,7 @@ const one = (s, n = 160) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0,
 // Returns { must, should }: lists of { what, where, how many }, worst first.
 export function findings(pages, audit, drift = null) {
   const must = []; const should = [];
-  const each = (list, weight, what, get, detail = () => '') => {
+  const each = (list, weight, what, get, detail = (_report) => '') => {
     const hit = pages.filter((p) => p.report && get(p.report));
     if (hit.length) list.push({ weight, what, where: hit.map((p) => p.page).join(', '), detail: one(detail(hit[0].report)) });
   };
