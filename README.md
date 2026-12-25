@@ -39,7 +39,7 @@ scores it blind, the way award juries do, with the screenshot behind every numbe
 - **Checkers you can run**: zero-dependency Node scripts that read and report and never edit your files.
 
 > [!NOTE]
-> Version 0.4.0. Websites are ready: `direct`, `site`, `jury` and `media`. iOS and Android apps are
+> Version 0.4.1. Websites are ready: `direct`, `site`, `jury` and `media`. iOS and Android apps are
 > next: `app` ships as an early preview whose native code, Simulator and emulator commands haven't been built
 > or run on a device yet.
 

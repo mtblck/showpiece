@@ -9,6 +9,8 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
 ### Added
 
 - `evals/anchors.mjs` tests judging a site next to four known sites against plain critic scores. On 50 sites it put
@@ -329,7 +331,8 @@ been built or run on a device yet.
   WCAG AA contrast in every mode, half-designed dark mode, text sizes, Dynamic Type and Android font wiring,
   and reflex fonts with no reason. (#1)
 
-[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mtblck/showpiece/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/mtblck/showpiece/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mtblck/showpiece/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mtblck/showpiece/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mtblck/showpiece/compare/v0.1.0...v0.2.0
