@@ -82,21 +82,12 @@ Avoid as reflex: Fraunces, Instrument Serif, Playfair (overused by generators).
 
 ## Pairings that work
 
-- Switzer (all) + Zodiak italic (one voice for pull quotes, case-study titles).
-- Archivo expanded 800 (display) + Archivo 400 normal width (text): one family, two personalities.
-- Big Shoulders Display (display, uppercase, huge) + Host Grotesk (text).
-- Supreme (all) + Martian Mono (meta, timecode).
-- Bodoni Moda (display, optical size large) + Instrument Sans (text and UI).
-- Panchang (wordmark, short headings) + General Sans (text).
-- Any grotesk + a handwritten accent used ONLY for annotations that carry real information.
-
-## Pairings that work
-
 - Switzer for everything, with Zodiak italic for pull quotes and titles.
 - Archivo expanded 800 for display and Archivo 400 at normal width for text: one family, two voices.
 - Big Shoulders Display, uppercase and huge, with Host Grotesk for text.
 - Supreme with Martian Mono for meta and numbers.
 - Bodoni Moda at large optical sizes with Instrument Sans for text and UI.
+- Panchang for the wordmark and short headings, with General Sans for text.
 - Any grotesk with a handwritten accent used only for annotations that carry real information.
 
 ## On each platform

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -61,6 +61,20 @@ test('conform.mjs makes an app preview from a recording, and refuses one too sho
     assert.deepEqual(r.findings.filter((f) => f.file.includes('previews')), [])
     const v = r.files[0]
     assert.deepEqual([v.width, v.height, v.audio, Math.round(v.fps)], [886, 1920, true, 30])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('render.mjs --out clip.mp4 writes clip.mp4 and clip.gif, each in its own format', { skip: has('ffmpeg') && hasPlaywright() ? false : 'needs Playwright and FFmpeg', timeout: 180000 }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'showpiece-mp4-test-'))
+  try {
+    writeFileSync(join(dir, 'a.html'), scene(160, 90))
+    const r = node('render.mjs', [join(dir, 'a.html'), '--out', join(dir, 'clip.mp4'), '--mp4', '--fps', '10'])
+    assert.equal(r.status, 0, r.stderr)
+    assert.equal(readFileSync(join(dir, 'clip.gif')).subarray(0, 3).toString(), 'GIF')
+    assert.equal(readFileSync(join(dir, 'clip.mp4')).subarray(4, 8).toString(), 'ftyp')
+    assert.ok(!existsSync(join(dir, 'clip.mp4.mp4')))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

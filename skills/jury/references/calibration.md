@@ -205,7 +205,7 @@ Numbers are from the block above (29 winners with jury scores, 21 controls, thre
 ## Using it on a score card
 
 - **Jury estimate = critic overall + 0.8** (`scripts/score.mjs --critic` does the sum from the runs file).
-  Write it as "about 7.2", never with two decimals, and say it comes from 22 award winners scored on
+  Write it as "about 7.2", never with two decimals, and say it comes from 29 award winners scored on
   Dec 9 2026 and misses a winner's real score by about 0.3.
 - Give the band as a range with that caveat: Honorable Mention from 6.5, most Sites of the Day 7.2 to 7.6,
   and an estimate within about 0.4 of a line could fall on either side. The critic's score separates
