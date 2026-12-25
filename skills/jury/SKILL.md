@@ -156,8 +156,9 @@ With `--audit` it also scores Semantics/SEO, WPO and Markup/Meta-data from the m
 `node $SKILL/scripts/dev.mjs <shots> <audit.txt>` lists each miss, which is the evidence for those three rows).
 The critic scores Animations/Transitions, Accessibility and Responsive.
 
-It prints both lines ready to paste. The **jury estimate** is what a jury browsing on a desktop would
-likely give (the critic plus the offset from `calibration.md`). The **phone visitor** score is measured,
+It prints both lines ready to paste. The **jury estimate** would be what a jury browsing on a
+desktop gives (the critic plus the offset from `calibration.md`); today the line says there is none, because on
+real winners it did no better than a guess. The **phone visitor** score is measured,
 not judged: the throttled phone's load, taps, layout shift, frame rate and fit against Core Web Vitals and
 WCAG, per page. They answer different questions and are never averaged. A site can win a jury and still
 make a phone visitor wait, and that difference likely explains much of the Usability gap in `calibration.md`.
@@ -170,7 +171,7 @@ Estimate, not affiliated with Awwwards. <Independent critic | Self-score>, from 
 
 **The idea, as the critic read it:** one sentence
 **Critic overall: 6.2** (0.4 Design + 0.3 Usability + 0.2 Creativity + 0.1 Content, on the critic's strict scale)
-**Jury estimate: about 7.0** (the first line `score.mjs` prints)
+**Jury estimate: none** (the first line `score.mjs` prints, with its reason)
 **Phone visitor: 8.5 / 10** (the second line: measured, not judged, and not an Awwwards number)
 **Seen:** <share of the home page the frames show, desktop and phone, from `seen` and `mobileSeen` in `summary.json`>
 
@@ -201,15 +202,11 @@ Mobile LCP and CLS, loader time, FPS, serious axe violations, overflow, `noHover
 Not scored: anything stills can't show (how motion feels, sound).
 ```
 
-The critic scores in half points, so the card's criteria can read 6.5. `score.mjs` also prints how far the
-estimate was off on calibration sites left out of the fit, and that it does not predict an award; keep both on
-the card, and never turn the estimate into an award name. 16 of the 21 sites that won nothing (or an Honorable
-Mention) scored in the range most Sites of the Day do.
-
-`score.mjs` takes the offset from `references/calibration-runs.json`, the same runs as the "Measured
-offsets" block in `references/calibration.md` (0.8 when this was written, from 29 award winners scored on Dec 9 2026). Follow
-that file's rules: the critic's own numbers stay as scored, and
-the developer areas get no jury estimate.
+The critic scores in half points, so the card's criteria can read 6.5. `score.mjs` decides from
+`references/calibration-runs.json` whether to print an estimate, and says why when it doesn't: keep that line on
+the card as it is. Don't work an estimate out yourself, and never turn a score into an award name: Honorable
+Mentions from November 2026 scored as high as Sites of the Day. Follow `references/calibration.md`: the critic's
+own numbers stay as scored, and the developer areas get no jury estimate.
 
 Then, in chat only:
 - If the user told you what the site is meant to say, one line: does the critic's reading

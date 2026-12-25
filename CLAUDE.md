@@ -19,7 +19,7 @@ the way award juries judge them. Skills live in `skills/<name>/` with `SKILL.md`
   zero-dependency `check-app.mjs`. `jury`'s `shoot-app.mjs` (xcrun simctl or adb) and `app-rubric.md` score
   apps. Nothing native compiles or runs in the cloud sandbox: build and shoot on Matt's Mac.
 
-Released through 0.4.0. Planned: the app side on a Mac (templates, `shoot-app.mjs`), and re-scoring the calibration sites `shoot.mjs` now gets into (start screens, slow loaders).
+Released through 0.4.0. Planned: the app side on a Mac (templates, `shoot-app.mjs`), judging next to anchor sites (#79), and critics that run out of room (#80).
 The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 
 ## Commands
@@ -37,7 +37,7 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/jury/scripts/verify.mjs <shots dir>` ·
 `node skills/jury/scripts/dev.mjs <shots dir> <audit.txt>` · `node skills/jury/scripts/pack.mjs <shots dir> [--audit audit.txt] [--plan]` (Playwright) ·
 `node skills/site/scripts/engine.mjs <project dir> --stack next|astro|core [--gl]` · `node skills/site/scripts/qa.mjs <url> [--quick]` (Playwright) ·
-`node evals/compare.mjs sheets <before> <after> --out <dir> | tally <answers> <key>` (`evals/README.md`) ·
+`node evals/compare.mjs sheets <before> <after> --out <dir> | tally <answers> <key>` (`evals/README.md`) · `node evals/anchors.mjs plan | run | report <calibration dir>` ·
 `node skills/media/scripts/render.mjs <scene.html> [--mp4 | --preset <name>]` · `node skills/media/scripts/conform.mjs <recording>` ·
 `node skills/media/scripts/check-store.mjs <store dir>` · `node skills/app/scripts/check-app.mjs <app dir>` ·
 `node skills/jury/scripts/shoot-app.mjs --ios <bundle> | --android <package> [--motion] [--flows flows.json] [--plan]` ·

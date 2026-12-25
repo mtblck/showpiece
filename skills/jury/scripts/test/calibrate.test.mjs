@@ -85,7 +85,7 @@ test('CLI: report --write, shoot --dry-run, and a bad file', () => {
 test('the shipped runs file is valid and gives the documented offset', () => {
   const shipped = JSON.parse(fs.readFileSync(path.join(here, '../../references/calibration-runs.json'), 'utf8'));
   assert.deepEqual(validate(shipped), []);
-  assert.equal(compute(shipped).estimateOffset, 0.8);
+  assert.equal(compute(shipped).estimateOffset, 0.2);
 });
 
 test('several critic passes: the median per category, the swing, and bad passes named', () => {

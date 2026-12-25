@@ -9,6 +9,28 @@ version with the date and bumps `plugin.json` to match.
 
 ## [Unreleased]
 
+### Added
+
+- `evals/anchors.mjs` tests judging a site next to four known sites against plain critic scores. On 50 sites it put
+  a winner above another site 86% of the time, against 80%; the gain may still be luck, so the score card doesn't
+  use it. (#81)
+
+### Changed
+
+- The critic is measured again with the current rubric on 54 sites, December 2026's Sites of the Day among them.
+  It now runs 0.2 below real juries on recent winners, where the last run said 0.8. (#81)
+- The score card no longer prints a jury estimate while it does no better than answering the average winner's
+  score. It gives the reason instead, and the critic's own scores stay. (#81)
+- The offset comes from winners scored within 35 days of their award once there are eight of them. (#81)
+- A page that fails during a crawl gets one more try on its own. (#81)
+
+### Fixed
+
+- One page that failed to load could close the pages being shot beside it, and lose a site its home page. (#81)
+- `calibrate.mjs critic` starts critics without your account's connectors. Their tool descriptions could fill most
+  of a critic's memory, so it scored from a summary; a critic that runs out of room now fails instead. (#81)
+- `calibrate.mjs critic` names the reason a pass failed, and `--apply` leaves the original author's runs alone. (#81)
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
