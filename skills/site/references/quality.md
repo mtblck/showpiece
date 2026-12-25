@@ -89,5 +89,5 @@ field.
 - [ ] `desktop.idleMotion` true, or the still page written down as a decision in `DESIGN.md`
 - [ ] Every screenshot read; hero frame works as a poster; mobile frames composed
 - [ ] Navigation transition frames reviewed; menu opens, traps focus and closes on Escape (try it by hand)
-- [ ] Critic subagent's scores all ≥ 8, and its one-line reading of the idea matches the Concept Card
+- [ ] `score.mjs --rounds` says stop, what is left on the critic's fix list is written down, and its one-line reading of the idea matches the Concept Card
 - [ ] Copy pass: no dashes, no banned words, no placeholder left unmarked

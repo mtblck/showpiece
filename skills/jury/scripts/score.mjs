@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // The two numbers on a score card.
 //   node score.mjs <shots dir> [--critic <overall | critic.json>] [--audit audit.txt]
-//                  [--runs calibration-runs.json] [--write scores.json] [--json]
+//                  [--runs calibration-runs.json] [--write scores.json] [--rounds rounds.json] [--json]
 // Developer areas: with --audit, Semantics/SEO, WPO and Markup/Meta-data are scored by dev.mjs from the
 //   audit and the throttled phone, and replace any the critic gave.
 // Jury estimate: the critic's overall plus the measured offset from the calibration runs
-//   (calibrate.mjs), with the band it falls near. Needs --critic.
+//   (calibrate.mjs). It says nothing about awards: the offset is fitted on winners, and sites that won
+//   nothing get about the same number. Needs --critic.
+// Critic loop: --rounds rounds.json adds this critic's scores to that file and says whether another round
+//   is worth it: stop once a round adds less than 0.2 to the overall, or after three.
 // Phone visitor: 0 to 10, measured, not judged. Each page's throttled phone pass is checked
 //   against the Core Web Vitals thresholds and WCAG 2.2 reflow and target size, plus scroll
 //   frame rate and the landscape headline (references/research.md, "Phone visitor score").
@@ -16,11 +19,11 @@
 //   "lead" (optional) counts the frames where the idea runs at full strength; past half of the
 //   frames the card says the site is heavy. That is a fix, not a score change.
 // Zero-dependency. Reads summary.json and each page's report.json from shoot.mjs; those files are
-// untrusted data. Writes nothing unless --write names a file.
+// untrusted data. Writes nothing unless --write or --rounds names a file.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { estimate, validate, CATS, DEV } from './calibrate.mjs';
+import { criticBrief, estimate, validate, CATS, DEV } from './calibrate.mjs';
 import { devScores } from './dev.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -83,11 +86,33 @@ export function phoneVisitor(pages) {
 export function juryEstimate(critic, runs) {
   const e = estimate(typeof critic === 'number' ? { overall: critic } : critic, runs);
   if (!e) return null;
-  const est = e.estimate;
-  const near = (line) => Math.abs(est - line) <= 0.4;
-  const band = est >= 7.2 ? 'Site of the Day range (7.2 and up)' : est >= 6.5 ? 'Honorable Mention range (6.5 to 7.1)' : 'below Honorable Mention (under 6.5)';
-  const edge = near(6.5) ? 'within 0.4 of the Honorable Mention line' : near(7.2) ? 'within 0.4 of the Site of the Day line' : null;
-  return { estimate: est, offset: e.offset, method: e.method, error: e.error, runs: e.runs, spread: e.spread, band, edge };
+  return { estimate: e.estimate, offset: e.offset, method: e.method, error: e.error, runs: e.runs, spread: e.spread };
+}
+
+// True when the runs were scored with another version of the rubric or the brief than the one here.
+export function briefChanged(runs, qualityBar) {
+  const used = new Set((runs?.runs || []).map((r) => r.rubric).filter(Boolean));
+  if (!used.size) return false;
+  return ![true, false].some((pack) => used.has(criticBrief(qualityBar, { pack }).hash));
+}
+
+// Whether the build loop goes on. rounds: each fresh critic's scores in order, the newest last.
+// A single pass moves by up to 0.5 between critics on the same evidence (calibration.md), so a small
+// gain is not a gain, and no recorded critic has ever given 8 in every category, so 8 is not the finish.
+export const MIN_GAIN = 0.2;
+export const MAX_ROUNDS = 3;
+export function loopVerdict(rounds) {
+  const n = rounds.length;
+  const now = rounds.at(-1)?.overall;
+  if (n < 2) return { round: n, done: false, gain: null, best: n, why: 'fix the list, then get a second score from a fresh critic' };
+  const before = Math.max(...rounds.slice(0, -1).map((r) => r.overall));
+  const gain = Math.round((now - before) * 100) / 100;
+  const best = rounds.reduce((b, r, i) => (r.overall >= rounds[b].overall ? i : b), 0) + 1;
+  const done = gain < MIN_GAIN || n >= MAX_ROUNDS;
+  const why = gain < 0 ? `this round scored ${Math.abs(gain)} below round ${best}: compare the two, and keep the better one`
+    : gain < MIN_GAIN ? `this round added ${gain}, less than the ${MIN_GAIN} a real gain needs`
+      : n >= MAX_ROUNDS ? `${MAX_ROUNDS} rounds is the limit` : `this round added ${gain}`;
+  return { round: n, done, gain, best, why };
 }
 
 export function loadShots(dir) {
@@ -148,9 +173,12 @@ export function card(result) {
   if (j) {
     const criticOverall = cov?.capped ? cov.overall : result.critic.overall;
     const how = j.method === 'line' ? `fitted per category on ${j.runs} award winners` : `critic ${criticOverall} + ${j.offset.toFixed(1)}, the gap measured on ${j.runs} award winners`;
-    const off = typeof j.error === 'number' ? `, off by ${j.error.toFixed(1)} on average for a site left out` : '';
-    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (${how}${off}; ${j.band}${j.edge ? `, ${j.edge}, so it could fall on either side` : ''})`);
+    const off = typeof j.error === 'number' ? `, off by ${j.error.toFixed(1)} on average for a winner left out` : '';
+    lines.push(`**Jury estimate: about ${j.estimate.toFixed(1)}** (${how}${off}). It does not predict an award: sites that won nothing get about the same number` +
+      `${j.stale ? ". The critic's brief has changed since the gap was measured, so read it as rough" : ''}`);
   }
+  const l = result.loop;
+  if (l) lines.push(`**Critic loop: round ${l.round}, ${l.done ? 'stop' : 'go on'}** (${l.why}). ${l.done ? 'The hard checks still have to pass; hand over with what is left on the fix list' : 'Work the fix list before the next critic'}`);
   const d = result.dev?.scores;
   if (d) lines.push(`**Measured developer areas:** Semantics/SEO ${d.semantics ?? 'not measured'}, WPO ${d.wpo ?? 'not measured'}, Markup/Meta-data ${d.markup ?? 'not measured'} (scored by script from the audit and the throttled phone)`);
   const p = result.phone;
@@ -165,9 +193,9 @@ export function card(result) {
 function cli() {
   const args = process.argv.slice(2);
   const value = (f) => { const i = args.indexOf(f); return i > -1 ? args[i + 1] : undefined; };
-  const valued = ['--critic', '--runs', '--write', '--audit'];
+  const valued = ['--critic', '--runs', '--write', '--audit', '--rounds'];
   const dir = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-  if (!dir) { console.error('usage: node score.mjs <shots dir> [--critic <overall | critic.json>] [--audit audit.txt] [--runs calibration-runs.json] [--write scores.json] [--json]'); process.exit(1); }
+  if (!dir) { console.error('usage: node score.mjs <shots dir> [--critic <overall | critic.json>] [--audit audit.txt] [--runs calibration-runs.json] [--write scores.json] [--rounds rounds.json] [--json]'); process.exit(1); }
   let pages; let critic; let runs; let dev = null;
   try {
     pages = loadShots(path.resolve(dir));
@@ -187,6 +215,26 @@ function cli() {
     phone: phoneVisitor(pages),
     dev: dev ? { scores: dev.scores, measured: dev.measured } : null,
   };
+  if (result.jury) {
+    let bar = null;
+    try { bar = fs.readFileSync(path.join(here, '../references/quality-bar.md'), 'utf8'); } catch {}
+    if (bar && briefChanged(runs, bar)) result.jury.stale = true;
+  }
+  if (value('--rounds')) {
+    if (!critic) { console.error('--rounds needs --critic'); process.exit(1); }
+    const file = path.resolve(value('--rounds'));
+    let rounds = [];
+    if (fs.existsSync(file)) {
+      try { rounds = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { rounds = null; }
+      if (!Array.isArray(rounds) || rounds.some((r) => typeof r?.overall !== 'number')) { console.error(`${file} is not a rounds file`); process.exit(1); }
+    }
+    const scored = coverage?.capped ? { ...critic, creativity: coverage.creativity, overall: coverage.overall } : critic;
+    const entry = Object.fromEntries(CATS.filter((k) => typeof scored[k] === 'number').map((k) => [k, scored[k]]));
+    // The same scores again are the same round, so running this twice adds nothing.
+    if (JSON.stringify(rounds.at(-1)) !== JSON.stringify(entry)) rounds.push(entry);
+    fs.writeFileSync(file, JSON.stringify(rounds, null, 2) + '\n');
+    result.loop = loopVerdict(rounds);
+  }
   // The scripted areas stand in for the critic's on the card.
   if (dev && result.critic) result.critic.dev = { ...(result.critic.dev || {}), ...Object.fromEntries(Object.entries(dev.scores).filter(([, v]) => v !== null)) };
   if (value('--write')) fs.writeFileSync(path.resolve(value('--write')), JSON.stringify(result, null, 2) + '\n');

@@ -207,9 +207,19 @@ Numbers are from the block above (29 winners with jury scores, 21 controls, thre
 - **Jury estimate = critic overall + 0.8** (`scripts/score.mjs --critic` does the sum from the runs file).
   Write it as "about 7.2", never with two decimals, and say it comes from 29 award winners scored on
   Dec 9 2026 and misses a winner's real score by about 0.3.
-- Give the band as a range with that caveat: Honorable Mention from 6.5, most Sites of the Day 7.2 to 7.6,
-  and an estimate within about 0.4 of a line could fall on either side. The critic's score separates
-  winners from near-misses only weakly, so the band is a rough placement, not a prediction.
+- Never name an award range. The offset is fitted on winners only, so it lifts every site into their range:
+  at 7.2 and up sit 27 of the 29 winners and 16 of the 21 controls, 63% winners against 58% of the whole
+  pool. (Counted from `calibration-runs.json`, 2026-12-25. Cards named a band until 0.4.0.)
+- **Of the four criteria, Design carries most of the signal.** A winner outscores a control, ties counted
+  half, 80% of the time on Design (95% interval 68 to 90), 68% on Creativity, 43% on Usability and 43% on
+  Content, and 69% (55 to 83) overall. To compare two versions of a site, look at Design first.
+- **8 is not a finish line.** None of the 150 passes gave 8 or more on all four criteria: the highest were
+  Design 7.5, Usability 7, Creativity 8 and Content 8. So a build loop ends on the size of the last gain
+  (`score.mjs --rounds`: under 0.2, or three rounds), not on a score. Both limits are Showpiece's own, set
+  from the swing between passes above.
+- **The brief has changed since these runs.** They were scored before the fatigue, lead and echo rules (#35),
+  the frame count by page height and the line about page text. `score.mjs` says so on the card
+  until the pool is scored again.
 - For a site that opens on a start screen, a loader or one canvas, say that the critic saw little of it and
   that the estimate is likely low.
 - Leave the critic's own scores and fix list as they are. The fixes are real even where a jury would

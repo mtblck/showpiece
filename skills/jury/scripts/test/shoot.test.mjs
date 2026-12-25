@@ -128,12 +128,13 @@ test('times a loader as it ran, shoots a one-screen page once, and follows a men
   const server = await serve(site, 0)
   const out = mkdtempSync(join(tmpdir(), 'jury-spa-out-'))
   try {
-    await new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${server.address().port}/`, '--crawl', '--out', out, '--hovers', '0', '--steps', '2', '--no-throttle', '--no-motion'], { timeout: 230000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok())))
+    await new Promise((ok, fail) => execFile(process.execPath, [join(here, '..', 'shoot.mjs'), `http://127.0.0.1:${server.address().port}/`, '--crawl', '--out', out, '--hovers', '0', '--no-throttle', '--no-motion'], { timeout: 230000 }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok())))
     const summary = JSON.parse(readFileSync(join(out, 'summary.json'), 'utf8'))
     assert.deepEqual(summary.map((s) => s.page), ['home', 'about', '404'])
     const home = JSON.parse(readFileSync(join(out, 'home', 'report.json'), 'utf8'))
     for (const ms of [home.desktop.loaderMs, home.mobile.loaderMs]) assert.ok(ms >= 1000 && ms < 1900, `the loader ran 1000 ms, recorded as ${ms}`)
     assert.ok(existsSync(join(out, 'home', 'd-03-scroll.png')))
+    assert.deepEqual([home.desktop.seen, home.mobile.seen.share], [{ frames: 3, share: 1 }, 1], '2400 px takes three screens')
     for (const p of ['about', '404']) assert.ok(!readdirSync(join(out, p)).some((f) => /-scroll/.test(f)), `${p} cannot scroll, so it has no scroll frames`)
   } finally {
     server.close()

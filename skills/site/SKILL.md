@@ -1,6 +1,6 @@
 ---
 name: site
-description: Build an award-caliber website for desktop and mobile web from the design direction in DESIGN.md - Next.js by default, Astro for motion-first showcases, or the project's own stack - with a GSAP, Lenis and OGL motion engine, real content, SEO and accessibility, then a QA loop of real-browser screenshots on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, scored by a blind critic until every category reaches 8. Use for portfolios, studio sites, product and brand launches, landing pages that must impress, or redesigning a site. Runs the direct skill first if there is no DESIGN.md. To only score a site, use jury; for iOS or Android apps, not this.
+description: Build an award-caliber website for desktop and mobile web from the design direction in DESIGN.md - Next.js by default, Astro for motion-first showcases, or the project's own stack - with a GSAP, Lenis and OGL motion engine, real content, SEO and accessibility, then a QA loop of real-browser screenshots on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, scored by blind critics until another round stops adding. Use for portfolios, studio sites, product and brand launches, landing pages that must impress, or redesigning a site. Runs the direct skill first if there is no DESIGN.md. To only score a site, use jury; for iOS or Android apps, not this.
 argument-hint: "[brief or URL to redesign] [--stack next|astro]"
 ---
 
@@ -181,9 +181,13 @@ node $SKILL/../direct/scripts/drift.mjs .shots/.style/style.json --tokens design
   - mobile LCP under 2.5 s, CLS under 0.05 and `inpMs` under 200 ms
   - no audit WARNs about zoom, safe areas or `100vh` heroes (`references/mobile-web.md`)
   - smooth FPS
-  - every critic score at 8 or above, with concrete evidence, and the three scripted developer scores
-    at 8 or above (`node $JURY/scripts/score.mjs .shots --critic critic.json --audit .shots/audit.txt`;
-    `node $JURY/scripts/dev.mjs .shots .shots/audit.txt` lists each miss)
+  - the three scripted developer scores at 8 or above (`node $JURY/scripts/dev.mjs .shots .shots/audit.txt`
+    lists each miss)
+  - the critic loop done: `node $JURY/scripts/score.mjs .shots --critic critic.json --audit .shots/audit.txt
+    --rounds .shots/rounds.json` adds each fresh critic's scores and says go on or stop. It stops when a
+    round adds less than 0.2, or after three. 8 in every category is not the goal: no critic has given it
+    in 150 recorded passes, winners included. When it stops, hand over the best round, and tell the user
+    what is left on the fix list
   - concept coverage at 70% or more of frames, with lead frames at half or fewer (`score.mjs` with the critic's JSON)
 - Final pass: "remove one accessory". Cut the weakest decorative effect. Hover, press and
   focus feedback are not accessories; restyle them, never cut them.

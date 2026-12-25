@@ -90,8 +90,8 @@ node skills/direct/scripts/drift.mjs .shots/.style/style.json --tokens design/to
 /showpiece:jury https://mine.com vs https://theirs.com
 ```
 
-`site` builds from `DESIGN.md` on Next.js or Astro and checks itself in a real browser until a blind critic
-scores every category 8 or higher. `jury` scores any site, yours or not, and writes
+`site` builds from `DESIGN.md` on Next.js or Astro and checks itself in a real browser: the hard checks must
+pass, and blind critics score it until another round stops adding. `jury` scores any site, yours or not, and writes
 `.jury/<host>/scorecard.md` with the screenshots and reports behind every number. Both shoot each page on
 desktop, a throttled phone, a 360 px phone, a phone held sideways and with reduced motion, and record the
 intro, scroll and page transition as strips of timed frames. The card leads with two numbers: a jury

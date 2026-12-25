@@ -48,7 +48,8 @@ the person's Mac (through their linked computer or a Remote Control session), an
 6. **Build and shoot** on the Mac: compile (guidelines section 7), then `shoot-app.mjs` from `jury` with a
    `screens.json` of deep links. Read every shot: light, dark, largest text, no animations. Fix what clips,
    overlaps or loses contrast.
-7. **Score.** `jury` with the app rubric; fix until every category reaches 8 or the person stops.
+7. **Score.** `jury` with the app rubric; fix the list and score again with a fresh critic, until a round adds less
+   than 0.2 to the overall, three rounds are done, or the person stops.
 8. **Store graphics** (if asked): the `media` skill's store mode, from the real screens.
 9. **Deliver**: the PR, the shots, the jury's card, and what's stubbed for engineers.
 
