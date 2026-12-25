@@ -201,7 +201,7 @@ export function parseCritic(text) {
   return null;
 }
 
-function runClaude(args, { cwd, limitMs }) {
+export function runClaude(args, { cwd, limitMs }) {
   return new Promise((done) => {
     const child = spawn('claude', args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = ''; let stderr = '';
@@ -222,12 +222,12 @@ export function readAuthStatus(text) {
   const word = (v) => (typeof v === 'string' && /^[\w .:/~-]{1,200}$/.test(v) ? v : null);
   return { loggedIn: j.loggedIn === true, plan: word(j.subscriptionType), method: word(j.authMethod), profile: word(j.configDirectory) };
 }
-function whoAmI() {
+export function whoAmI() {
   const r = spawnSync('claude', ['auth', 'status'], { encoding: 'utf8', timeout: 30000 });
   return r.error || typeof r.stdout !== 'string' ? null : readAuthStatus(r.stdout);
 }
 // A refusal that every later pass would get too: stop instead of asking again.
-const ACCOUNT_STOP = /spend limit|usage limit|credit balance|not signed in|isn.t signed in|authentication|invalid api key|please run \/login/i;
+export const ACCOUNT_STOP = /spend limit|usage limit|credit balance|not signed in|isn.t signed in|authentication|invalid api key|please run \/login/i;
 
 // One fresh, blind critic per site and pass. `ask(args, { cwd, limitMs })` runs Claude Code headless and
 // resolves to { status, stdout, stderr }; tests pass their own. Returns one entry per site and pass.
