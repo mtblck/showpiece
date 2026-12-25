@@ -16,8 +16,8 @@ shot on a Simulator or emulator and scored by `jury`'s app rubric.
 Files next to this one:
 
 - `references/guidelines.md`: the rules. Read it first, every time.
-- `references/swiftui.md`, `references/compose.md`, `references/expo.md`: the wiring for each stack.
-- `references/research.md`: the evidence (Apple and Android docs, Reanimated, Expo SDK 58, the Apple Design
+- `references/swiftui.md`, `references/compose.md`, `references/expo.md`: the wiring for each stack. Open only yours, at step 2.
+- `references/research.md`: skip it when building. The evidence (Apple and Android docs, Reanimated, Expo SDK 58, the Apple Design
   Awards).
 - `templates/Screen.swift`, `templates/Screen.kt`, `templates/screen.tsx`: one screen per stack, wired to the
   generated tokens, with every state, a label on every control and a Reduce Motion version.

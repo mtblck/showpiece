@@ -1,7 +1,7 @@
 ---
 name: site
-description: Build an award-caliber website for desktop and mobile web from the design direction in DESIGN.md - Next.js by default, Astro for motion-first showcases, or the project's own stack - with a GSAP, Lenis and OGL motion engine, real content, SEO and accessibility, then a QA loop of real-browser screenshots on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, scored by blind critics until another round stops adding. Use for portfolios, studio sites, product and brand launches, landing pages that must impress, or redesigning a site. Runs the direct skill first if there is no DESIGN.md. To only score a site, use jury; for iOS or Android apps, not this.
-argument-hint: "[brief or URL to redesign] [--stack next|astro]"
+description: Build an award-caliber website for desktop and mobile web from the design direction in DESIGN.md - Next.js by default, Astro for motion-first showcases, Vite and React for a few static pages, or the project's own stack - with a GSAP, Lenis and OGL motion engine, real content, SEO and accessibility, then a QA loop of real-browser screenshots on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, scored by blind critics until another round stops adding. Use for portfolios, studio sites, product and brand launches, landing pages that must impress, or redesigning a site. Runs the direct skill first if there is no DESIGN.md. To only score a site, use jury; for iOS or Android apps, not this.
+argument-hint: "[brief or URL to redesign] [--stack next|astro|vite]"
 ---
 
 # Site
@@ -29,6 +29,7 @@ Node 20+, plus Playwright and axe-core in the site's project for screenshots and
 | The person names a stack | That stack |
 | Default: most sites, anything with app features (forms, auth, CMS, dynamic data), React teams | **Next.js** (App Router, TypeScript), `references/nextjs.md` |
 | Content-only showcase where motion is the product | **Astro**, `references/astro.md` |
+| Already on Vite and React, or a few static pages sharing React components | **Vite**, several pages, `references/vite.md` |
 
 In every stack: GSAP (all plugins are free, including SplitText), Lenis for smooth scroll, OGL for
 WebGL (Three.js only for real 3D), plain CSS on the generated tokens. The motion engine in
@@ -52,9 +53,9 @@ without loader or GL.
 
 ### 2. Build
 
-1. **Scaffold** with the framework's official CLI, following the stack reference (nextjs.md or
-   astro.md). Install `gsap lenis` (plus `ogl` if you use GL) and `-D playwright axe-core`.
-2. **Engine.** `node $SKILL/scripts/engine.mjs <dir> --stack next` (or `astro`, `core`) copies the
+1. **Scaffold** with the framework's official CLI, following the stack reference (nextjs.md,
+   astro.md or vite.md). Install `gsap lenis` (plus `ogl` if you use GL) and `-D playwright axe-core`.
+2. **Engine.** `node $SKILL/scripts/engine.mjs <dir> --stack next` (or `astro`; `core` for Vite and anything else) copies the
    core, the stack's adapter and the base CSS; add `--gl` only if the concept uses GL. Don't
    retype the files. `references/engine.md` is the API. Use only what you need: a quiet site may only want scroll, reveals and transitions.
    The engine is plumbing. Author the loader, the transition, the tokens and every page per
@@ -107,7 +108,7 @@ Always QA a **production build**, not the dev server:
 
 ```bash
 # Next.js:  npm run build && npx next start -p 4400        (run in background)
-# Astro:    npm run build && node $JURY/scripts/serve.mjs dist --port 4400
+# Astro, Vite: npm run build && node $JURY/scripts/serve.mjs dist --port 4400
 node $SKILL/scripts/qa.mjs http://127.0.0.1:4400/ --tokens design/tokens.json
 ```
 
@@ -189,7 +190,8 @@ node $SKILL/scripts/qa.mjs http://127.0.0.1:4400/ --tokens design/tokens.json
     --rounds .shots/rounds.json` adds each fresh critic's scores and says go on or stop. It stops when a
     round adds less than 0.2, or after three. 8 in every category is not the goal: no critic has given it
     in 150 recorded passes, winners included. When it stops, hand over the best round, and tell the user
-    what is left on the fix list
+    what is left on the fix list. If they have seen two rounds, their pick wins over the scores: keep it with
+    `$JURY/scripts/picks.mjs`
   - concept coverage at 70% or more of frames, with lead frames at half or fewer (`score.mjs` with the critic's JSON)
 - Final pass: "remove one accessory". Cut the weakest decorative effect. Hover, press and
   focus feedback are not accessories; restyle them, never cut them.
@@ -304,13 +306,16 @@ are legitimate when they carry real information and are executed with care.
 
 ## Reference map
 
+Open a file when its step comes, not all of them up front: together they are about 100 KB. A `research.md` in any
+skill is the evidence behind the rules, for people changing the plugin. Skip it when building.
+
 | File | Read when |
 |---|---|
 | `$JURY/references/quality-bar.md` | Before building (once) and in every QA pass |
 | `references/mobile-web.md` | Step 1, and when a phone shot or the audit flags something |
 | `references/layout.md` | Step 2 (grids, section families, hero and work patterns, mobile composition) |
 | `references/engine.md` | Step 2 (copying the engine, data-attribute API, lifecycle) |
-| `references/nextjs.md` / `references/astro.md` | Step 2 on that stack |
+| `references/nextjs.md`, `references/astro.md` or `references/vite.md` | Step 2: only the one for your stack |
 | `references/motion.md` | Step 2 (choreography, micro-interactions, idle state, recipes) |
 | `references/webgl.md` | Step 2 when the concept uses GL |
 | `references/patterns.md` | Step 2 (driver module, sticky stage, static fallbacks) |

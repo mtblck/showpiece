@@ -46,7 +46,7 @@ engine.css         foundation + engine CSS
 | After the new page's DOM is in place | `enter()`: scroll to top, init page, uncover, play the intro. Back/forward: `enter({ transition: false, scrollTop: false })` |
 
 SvelteKit: `beforeNavigate` → leave + cleanup, `afterNavigate` → enter. Nuxt: `page:start` /
-`page:finish` hooks. Vite + React Router: intercept link clicks like the Next adapter, then call
+`page:finish` hooks. Vite with several pages: `vite.md`. Vite + React Router: intercept link clicks like the Next adapter, then call
 `enter` in a `useEffect` on `location.pathname`.
 
 ## Layout contract (markup every page shares)

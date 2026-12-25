@@ -16,15 +16,15 @@ every platform the brief names. Read `references/guidelines.md` first, every tim
 
 Files next to this one:
 
-- `references/guidelines.md`: the rules, with the reason for each. Read it first.
-- `references/concepts.md`: how to find an idea that can't be moved to someone else.
-- `references/typography.md`: free fonts with sources, pairings, and how type behaves on each platform.
-- `references/tokens.md`: the tokens format, the `showpiece` extensions, what each platform gets,
+- `references/guidelines.md`: the rules, with the reason for each. Read it first. Open the others at their step, not before.
+- `references/concepts.md` (step 3): how to find an idea that can't be moved to someone else.
+- `references/typography.md` (step 6): free fonts with sources, pairings, and how type behaves on each platform.
+- `references/tokens.md` (step 6, and step 1 of a redesign): the tokens format, the `showpiece` extensions, what each platform gets,
   reading tokens off a live site and checking a build against them.
-- `references/research.md`: the evidence behind the guidelines.
-- `references/wireframes.md`: grey-box wireframes and their review, before the system.
-- `references/frames.md`: one drawn frame per concept, and how the choice is made.
-- `references/precedents.md`: the site's profile, and reading its field before the concepts.
+- `references/research.md`: the evidence behind the guidelines, for changing the rules. Skip it when designing.
+- `references/wireframes.md` (step 5): grey-box wireframes and their review, before the system.
+- `references/frames.md` (step 3): one drawn frame per concept, and how the choice is made.
+- `references/precedents.md` (step 2): the site's profile, and reading its field before the concepts.
 - `templates/DESIGN.md`, `templates/tokens.json`, `templates/frame.html` and `templates/wireframes.html`: the starting points.
 - `scripts/tokens.mjs`: `node <skill>/scripts/tokens.mjs design/tokens.json --out <dir> [--targets css,swift,kotlin,ts] [--package com.example.theme]`
 - `scripts/check-design.mjs`: `node <skill>/scripts/check-design.mjs <project dir> [--json]`
