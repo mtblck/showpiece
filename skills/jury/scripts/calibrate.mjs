@@ -293,11 +293,12 @@ export async function runCritics({ out, passes = 3, parallel = 4, pack = false, 
     const entry = { host: j.host, pass: j.pass, scores, model: model || used.sort((a, b) => (reply.modelUsage[b]?.outputTokens || 0) - (reply.modelUsage[a]?.outputTokens || 0))[0] || null,
       seconds, tokens: { input: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), output: u.output_tokens || 0 },
       evidence: j.evidence, brief: briefHash, pack, isolated: true, scored: new Date().toISOString().slice(0, 10), account: login?.plan || 'unknown' };
-    if (!scores) entry.error = res.status === 0 ? 'the reply had no score line with all four criteria' : lastLine(res.stderr) || lastLine(typeof reply?.result === 'string' ? reply.result : '') || `exit ${res.status}`;
+    // What the critic's own session said comes first: stderr can end on a notice that isn't the reason.
+    if (!scores) entry.error = res.status === 0 ? 'the reply had no score line with all four criteria' : lastLine(typeof reply?.result === 'string' ? reply.result : '') || lastLine(res.stderr) || `exit ${res.status}`;
     fs.writeFileSync(path.join(j.dir, 'critics', `pass-${j.pass}.md`), text || '');
     fs.writeFileSync(file, JSON.stringify(entry, null, 2) + '\n');
     log(`${j.host} pass ${j.pass}: ${scores ? `overall ${scores.overall}` : `failed, ${entry.error}`} in ${seconds} s`);
-    if (!scores && !stopped && ACCOUNT_STOP.test(entry.error)) { stopped = entry.error; log(`Stopping: the account refused a pass (${entry.error}). No more passes will be asked.`); }
+    if (!scores && !stopped && ACCOUNT_STOP.test(`${entry.error} ${lastLine(res.stderr)}`)) { stopped = entry.error; log(`Stopping: the account refused a pass (${entry.error}). No more passes will be asked.`); }
     results.push(entry);
   };
   const queue = [...jobs];

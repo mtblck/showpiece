@@ -339,6 +339,15 @@ test('a critic starts without the account\'s connectors, and fails when it runs 
   } finally { process.env.PATH = PATH; }
 });
 
+test('a failed pass names the critic\'s own error, not a notice on stderr', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'why-'));
+  fs.mkdirSync(path.join(out, 'a.example', 'shots'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ sites: { 'a.example': { state: 'shot' } } }));
+  const ask = async () => ({ status: 1, stdout: JSON.stringify({ result: 'Prompt is too long' }), stderr: '[notice] unrecognized_model' });
+  const res = await runCritics({ out, passes: 1, account: 'max', who: () => ({ loggedIn: true, plan: 'max', method: null, profile: null }), ask, log: () => {} });
+  assert.equal(res[0].error, 'Prompt is too long');
+});
+
 test('applying scores leaves the original author\'s runs alone', () => {
   const own = run('s', 'sotd', scores(7.3, 7), scores(6.3, 5)); const theirs = { ...structuredClone(own), scripts: 'original' };
   const data = { runs: [theirs, own] };
