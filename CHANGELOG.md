@@ -11,6 +11,11 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `qa.mjs` in the `site` skill runs the whole measured QA pass (crawl, audit, style read, drift check) in one
+  command and prints one list of what to fix, worst first. (#76)
+- `engine.mjs` in the `site` skill copies the motion engine, the stack's adapter, the base CSS and, with
+  `--gl`, the WebGL module into a project. They are real files now (`templates/engine/`), so an agent no
+  longer retypes about 30 KB of code from the references, and `engine.md` and `webgl.md` are shorter to read. (#76)
 - `shoot.mjs` gets past start screens the way a visitor does: it presses the one control on an "Enter",
   "Start", "Skip intro", "Hold to explore" or "Click anywhere" screen (the quiet choice when the screen
   offers sound on or off), keeps the screen as `d-00-start` and lists what it pressed in `report.json`.
