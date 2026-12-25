@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { criticBrief } from '../brief.mjs';
 import { validate, compute, markdown, criticOf, estimate } from '../fit.mjs';
-import { replaceBlock, runBatch, evidenceHash, parseCritic, runCritics, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
+import { replaceBlock, runBatch, evidenceHash, parseCritic, runCritics, runClaude, readAuthStatus, applyCritics, parseAward, addRun } from '../calibrate.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '../calibrate.mjs');
@@ -305,10 +305,17 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   const again = await runCritics(opts);
   assert.equal(asked.length, before + 1);
   assert.deepEqual(again.map((r) => !!r.reused), [true, false, true]);
+  // A pass from before critics ran without the account's connectors is asked again.
+  const first = path.join(out, 'a.example', 'critics', 'pass-1.json');
+  const { isolated, ...old } = JSON.parse(fs.readFileSync(first, 'utf8'));
+  assert.equal(isolated, true);
+  fs.writeFileSync(first, JSON.stringify(old));
+  await runCritics(opts);
+  assert.equal(asked.length, before + 2);
   // New evidence: nothing is reused.
   fs.writeFileSync(path.join(out, 'a.example', 'audit.txt'), 'changed');
   await runCritics(opts);
-  assert.equal(asked.length, before + 4);
+  assert.equal(asked.length, before + 5);
 
   const data = { runs: structuredClone(runs) };
   assert.equal(applyCritics(data, again), 1);
@@ -319,6 +326,25 @@ test('critics run per site and pass, are reused while the evidence and brief hol
   assert.ok(data.runs[1].critic, 'a site with no passes keeps its score');
   await assert.rejects(runCritics({ ...opts, only: 'b.example' }), /not marked shot/);
   await assert.rejects(runCritics({ ...opts, out: os.tmpdir() + '/nope' }), /run calibrate\.mjs shoot first/);
+});
+
+test('a critic starts without the account\'s connectors, and fails when it runs out of room', { skip: process.platform === 'win32' }, async () => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-'));
+  fs.writeFileSync(path.join(bin, 'claude'), '#!/bin/sh\necho "$* $ENABLE_CLAUDEAI_MCP_SERVERS $DISABLE_AUTO_COMPACT"\n', { mode: 0o755 });
+  const PATH = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${PATH}`;
+  try {
+    const r = await runClaude(['-p', 'hi'], { cwd: bin, limitMs: 10000 });
+    assert.equal(r.stdout.trim(), '-p hi --strict-mcp-config false 1');
+  } finally { process.env.PATH = PATH; }
+});
+
+test('applying scores leaves the original author\'s runs alone', () => {
+  const own = run('s', 'sotd', scores(7.3, 7), scores(6.3, 5)); const theirs = { ...structuredClone(own), scripts: 'original' };
+  const data = { runs: [theirs, own] };
+  assert.equal(applyCritics(data, [{ host: new URL(own.url).hostname, scores: scores(7, 7), brief: 'b', scored: '2026-12-25' }]), 1);
+  assert.equal(data.runs[0].scripts, 'original');
+  assert.equal(data.runs[0].critic.overall, 6.3);
 });
 
 test('critic passes are billed to a named login, or nothing is asked', async () => {
