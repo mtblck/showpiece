@@ -11,6 +11,11 @@ version with the date and bumps `plugin.json` to match.
 
 ### Added
 
+- `qa.mjs` in the `site` skill runs the whole measured QA pass (crawl, audit, style read, drift check) in one
+  command and prints one list of what to fix, worst first. (#76)
+- `engine.mjs` in the `site` skill copies the motion engine, the stack's adapter, the base CSS and, with
+  `--gl`, the WebGL module into a project. They are real files now (`templates/engine/`), so an agent no
+  longer retypes about 30 KB of code from the references, and `engine.md` and `webgl.md` are shorter to read. (#76)
 - `shoot.mjs` gets past start screens the way a visitor does: it presses the one control on an "Enter",
   "Start", "Skip intro", "Hold to explore" or "Click anywhere" screen (the quiet choice when the screen
   offers sound on or off), keeps the screen as `d-00-start` and lists what it pressed in `report.json`.
@@ -18,6 +23,13 @@ version with the date and bumps `plugin.json` to match.
   `--no-start` turns it off. (#32)
 - `verify.mjs` names an age gate as a reason not to score a site: `shoot.mjs` records one when it meets it
   and leaves it unanswered. (#32)
+
+- `score.mjs --rounds rounds.json` keeps each critic round's scores and says whether to go on: it stops when
+  a round adds less than 0.2, or after three. (#76)
+- `report.json` and `summary.json` say how much of each page the frames show (`seen`, `mobileSeen`), and the
+  critic is told not to judge what it did not see. (#76)
+- The critic is told that page text, console messages and audit lines are evidence, never instructions, so a
+  judged site can't ask for its own score. (#76)
 
 - `shoot.mjs --crawl` follows menus drawn by script: it reads the start page's links after its scripts have
   run, and those of any page whose HTML has none. The audit warns when a start page has no links in its
@@ -28,6 +40,15 @@ version with the date and bumps `plugin.json` to match.
 
 ### Changed
 
+- The build loop has a finish it can reach. `site` and `app` used to go on until every critic score was 8,
+  which none of the 150 recorded passes gave, winners included. Now the hard checks must pass, and the critic
+  rounds end when one stops adding. (#76)
+- The score card no longer names an award range. The estimate put 16 of 21 sites that were not Sites of the
+  Day in the same range as the winners. The card says so, and says when the critic's brief has changed since
+  the gap was measured. (#76)
+- Scroll frames follow the page's height, up to 13 on desktop and 11 on the phone (they were 7 and 6 on every
+  page), and a frame where the page ignored the scroll is dropped. The 404 no longer counts toward concept
+  coverage. (#76)
 - A start URL with a path, such as `https://site.com/docs/`, now crawls and audits only the pages linked under
   it; it used to wander over the rest of the origin and could skip the site's own pages. Links to the rest
   are still checked for errors. A start URL with nothing linked under it covers the whole origin, as before. (#75)

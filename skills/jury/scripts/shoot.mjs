@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Adapted from juliobsz/skills jury/scripts/shoot.mjs (MIT, see NOTICE).
 // Visual QA: screenshots a running site the way a visitor experiences it (any framework).
-//   node shoot.mjs <url> [--out .shots] [--steps 6] [--nav] [--crawl] [--max 8] [--tabs 12] [--hovers 8] [--no-throttle]
+//   node shoot.mjs <url> [--out .shots] [--steps n] [--nav] [--crawl] [--max 8] [--tabs 12] [--hovers 8] [--no-throttle]
 //                  [--quick] [--full] [--parallel 3] [--phase desktop|phone]
 // Per page: desktop frames (the first screen once it is still, then scroll steps), mobile frames
 // on a throttled mid-range phone (4x CPU, slow 4G) with up to three taps timed for INP, a 360 px
@@ -15,6 +15,10 @@
 // In a crawl the keyboard, hover and --nav passes run on the home page only (they mostly test
 // site-wide parts); --full runs them on every page. Pages are shot --parallel at a time (3), and
 // then each page's throttled phone pass runs alone, so its timings aren't skewed by the others.
+// Scroll frames follow the page's height, one screen after another until a cap: 12 steps on desktop and 10
+// on the phone for the home page (or a single page), 8 and 6 for the rest. --steps sets the number instead.
+// report.json's desktop.seen and mobile.seen say how much of the page the frames show, and a frame where
+// the page ignored the scroll is dropped.
 // --quick crawls only the home page and the 404.
 // A start URL with a path (https://site.com/docs/) crawls only what is linked under it; --whole-origin
 // crawls the rest of the origin too.
@@ -48,7 +52,7 @@ const url = args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i -
 if (!url) { console.error('usage: node shoot.mjs <url> [--out dir] [--steps n] [--nav] [--crawl] [--max n] [--tabs n] [--hovers n] [--no-throttle] [--quick] [--full] [--parallel n] [--pages a,b] [--no-start] [--software] [--whole-origin]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const outRoot = path.resolve(opt('out', '.shots'));
-const steps = parseInt(opt('steps', '6'), 10);
+const fixedSteps = parseInt(opt('steps', ''), 10) || null;
 const tabs = parseInt(opt('tabs', '12'), 10);
 const hovers = parseInt(opt('hovers', '8'), 10);
 const nav = args.includes('--nav');
@@ -588,6 +592,10 @@ async function strip(scratch, recorded, n = 12, cellW = 480) {
 // `desktop`: every pass except the throttled phone; `mobile`: the throttled phone; `extras`: the
 // keyboard, hover and --nav passes. A crawl calls this twice per page: first without the phone (in
 // parallel with other pages), then with only the phone, passing the first call's report.
+// How many scroll steps cover a page: `max` px of scrolling, `view` px on screen, at most `cap` steps.
+const stepsFor = (max, view, cap) => (max <= 8 ? 0 : fixedSteps ?? Math.max(1, Math.min(cap, Math.ceil(max / view))));
+const seenShare = (frames, view, height) => ({ frames, share: Math.round(Math.min(1, (frames * view) / Math.max(1, height)) * 100) / 100 });
+
 async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = true, mobile: doMobile = true, extras = true, report: prior = null } = {}) {
   fs.mkdirSync(out, { recursive: true });
   if (!prior) for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
@@ -596,6 +604,17 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const file = path.join(out, `${name}.png`);
     await page.screenshot({ path: file });
     report.files.push(file);
+  };
+  // A scroll frame, unless the page ignored the scroll: the same picture at the same place. Two blank
+  // screens in a row are kept, because the gap is a finding.
+  let last = null;
+  const look = async (page) => ({ buf: await page.screenshot(), y: await page.evaluate(() => Math.round(scrollY)) });
+  const shotIfNew = async (page, name) => {
+    const now = await look(page);
+    const same = last && now.y === last.y && now.buf.equals(last.buf);
+    last = now;
+    if (!same) save(name, now.buf);
+    return !same;
   };
   const save = (name, buf) => {
     const file = path.join(out, `${name}.png`);
@@ -664,11 +683,14 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     const m = await metrics(page);
     report.desktop = { ...report.desktop, ...m };
     const max = m.height - 900;
-    // A page that cannot scroll would only repeat the first frame.
-    for (let i = 1; max > 8 && i <= steps; i++) {
+    const steps = stepsFor(max, 900, extras ? 12 : 8);
+    let shown = 1;
+    last = await look(page);
+    for (let i = 1; i <= steps; i++) {
       await wheelTo(page, Math.round((max * i) / steps));
-      await shot(page, `d-${String(i + 1).padStart(2, '0')}-scroll`);
+      if (await shotIfNew(page, `d-${String(i + 1).padStart(2, '0')}-scroll`)) shown++;
     }
+    report.desktop.seen = seenShare(shown, 900, m.height);
     // FPS while scrolling back up through the page
     const fpsP = fps(page, 2500);
     for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -500); await page.waitForTimeout(120); }
@@ -832,12 +854,17 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
     report.mobile = { throttled: throttle, loadMs, loader, loaderMs, starts: got.starts, settledMs, vitals: v, ...(await metrics(page)) };
     report.mobile.scrollFps = await fps(page, 2500, 6);
     await page.evaluate(() => scrollTo(0, 0));
-    const max = report.mobile.height - await page.evaluate(() => innerHeight); // taller than 844 on a page with no viewport meta
-    for (let i = 1; max > 8 && i <= Math.min(steps, 5); i++) {
-      await page.evaluate((y) => scrollTo(0, y), Math.round((max * i) / Math.min(steps, 5)));
+    const view = await page.evaluate(() => innerHeight); // taller than 844 on a page with no viewport meta
+    const max = report.mobile.height - view;
+    const steps = Math.min(stepsFor(max, view, extras ? 10 : 6), 10);
+    let shown = 1;
+    last = await look(page);
+    for (let i = 1; i <= steps; i++) {
+      await page.evaluate((y) => scrollTo(0, y), Math.round((max * i) / steps));
       await page.waitForTimeout(1500);
-      await shot(page, `m-${String(i + 1).padStart(2, '0')}-scroll`);
+      if (await shotIfNew(page, `m-${String(i + 1).padStart(2, '0')}-scroll`)) shown++;
     }
+    report.mobile.seen = seenShare(shown, view, report.mobile.height);
     await ctx.close();
   }
 
@@ -897,6 +924,7 @@ async function shootPage(browser, axeSource, url, out, { desktop: doDesktop = tr
   if (!doMobile) { fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2)); return report; }
   if (!extras) report.notes.push('keyboard, hover and --nav run on the home page of a crawl only (--full runs them on every page), so keyboard, hover and idleMotion are absent here');
   report.notes.push('mobile.vitals.inpMs: the slowest tap-to-next-paint among up to three in-place controls tapped on the throttled phone (mobile.vitals.taps), a lab stand-in for INP; null when nothing was tapped. small (s-*) is 360 x 800 and landscape (l-*) is 844 x 390, both unthrottled');
+  report.notes.push('desktop.seen and mobile.seen: the scroll frames taken, and the share of the page height they show (1 is all of it). Nothing is known about the rest');
   report.notes.push('desktop FPS runs headless on a software GPU: treat it as a floor, not a measurement of real hardware');
   if (throttle) report.notes.push('mobile runs at 4x CPU slowdown on slow 4G: mobile.vitals and mobile.scrollFps are the numbers that count');
   report.notes.push('loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loader: the loading screen found (#loader, or a fixed full-screen overlay with a loader-like name or a 0 to 100 readout) and how; loaderMs: ms until it ended, null when there was none. A loader with no name, no readout and no "loading" text is not detected: check d-00-firstpaint. starts: the start-screen controls pressed to get in (text, element, whether the screen went away); d-00-start shows the screen before the press. renderer: what drew WebGL');
@@ -932,6 +960,8 @@ const brief = (name, r) => ({
   noHoverChange: r.hover?.noHoverChange?.length ?? null,
   colorOnly: r.hover?.colorOnly?.length ?? null,
   idleMotion: r.desktop.idleMotion ?? null,
+  seen: r.desktop.seen?.share ?? null,
+  mobileSeen: r.mobile.seen?.share ?? null,
 });
 
 const browser = await launch({ gpu: !args.includes('--software') });

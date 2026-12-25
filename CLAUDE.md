@@ -40,7 +40,7 @@ The plan: https://claude.ai/artifact/18rDHjQpVajoH5HzPt7LvK
 `node skills/media/scripts/check-store.mjs <store dir>` · `node skills/app/scripts/check-app.mjs <app dir>` ·
 `node skills/jury/scripts/shoot-app.mjs --ios <bundle> | --android <package> [--motion] [--flows flows.json] [--plan]` ·
 `node skills/jury/scripts/strip-video.mjs <recording>` (FFmpeg) ·
-`claude --plugin-dir .` to try it. The shoot, capture and render tests run only where Playwright and FFmpeg resolve, so CI skips them.
+`claude --plugin-dir .` to try it. The shoot, capture and render tests run only where Playwright and FFmpeg resolve; CI's browser job runs them and fails if any is skipped. `node .github/scripts/typecheck.mjs` needs typescript.
 
 ## Rules
 

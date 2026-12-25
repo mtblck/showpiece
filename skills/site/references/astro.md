@@ -22,40 +22,14 @@ src/components/Loader.astro
 src/pages/index.astro, work/[slug].astro, 404.astro
 src/styles/tokens.css, engine.css (engine.md), site styles
 src/motion/setup.ts         global motion: transition, loader format/exit, background, driver
-src/engine/                 engine.md files + astro.ts (below) + gl/ (webgl.md, optional)
+src/engine/                 copied by engine.mjs (engine.md), with astro.ts and, with --gl, gl/
 src/data/site.ts            all content (content.md)
 public/robots.txt, favicon.svg, og.png, fonts/
 ```
 
 ## Adapter: `src/engine/astro.ts`
 
-```ts
-// Astro adapter (ClientRouter). Call start(setup) once from the layout's <script>.
-// The leave animation runs IN PARALLEL with fetching the next page, so transitions add no latency.
-import { boot, cleanup, enter, leave, syncFlags } from './index';
-
-let navigating = false;
-
-export function start(setup?: () => void) {
-  document.addEventListener('astro:before-preparation', (e) => {
-    navigating = true;
-    const load = e.loader;
-    e.loader = async () => { await Promise.all([leave(), load()]); };
-  });
-  document.addEventListener('astro:before-swap', () => cleanup());
-  document.addEventListener('astro:after-swap', () => {
-    syncFlags(); // Astro replaces <html> attributes; restore flags before paint
-    document.getElementById('loader')?.remove(); // the loader is first-load only
-  });
-  document.addEventListener('astro:page-load', () => {
-    if (!navigating) return void boot(setup); // first load (boot is idempotent)
-    navigating = false;
-    enter();
-  });
-  // Module scripts run after parsing: boot now instead of waiting for the first astro:page-load.
-  boot(setup);
-}
-```
+`engine.mjs --stack astro` copies it with the engine (`engine.md`); the file is `templates/engine/adapters/astro.ts`.
 
 ## Layout: `src/layouts/Base.astro`
 
@@ -65,7 +39,7 @@ import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
 import Loader from '../components/Loader.astro';
 import '../styles/tokens.css';
-import '../styles/base.css';
+import '../styles/engine.css';
 
 interface Props {
   title?: string;

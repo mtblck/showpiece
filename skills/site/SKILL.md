@@ -1,6 +1,6 @@
 ---
 name: site
-description: Build an award-caliber website for desktop and mobile web from the design direction in DESIGN.md - Next.js by default, Astro for motion-first showcases, or the project's own stack - with a GSAP, Lenis and OGL motion engine, real content, SEO and accessibility, then a QA loop of real-browser screenshots on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, scored by a blind critic until every category reaches 8. Use for portfolios, studio sites, product and brand launches, landing pages that must impress, or redesigning a site. Runs the direct skill first if there is no DESIGN.md. To only score a site, use jury; for iOS or Android apps, not this.
+description: Build an award-caliber website for desktop and mobile web from the design direction in DESIGN.md - Next.js by default, Astro for motion-first showcases, or the project's own stack - with a GSAP, Lenis and OGL motion engine, real content, SEO and accessibility, then a QA loop of real-browser screenshots on desktop, a throttled phone, a 360 px phone, landscape and reduced motion, scored by blind critics until another round stops adding. Use for portfolios, studio sites, product and brand launches, landing pages that must impress, or redesigning a site. Runs the direct skill first if there is no DESIGN.md. To only score a site, use jury; for iOS or Android apps, not this.
 argument-hint: "[brief or URL to redesign] [--stack next|astro]"
 ---
 
@@ -54,9 +54,9 @@ without loader or GL.
 
 1. **Scaffold** with the framework's official CLI, following the stack reference (nextjs.md or
    astro.md). Install `gsap lenis` (plus `ogl` if you use GL) and `-D playwright axe-core`.
-2. **Engine.** Create the files from `references/engine.md` (core) and the adapter section of
-   the stack reference. Add the WebGL module from `references/webgl.md` only if the concept
-   uses GL. Use only what you need: a quiet site may only want scroll, reveals and transitions.
+2. **Engine.** `node $SKILL/scripts/engine.mjs <dir> --stack next` (or `astro`, `core`) copies the
+   core, the stack's adapter and the base CSS; add `--gl` only if the concept uses GL. Don't
+   retype the files. `references/engine.md` is the API. Use only what you need: a quiet site may only want scroll, reveals and transitions.
    The engine is plumbing. Author the loader, the transition, the tokens and every page per
    project.
 3. **Fonts:** `node $SKILL/scripts/font.mjs fontshare <slug> <weights> --as "Name"` or
@@ -108,15 +108,17 @@ Always QA a **production build**, not the dev server:
 ```bash
 # Next.js:  npm run build && npx next start -p 4400        (run in background)
 # Astro:    npm run build && node $JURY/scripts/serve.mjs dist --port 4400
-node $JURY/scripts/shoot.mjs http://127.0.0.1:4400/ --crawl --nav   # screenshots, vitals, axe, keyboard, hover
-node $JURY/scripts/audit.mjs http://127.0.0.1:4400/ > .shots/audit.txt   # SEO/meta/a11y/weight/placeholders/tells
-node $SKILL/../direct/scripts/extract.mjs http://127.0.0.1:4400/ --pages /work/,/about/ --out .shots/.style
-node $SKILL/../direct/scripts/drift.mjs .shots/.style/style.json --tokens design/tokens.json   # fonts, sizes, colors off the tokens
+node $SKILL/scripts/qa.mjs http://127.0.0.1:4400/ --tokens design/tokens.json
 ```
 
+- `qa.mjs` runs the crawl (`shoot.mjs`: screenshots, vitals, axe, keyboard, hover), the audit (`audit.mjs`:
+  SEO, metadata, weight, placeholders, copy tells) and the drift check (`extract.mjs`, `drift.mjs`), side by
+  side where they don't disturb each other's timings, and prints one list: what must be fixed, worst first,
+  then what to look at. Everything is in `.shots/`: `qa.md`, `audit.txt`, `summary.json` and a folder per
+  page. It exits 1 while anything must be fixed. `--quick` takes the home page and the 404 only.
 - `drift.mjs` lists what the build renders that the tokens don't have: a font, a size off the
-  type scale at that width, a color, a radius, a duration or curve. Pass the same pages the
-  crawl shoots. An error means the build grew its own system next to the tokens; fix the build,
+  type scale at that width, a color, a radius, a duration or curve. `qa.mjs` passes it up
+  to five of the crawl's pages. An error means the build grew its own system next to the tokens; fix the build,
   or, when the build is right, change the tokens and regenerate, and say so in `DESIGN.md`.
 
 - If `shoot.mjs` reports no Chromium, run `npx playwright install chromium` once.
@@ -181,9 +183,13 @@ node $SKILL/../direct/scripts/drift.mjs .shots/.style/style.json --tokens design
   - mobile LCP under 2.5 s, CLS under 0.05 and `inpMs` under 200 ms
   - no audit WARNs about zoom, safe areas or `100vh` heroes (`references/mobile-web.md`)
   - smooth FPS
-  - every critic score at 8 or above, with concrete evidence, and the three scripted developer scores
-    at 8 or above (`node $JURY/scripts/score.mjs .shots --critic critic.json --audit .shots/audit.txt`;
-    `node $JURY/scripts/dev.mjs .shots .shots/audit.txt` lists each miss)
+  - the three scripted developer scores at 8 or above (`node $JURY/scripts/dev.mjs .shots .shots/audit.txt`
+    lists each miss)
+  - the critic loop done: `node $JURY/scripts/score.mjs .shots --critic critic.json --audit .shots/audit.txt
+    --rounds .shots/rounds.json` adds each fresh critic's scores and says go on or stop. It stops when a
+    round adds less than 0.2, or after three. 8 in every category is not the goal: no critic has given it
+    in 150 recorded passes, winners included. When it stops, hand over the best round, and tell the user
+    what is left on the fix list
   - concept coverage at 70% or more of frames, with lead frames at half or fewer (`score.mjs` with the critic's JSON)
 - Final pass: "remove one accessory". Cut the weakest decorative effect. Hover, press and
   focus feedback are not accessories; restyle them, never cut them.
@@ -303,7 +309,7 @@ are legitimate when they carry real information and are executed with care.
 | `$JURY/references/quality-bar.md` | Before building (once) and in every QA pass |
 | `references/mobile-web.md` | Step 1, and when a phone shot or the audit flags something |
 | `references/layout.md` | Step 2 (grids, section families, hero and work patterns, mobile composition) |
-| `references/engine.md` | Step 2 (engine code, data-attribute API, base CSS) |
+| `references/engine.md` | Step 2 (copying the engine, data-attribute API, lifecycle) |
 | `references/nextjs.md` / `references/astro.md` | Step 2 on that stack |
 | `references/motion.md` | Step 2 (choreography, micro-interactions, idle state, recipes) |
 | `references/webgl.md` | Step 2 when the concept uses GL |
