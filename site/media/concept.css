@@ -1,0 +1,18 @@
+/* Shared frame for the three concept mocks (concept-a/b/c.html): one browser window at the same
+   scale, palette and type, so the three ideas compare like for like. */
+@font-face { font-family: Display; font-weight: 100 900; src: url(fonts/big-shoulders-display-latin-wght-normal.woff2) }
+@font-face { font-family: Text; font-weight: 300 800; src: url(fonts/host-grotesk-latin-wght-normal.woff2) }
+@font-face { font-family: Mono; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) }
+:root { --ground:#121214; --ink:#f0efea; --muted:#a4a4a0; --line:#f0efea29; --accent:#ff6aae; --surface:#1d1d21; --card:#fff; --on-card:#121214 }
+* { margin:0; box-sizing:border-box }
+html, body { width:800px; height:500px; overflow:hidden; background:#2a2a2f }
+.win { position:absolute; inset:18px; background:var(--ground); color:var(--ink); border-radius:10px; overflow:hidden; font-family:Text, sans-serif; box-shadow:0 20px 40px -20px #000 }
+.chrome { height:26px; display:flex; align-items:center; gap:6px; padding:0 12px; background:#1b1b1f; border-bottom:1px solid var(--line) }
+.chrome i { width:8px; height:8px; border-radius:50%; background:#f0efea33 }
+.chrome span { margin-left:14px; font:500 9px Mono; color:var(--muted) }
+.nav { display:flex; align-items:center; justify-content:space-between; padding:12px 28px; border-bottom:1px solid var(--line); font-size:10px }
+.nav b { font:800 15px Display; text-transform:uppercase }
+.nav em { font-style:normal; display:flex; gap:16px; color:var(--muted) }
+.lab { font:500 8px Mono; color:var(--muted) }
+.disp { font:800 72px/.86 Display; text-transform:uppercase; letter-spacing:-1px }
+.lead { font-size:11px; line-height:1.5; color:var(--ink); max-width:300px }

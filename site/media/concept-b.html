@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Concept B, the spec sheet: the same hero with its redlines drawn over it. Render: node ../skills/media/scripts/render.mjs media/concept-b.html --still, then save it as WebP in public/img/ (and an 800 px one). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="scene" content="800x500"><title>Concept B</title>
+<link rel="stylesheet" href="concept.css">
+<style>
+.hero { position:absolute; left:60px; top:110px; display:grid; gap:14px }
+.r { position:absolute; border:1px dashed var(--accent) }
+.t { position:absolute; font:500 8px Mono; color:var(--accent); background:var(--ground); padding:1px 3px; white-space:nowrap }
+.dim { position:absolute; background:var(--accent) }
+.sw { position:absolute; right:40px; top:110px; width:230px; display:grid; gap:8px }
+.sw div { display:grid; grid-template-columns:34px 1fr; gap:8px; align-items:center; font:500 8px Mono; color:var(--muted) }
+.sw i { height:22px; border:1px solid var(--line) }
+.toggle { position:absolute; right:28px; top:58px; display:flex; gap:6px; align-items:center; font:500 8px Mono; color:var(--ink) }
+.toggle span { width:26px; height:14px; border-radius:7px; background:var(--accent); position:relative }
+.toggle span::after { content:''; position:absolute; right:2px; top:2px; width:10px; height:10px; border-radius:50%; background:#121214 }
+</style></head><body><div class="win">
+<div class="chrome"><i></i><i></i><i></i><span>mattblack.space/skills/showpiece/</span></div>
+<div class="nav"><b>Showpiece</b><em><span>Overview</span><span>Skills</span><span>Jury</span></em></div>
+<div class="toggle">Spec <span></span></div>
+<div class="hero"><div class="lab">A Claude Code plugin for websites and apps</div>
+<div class="disp">Scored<br>before it ships</div>
+<div class="lead">Showpiece art-directs a website or an iOS and Android app from one line, builds it, and scores it the way award juries do.</div></div>
+<div class="r" style="left:56px;top:136px;width:420px;height:130px"></div>
+<div class="t" style="left:60px;top:128px">type.display · 72/0.86 · tracking -1</div>
+<div class="r" style="left:56px;top:262px;width:310px;height:54px"></div>
+<div class="t" style="left:60px;top:318px">type.body · 17/1.5 · color.ink</div>
+<div class="dim" style="left:28px;top:200px;width:28px;height:1px"></div><div class="t" style="left:24px;top:206px">margin 64</div>
+<div class="dim" style="left:380px;top:248px;width:1px;height:14px"></div><div class="t" style="left:386px;top:249px">space.m 16</div>
+<div class="sw">
+<div><i style="background:#121214"></i>color.ground #121214</div>
+<div><i style="background:#f0efea"></i>color.ink #f0efea · 16.3:1</div>
+<div><i style="background:#a4a4a0"></i>color.muted #a4a4a0 · 7.5:1</div>
+<div><i style="background:#ff6aae"></i>color.accent #ff6aae · 7.1:1</div>
+<div><i style="background:#ffffff"></i>color.card #ffffff</div>
+</div>
+</div></body></html>

@@ -1,0 +1,28 @@
+/* Skills page: each skill's real output for this site. */
+.sp-shows {
+  display: grid;
+  gap: var(--space-m);
+}
+.sp-shows-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: end;
+}
+.sp-show {
+  display: grid;
+  gap: 8px;
+}
+.sp-show img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.sp-show-phone img {
+  max-width: 220px;
+  border-radius: 14px;
+}
+.sp-show figcaption {
+  font: 500 13px/1.4 var(--font-mono);
+  color: var(--color-muted);
+}

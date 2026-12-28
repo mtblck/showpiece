@@ -1,0 +1,44 @@
+/* The run: the five steps sit under the loop as its legend, one column per station. */
+.sp-run-block {
+  display: grid;
+  gap: 0;
+}
+.sp-run-block .sp-run {
+  margin: 0;
+  padding: var(--space-m) 4.5% 0;
+  border: 1px solid var(--color-line);
+  border-top: 0;
+  background: var(--color-surface);
+}
+.sp-run-block .sp-run li {
+  border-top: 0;
+  padding: 0 0 var(--space-m);
+}
+.sp-run-block .sp-run li::before {
+  content: none;
+}
+.sp-run-block .sp-run h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sp-run-block .sp-run p:last-child {
+  font-size: 15px;
+}
+@media (max-width: 900px) {
+  .sp-run-block .sp-run {
+    padding: var(--space-m);
+  }
+  .sp-run-block .sp-run li::before {
+    content: '0' counter(run);
+  }
+  .sp-run-block .sp-run h3 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 1.5rem;
+  }
+}

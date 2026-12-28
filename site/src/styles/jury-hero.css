@@ -1,0 +1,13 @@
+/* Jury page hero: the weights stand beside the headline. */
+.sp-weights-box {
+  display: grid;
+  gap: var(--space-m);
+  align-content: end;
+}
+@media (min-width: 1100px) {
+  .sp-page-hero-split {
+    grid-template-columns: 7fr 5fr;
+    column-gap: var(--space-xl);
+    align-items: end;
+  }
+}

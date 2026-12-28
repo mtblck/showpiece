@@ -1,0 +1,206 @@
+/* The Showpiece pages (mattblack.space/skills/showpiece/), in the direction its own
+   direct skill wrote (DESIGN.md): a judges' table. Felt-gray ground, ink like marker
+   on card stock, one magenta marker accent, white score cards in both modes.
+   Colors, type, spacing and springs come from generated/tokens.css; never hard-code
+   one of those here, change design/tokens.json and regenerate. */
+
+:root {
+  scroll-padding-top: 88px;
+  --sp-max: 1240px;
+  --sp-pad: var(--space-margin);
+  --sp-header: color-mix(in srgb, var(--color-ground) 92%, transparent);
+  --sp-shadow: color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+@media (min-width: 900px) {
+  :root {
+    --sp-pad: var(--space-xl);
+  }
+}
+body {
+  margin: 0;
+}
+
+.sp {
+  min-height: 100svh;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  font-weight: var(--type-body-weight);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.sp *,
+.sp *::before,
+.sp *::after {
+  box-sizing: border-box;
+}
+.sp :where(h1, h2, h3, p, ul, ol, dl, dd, figure, pre, table) {
+  margin: 0;
+}
+.sp :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.sp a {
+  color: inherit;
+}
+.sp :where(a, button, summary) {
+  cursor: pointer;
+}
+.sp :where(a, button, summary, pre, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+/* The command panels are ink, where the accent ring is under 3:1 in both themes. */
+.sp-cmd :where(a, button, pre, [tabindex]):focus-visible {
+  outline-color: var(--color-ground);
+}
+.sp code,
+.sp pre {
+  font-family: var(--font-mono);
+}
+.sp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sp-skip {
+  position: absolute;
+  left: var(--space-m);
+  top: -100px;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--color-accent);
+  color: var(--color-on-accent) !important;
+  font-weight: 600;
+}
+.sp-skip:focus {
+  top: var(--space-m);
+}
+
+.sp-wrap {
+  width: 100%;
+  max-width: calc(var(--sp-max) + 2 * var(--sp-pad));
+  margin: 0 auto;
+  padding: 0 var(--sp-pad);
+}
+
+/* Type */
+.sp-display {
+  font-family: var(--type-display-family);
+  font-size: var(--type-display-size);
+  font-weight: var(--type-display-weight);
+  line-height: var(--type-display-leading);
+  letter-spacing: var(--type-display-tracking);
+  text-transform: uppercase;
+  /* Optical alignment: the condensed caps' side bearing, pulled back to the column edge. */
+  margin-left: -0.03em;
+}
+.sp-display-page {
+  font-size: clamp(3.25rem, 1.5rem + 7.5vw, 8.5rem);
+}
+.sp-h2 {
+  font-family: var(--type-title-family);
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+  line-height: var(--type-title-leading);
+  letter-spacing: var(--type-title-tracking);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.sp-label {
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-label-tracking);
+  line-height: var(--type-label-leading);
+  color: var(--color-muted);
+}
+.sp-lead {
+  max-width: 34em;
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  line-height: 1.5;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+.sp p a:not([class]),
+.sp-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--duration-quick), text-decoration-thickness var(--duration-quick);
+}
+.sp p a:not([class]):hover,
+.sp-link:hover {
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 3px;
+}
+/* The secondary link lifts like a card, as the buttons do. */
+.sp-link {
+  display: inline-block;
+  padding: 6px 0;
+  transition:
+    translate var(--spring-snap-duration) var(--spring-snap),
+    text-decoration-color var(--duration-quick),
+    text-decoration-thickness var(--duration-quick);
+}
+.sp-link:hover {
+  translate: 0 -3px;
+}
+.sp-footer-base a {
+  display: inline-block;
+  padding: 4px 0;
+}
+
+/* Buttons: a card raised a little off the table, sinking when pressed. */
+.sp .sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-ground);
+  font: 600 16px/1 var(--font-text);
+  text-decoration: none;
+  box-shadow: 0 0 0 0 var(--color-accent);
+  transition:
+    translate var(--spring-snap-duration) var(--spring-snap),
+    box-shadow var(--spring-snap-duration) var(--spring-snap);
+}
+.sp-btn:hover {
+  translate: 0 -4px;
+  box-shadow: 0 4px 0 0 var(--color-accent);
+}
+.sp-btn:active {
+  translate: 0 0;
+  box-shadow: 0 0 0 0 var(--color-accent);
+  transition-duration: var(--duration-quick);
+}
+.sp-btn-small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.sp-tag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  font: 500 12px/1.4 var(--font-mono);
+  color: var(--color-muted);
+  vertical-align: middle;
+}
+.sp-tag-accent {
+  margin: 8px 0 0;
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}

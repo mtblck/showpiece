@@ -1,0 +1,231 @@
+/* Sections */
+.sp-section {
+  padding-top: var(--space-xxl);
+}
+.sp-section:nth-of-type(even) {
+  padding-top: clamp(var(--space-xl), 8vw, 7rem);
+}
+.sp-head {
+  display: grid;
+  gap: var(--space-m);
+  margin-bottom: var(--space-xl);
+}
+.sp-head .sp-h2 {
+  max-width: 16ch;
+}
+
+/* The run */
+.sp-run {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-gutter);
+  counter-reset: run;
+  margin-bottom: var(--space-xl);
+}
+.sp-run li {
+  counter-increment: run;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: var(--space-m);
+  border-top: 2px solid var(--color-ink);
+}
+.sp-run li::before {
+  content: '0' counter(run);
+  font: 500 13px/1 var(--font-mono);
+  color: var(--color-muted);
+}
+.sp-run h3 {
+  font: 700 clamp(1.75rem, 2.4vw, 2.25rem) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.sp-run p:last-child {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+@media (max-width: 900px) {
+  .sp-run {
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+  }
+  .sp-run li {
+    grid-template-columns: 3.5rem 1fr;
+    column-gap: var(--space-m);
+  }
+  .sp-run li::before {
+    grid-row: span 3;
+    padding-top: 8px;
+  }
+}
+
+.sp-loop {
+  position: relative;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.sp-loop video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 740;
+}
+/* On phones the five stations would shrink to unreadable type: the legend below says it instead. */
+@media (max-width: 700px) {
+  .sp-run-block .sp-loop {
+    display: none;
+  }
+  .sp-run-block .sp-run {
+    border-top: 1px solid var(--color-line);
+  }
+}
+.sp-loop-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-ground);
+  transition: translate var(--spring-snap-duration) var(--spring-snap), box-shadow var(--spring-snap-duration) var(--spring-snap);
+}
+.sp-loop-toggle:hover {
+  translate: 0 -3px;
+  box-shadow: 0 3px 0 var(--color-accent);
+}
+
+/* The skills index: each row lifts off the sheet like a raised card. */
+.sp-index {
+  border-top: 2px solid var(--color-ink);
+}
+.sp-index a {
+  display: grid;
+  grid-template-columns: minmax(9rem, 3fr) 7fr auto;
+  align-items: baseline;
+  gap: var(--space-gutter);
+  padding: var(--space-l) var(--space-m);
+  border-bottom: 1px solid var(--color-line);
+  text-decoration: none;
+  transition:
+    translate var(--spring-snap-duration) var(--spring-snap),
+    background-color var(--duration-quick),
+    box-shadow var(--spring-snap-duration) var(--spring-snap);
+}
+.sp-index a:hover {
+  translate: 0 -4px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 24px -14px var(--sp-shadow);
+}
+.sp-index-name {
+  font: 800 clamp(2.5rem, 5vw, 4.5rem) / 0.9 var(--font-display);
+  text-transform: uppercase;
+}
+.sp-index-line {
+  color: var(--color-muted);
+  max-width: 42em;
+}
+.sp-index a:hover .sp-index-line {
+  color: var(--color-ink);
+}
+@media (max-width: 760px) {
+  .sp-index a {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-s) var(--space-m);
+    padding: var(--space-l) 0;
+  }
+  .sp-index a:hover {
+    padding-left: var(--space-s);
+  }
+  .sp-index-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Made with itself: the key under the concept cards. */
+.sp-sheet-key {
+  margin-top: var(--space-s);
+  font: 500 13px/1.4 var(--font-mono);
+  color: var(--color-muted);
+}
+.sp-generic {
+  display: grid;
+  gap: var(--space-s);
+  max-width: 44em;
+  margin-top: var(--space-xl);
+}
+.sp-generic-text {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  line-height: 1.35;
+  text-decoration: line-through 3px var(--color-accent);
+  color: var(--color-muted);
+}
+
+/* House rules and small print */
+.sp-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-gutter);
+}
+.sp-rules li {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-l) 0;
+  border-top: 1px solid var(--color-line);
+}
+.sp-rules h3 {
+  font: var(--type-heading-weight) var(--type-heading-size) / var(--type-heading-leading) var(--font-text);
+}
+.sp-rules p {
+  color: var(--color-muted);
+}
+@media (max-width: 760px) {
+  .sp-rules {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Install: an exhibition placard for entry 001. */
+.sp-placard {
+  display: grid;
+  gap: var(--space-m);
+  max-width: 720px;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 6px solid var(--color-accent);
+}
+.sp-asks {
+  display: grid;
+  gap: 6px;
+  color: var(--color-muted);
+}
+.sp-cmd {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  padding: var(--space-m);
+  background: var(--color-ink);
+  color: var(--color-ground);
+}
+.sp-cmd pre {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.sp .sp-cmd .sp-btn {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+@media (max-width: 520px) {
+  .sp-cmd {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<!--
+  The run: brief, concepts, system, build, score, as it happened for this site.
+  Drawn with Showpiece's media skill from its templates/scene.html. Every word and number is
+  real: the brief, the three concepts and their scores, and the palette come from DESIGN.md and
+  design/tokens.json; the four scores from the jury's run (data.js SCORECARD).
+  Render: node ../skills/media/scripts/render.mjs media/run.html --mp4 --poster 8
+  Then copy run.mp4 to public/img/, save the poster run.png there as run.webp, and delete the files it left here.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scene" content="800x370">
+<title>The run: explainer scene</title>
+<style>
+@font-face { font-family: Display; font-weight: 100 900; src: url(fonts/big-shoulders-display-latin-wght-normal.woff2) }
+@font-face { font-family: Text; font-weight: 300 800; src: url(fonts/host-grotesk-latin-wght-normal.woff2) }
+@font-face { font-family: Mono; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) }
+:root {
+  --ground: #121214; --ink: #f0efea; --muted: #a4a4a0; --line: #f0efea29;
+  --accent: #ff6aae; --surface: #1d1d21; --card: #ffffff; --on-card: #121214;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --snap: linear(0, 0.025, 0.086, 0.169, 0.264, 0.365, 0.462, 0.553, 0.635, 0.71, 0.774, 0.828, 0.873, 0.909, 0.939, 0.962, 0.979, 0.992, 1.002, 1.008, 1.012, 1.014, 1.015, 1.015, 1.014, 1.013, 1.011, 1.01, 1.009, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1, 1, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { width: 800px; height: 370px; overflow: hidden }
+body { background: var(--ground); color: var(--ink); font-family: Text, system-ui, sans-serif; position: relative }
+.all { position: absolute; inset: 0; animation: out .5s 8.5s both }
+
+.cap { position: absolute; left: 36px; top: 26px; font: 800 34px/1 Display; text-transform: uppercase }
+.cap b { color: var(--accent) }
+.sub { position: absolute; left: 38px; top: 66px; font: 500 12px Mono; color: var(--muted) }
+
+/* Five stations, left to right, each lit in turn. */
+.st { position: absolute; top: 56px; width: 138px; height: 262px; border-top: 2px solid var(--line); padding-top: 12px }
+.st .n { font: 500 11px Mono; color: var(--muted) }
+.st h3 { font: 700 30px/1 Display; text-transform: uppercase; margin: 4px 0 2px }
+.st .k { font: 500 10px Mono; color: var(--accent) }
+.st .body { position: absolute; left: 0; right: 0; top: 88px }
+.st::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); animation: lit 1.21s var(--d) linear both }
+
+/* 1 brief */
+.term { background: var(--surface); border: 1px solid var(--line); padding: 10px; font: 500 11px/1.5 Mono; height: 120px; clip-path: inset(0 100% 100% 0); animation: draw .4s .1s var(--out) both }
+.typed { white-space: nowrap; overflow: hidden; width: 0 }
+.caret { display: inline-block; width: 6px; height: 12px; background: var(--accent); vertical-align: -2px }
+
+/* 2 concepts */
+.cc { display: grid; grid-template-columns: 18px 1fr; gap: 0 6px; padding: 6px 0; border-bottom: 1px solid var(--line); opacity: 0 }
+.cc b { font: 800 20px/1 Display; grid-row: span 2 }
+.cc span { font-size: 10px; color: var(--muted); line-height: 1.25 }
+.cc i { font: 500 10px Mono; font-style: normal; color: var(--ink) }
+.ring { position: absolute; left: -7px; top: 2px; width: 28px; height: 28px; border: 2.5px solid var(--accent); border-radius: 50%; transform: scale(0) rotate(-8deg) }
+
+/* 3 system */
+.sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px }
+.sw i { height: 34px; border: 1px solid var(--line); transform: scaleY(0); transform-origin: bottom }
+.spec { font: 800 46px/1 Display; margin-top: 10px; opacity: 0 }
+.spec2 { font-size: 11px; color: var(--muted); opacity: 0 }
+.hex { font: 500 9px Mono; color: var(--muted); margin-top: 4px; opacity: 0 }
+
+/* 4 build */
+.page { background: var(--surface); border: 1px solid var(--line); height: 150px; padding: 10px; position: relative; overflow: hidden; clip-path: inset(0 100% 100% 0); animation: draw .45s 4.3s var(--out) both }
+.blk { height: 13px; background: var(--ink); margin-bottom: 5px; transform: scaleX(0); transform-origin: left }
+.para { height: 4px; background: var(--muted); opacity: .5; margin-bottom: 4px; transform: scaleX(0); transform-origin: left }
+.mini { position: absolute; bottom: 10px; width: 22px; height: 30px; background: var(--card); border-radius: 2px; transform: translateY(60px) }
+
+/* 5 score */
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; perspective: 400px }
+.card { aspect-ratio: 3/4; background: var(--card); color: var(--on-card); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: translateY(160px); opacity: 0 }
+.card small { font: 500 8px Mono; color: #4c4c47 }
+.card b { font: 800 38px/0.9 Display }
+.total { margin-top: 8px; font: 500 10px Mono; color: var(--muted); opacity: 0 }
+.total b { font: 800 20px Display; color: var(--ink) }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes in { to { opacity: 1 } }
+@keyframes grow { to { transform: none } }
+@keyframes type { to { width: 118px } }
+@keyframes ring { to { transform: scale(1) rotate(-8deg) } }
+@keyframes up { 0% { opacity: 0; transform: translateY(160px) rotate(0deg) } 30% { opacity: 1 } 100% { opacity: 1; transform: translateY(0) rotate(var(--t)) } }
+@keyframes lit { to { transform: scaleX(1) } }
+@keyframes out { to { opacity: 0 } }
+@keyframes draw { to { clip-path: inset(0 0 0 0) } }
+</style>
+</head>
+<body>
+<div class="all">
+
+
+  <section class="st" style="left: 36px; --d: .2s">
+    <div class="n">01</div><h3>Brief</h3><div class="k">direct</div>
+    <div class="body">
+      <div class="term">
+        <div style="color: var(--muted)">/showpiece:direct</div>
+        <div class="typed" style="animation: type .6s .4s steps(10) both">a site for</div>
+        <div class="typed" style="animation: type .9s 1.0s steps(17) both">Showpiece itself <span class="caret"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="st" style="left: 184px; --d: 1.5s">
+    <div class="n">02</div><h3>Concepts</h3><div class="k">direct</div>
+    <div class="body">
+      <div class="cc" style="position: relative; animation: rise .4s 2.0s var(--out) both"><b>A</b><span>Judges' score cards</span><i>5 5 4 2</i><span class="ring" style="animation: ring .35s 3.0s var(--snap) both"></span></div>
+      <div class="cc" style="animation: rise .4s 2.3s var(--out) both"><b>B</b><span>The spec sheet</span><i>3 4 4 4</i></div>
+      <div class="cc" style="animation: rise .4s 2.6s var(--out) both"><b>C</b><span>Brief to score</span><i>4 4 3 3</i></div>
+    </div>
+  </section>
+
+  <section class="st" style="left: 332px; --d: 2.8s">
+    <div class="n">03</div><h3>System</h3><div class="k">direct</div>
+    <div class="body">
+      <div class="sw">
+        <i style="background: #121214; animation: grow .35s 3.4s var(--out) both"></i>
+        <i style="background: #f0efea; animation: grow .35s 3.5s var(--out) both"></i>
+        <i style="background: #ff6aae; animation: grow .35s 3.6s var(--out) both"></i>
+        <i style="background: #ffffff; animation: grow .35s 3.7s var(--out) both"></i>
+      </div>
+      <div class="hex" style="animation: in .3s 3.8s both">ground ink accent card</div>
+      <div class="spec" style="animation: rise .4s 4.0s var(--out) both">Aa 8</div>
+      <div class="spec2" style="animation: rise .4s 4.2s var(--out) both">Big Shoulders Display, Host Grotesk</div>
+    </div>
+  </section>
+
+  <section class="st" style="left: 480px; --d: 4.1s">
+    <div class="n">04</div><h3>Build</h3><div class="k">site · media</div>
+    <div class="body">
+      <div class="page">
+        <div class="blk" style="width: 70%; animation: grow .35s 4.6s var(--out) both"></div>
+        <div class="blk" style="width: 55%; animation: grow .35s 4.7s var(--out) both"></div>
+        <div class="blk" style="width: 62%; background: var(--accent); animation: grow .35s 4.8s var(--out) both"></div>
+        <div class="para" style="width: 50%; animation: grow .3s 5.0s var(--out) both"></div>
+        <div class="para" style="width: 44%; animation: grow .3s 5.05s var(--out) both"></div>
+        <div class="mini" style="left: 58px; animation: grow .4s 5.2s var(--snap) both"></div>
+        <div class="mini" style="left: 84px; animation: grow .4s 5.28s var(--snap) both"></div>
+        <div class="mini" style="left: 110px; animation: grow .4s 5.36s var(--snap) both"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="st" style="left: 628px; --d: 5.4s">
+    <div class="n">05</div><h3>Score</h3><div class="k">jury</div>
+    <div class="body">
+      <div class="cards">
+        <div class="card" style="--t: -3deg; animation: up .6s 5.8s var(--out) both"><small>DESIGN</small><b>7</b></div>
+        <div class="card" style="--t: 2deg; animation: up .6s 5.95s var(--out) both"><small>USABILITY</small><b>7.5</b></div>
+        <div class="card" style="--t: -1.5deg; animation: up .6s 6.1s var(--out) both"><small>CREATIVITY</small><b>7</b></div>
+        <div class="card" style="--t: 3deg; animation: up .6s 6.25s var(--out) both"><small>CONTENT</small><b>8</b></div>
+      </div>
+      <div class="total" style="animation: in .3s 6.8s both"><b>7.3</b> weighted</div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

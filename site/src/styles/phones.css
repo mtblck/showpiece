@@ -1,0 +1,68 @@
+/* Showpiece on phones. Loaded last, as these change the other files' rules. */
+
+/* Phones: shorter cards, the three totals on one row, and the call to action on the first screen. */
+@media (max-width: 640px) {
+  /* As tall as the longer side needs, so the evidence is never cut off. */
+  .sp-card-sway,
+  .sp-hero .sp-card-flip {
+    height: 100%;
+  }
+  .sp-hero .sp-card-flip {
+    grid-template-rows: auto;
+    aspect-ratio: auto;
+    min-height: 104px;
+  }
+  .sp-hero .sp-card-num {
+    font-size: clamp(2.75rem, 12vw, 3.25rem);
+  }
+  .sp-hero .sp-card-of {
+    display: none;
+  }
+  /* What it is first, then the proof, then where to go. */
+  .sp-hero .sp-lead {
+    order: 3 !important;
+  }
+  .sp-hero .sp-scores {
+    order: 4;
+  }
+  .sp-hero-links {
+    order: 5 !important;
+  }
+  .sp-tally {
+    gap: 4px 14px;
+    font-size: 11px;
+  }
+  .sp-tally b {
+    font-size: 22px;
+  }
+  .sp-tally-when {
+    font-size: 11px;
+  }
+}
+
+/* Phones: a tighter hero, so the call to action is on the first screen. */
+@media (max-width: 640px) {
+  .sp .sp-hero {
+    row-gap: var(--space-m);
+  }
+  .sp-hero .sp-card:nth-child(4) {
+    margin-top: 10px;
+  }
+  .sp .sp-hero .sp-cards {
+    padding-top: 4px;
+    gap: 10px 14px;
+  }
+  .sp .sp-hero .sp-scores {
+    gap: var(--space-s);
+  }
+}
+
+/* The narrowest phones: the bar's three parts fit with nothing cut off. */
+@media (max-width: 360px) {
+  .sp-bar {
+    gap: 6px;
+  }
+  .sp-menu summary {
+    padding: 0 9px;
+  }
+}

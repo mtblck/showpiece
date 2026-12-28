@@ -1,0 +1,93 @@
+/* Made with itself: the three concepts as drawn mocks, each with why it scored as it did. */
+.sp-concepts {
+  display: grid;
+  gap: var(--space-xl);
+}
+.sp-concept {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-l) var(--space-gutter);
+  align-items: start;
+  padding-top: var(--space-l);
+  border-top: 2px solid var(--color-ink);
+}
+.sp-concept-mock img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-line);
+}
+.sp-concept:not(.is-picked) .sp-concept-mock {
+  opacity: 0.9;
+}
+.sp-concept-text {
+  display: grid;
+  gap: var(--space-m);
+}
+.sp-concept-text h3 {
+  font: 800 clamp(1.75rem, 2.6vw, 2.5rem) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.sp-concept-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: 6px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-card);
+}
+.sp-concept-text h3 .sp-tag-accent {
+  margin: 0 0 0 10px;
+  font-size: 12px;
+  vertical-align: 0.4em;
+}
+.sp-concept-text > p {
+  color: var(--color-muted);
+}
+.sp-concept-scores {
+  display: grid;
+  border-top: 1px solid var(--color-line);
+}
+.sp-concept-scores > div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: var(--space-m);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.sp-concept-scores dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 13px/1.2 var(--font-mono);
+  color: var(--color-muted);
+}
+.sp-concept-n {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  font: 800 1.6rem/1 var(--font-display);
+  color: var(--color-ink);
+}
+.sp-concept.is-picked .sp-concept-n {
+  border: 2.5px solid var(--color-accent);
+  border-radius: 50%;
+  rotate: -6deg;
+}
+.sp-concept-scores dd {
+  font-size: 15px;
+  line-height: 1.45;
+}
+@media (max-width: 1000px) {
+  .sp-concept {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .sp-concept-scores > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

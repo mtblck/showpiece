@@ -1,0 +1,223 @@
+/* Inner pages */
+.sp-page-hero {
+  display: grid;
+  gap: var(--space-l);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-l);
+}
+.sp-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+.sp-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-ink);
+  font: 500 15px/1 var(--font-mono);
+  text-decoration: none;
+  transition:
+    translate var(--spring-snap-duration) var(--spring-snap),
+    box-shadow var(--spring-snap-duration) var(--spring-snap);
+}
+.sp-jump a:hover {
+  translate: 0 -3px;
+  box-shadow: 0 3px 0 var(--color-accent);
+}
+.sp-skill {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-gutter);
+  row-gap: var(--space-m);
+  padding-bottom: var(--space-xl);
+  margin-top: var(--space-xl);
+}
+.sp-skill::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 2px;
+  margin-bottom: var(--space-l);
+  background: var(--color-ink);
+}
+/* Media and jury lead with their pictures, full width, above the text. */
+@media (min-width: 901px) {
+  .sp-skill-wide .sp-skill-body {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-gutter);
+    align-items: start;
+  }
+  .sp-skill-wide .sp-skill-head {
+    position: static;
+    grid-column: 1 / -1;
+  }
+  .sp-skill-wide .sp-shows {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .sp-skill-wide .sp-skill-body > :not(.sp-shows) {
+    grid-column: 1;
+  }
+  .sp-skill-wide .sp-facts {
+    grid-column: 2 !important;
+    grid-row: 2 / span 2;
+  }
+}
+.sp-skill-head {
+  grid-column: 1 / 5;
+  align-self: start;
+  position: sticky;
+  top: 96px;
+}
+.sp-skill-name {
+  font: 800 clamp(3.5rem, 7vw, 7rem) / 0.85 var(--font-display);
+  text-transform: uppercase;
+  margin-top: var(--space-s);
+}
+.sp-skill-body {
+  grid-column: 5 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-l);
+}
+@media (max-width: 900px) {
+  .sp-skill-head,
+  .sp-skill-body {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+.sp-facts {
+  display: grid;
+  border-top: 1px solid var(--color-line);
+}
+.sp-facts > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--space-m);
+  padding: var(--space-m) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.sp-facts dt {
+  font: 500 13px/1.6 var(--font-mono);
+  color: var(--color-muted);
+}
+@media (max-width: 520px) {
+  .sp-facts > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+.sp-two {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-gutter);
+}
+@media (max-width: 1100px) {
+  .sp-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sp-platforms {
+  display: grid;
+  gap: var(--space-s);
+}
+.sp-platforms dl {
+  display: grid;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.sp-platforms dl > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px var(--space-m);
+  border-bottom: 1px solid var(--color-line);
+}
+.sp-platforms dl > div:last-child {
+  border-bottom: 0;
+}
+.sp-platforms dt {
+  font-weight: 600;
+  font-size: 15px;
+}
+.sp-platforms dt small {
+  margin-left: 8px;
+  font: 500 12px var(--font-mono);
+  color: var(--color-muted);
+}
+.sp-platforms pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Jury page */
+.sp-weights {
+  display: grid;
+  gap: var(--space-s);
+}
+.sp-weights li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-m);
+  position: relative;
+  padding: 14px var(--space-m);
+}
+.sp-weights-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--w) * 2.5%);
+  background: var(--color-surface);
+  border-left: 6px solid var(--color-accent);
+}
+.sp-weights-name,
+.sp-weights-pct {
+  position: relative;
+  font: 800 clamp(1.75rem, 3vw, 2.75rem) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.sp-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-gutter);
+}
+.sp-shots > div {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-m) 0;
+  border-top: 1px solid var(--color-line);
+}
+.sp-shots dt {
+  font-weight: 600;
+}
+.sp-shots dd {
+  color: var(--color-muted);
+}
+@media (max-width: 640px) {
+  .sp-shots {
+    grid-template-columns: 1fr;
+  }
+}
+.sp-fixes {
+  margin-top: var(--space-xl);
+  display: grid;
+  gap: var(--space-s);
+  max-width: 44em;
+}
+.sp p {
+  text-wrap: pretty;
+}
+.sp-fixes h3 {
+  font: var(--type-heading-weight) var(--type-heading-size) / var(--type-heading-leading) var(--font-text);
+}
+.sp-fixes ul {
+  list-style: disc;
+  padding-left: 1.2em;
+  color: var(--color-muted);
+}
