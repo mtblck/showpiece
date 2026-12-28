@@ -1,0 +1,70 @@
+/* Inner-page heroes rise in, one line after another, like the cards. */
+.sp-page-hero > *,
+.sp-page-hero-text > * {
+  animation: sp-rise var(--spring-settle-duration) var(--ease-out) backwards;
+}
+.sp-page-hero > :nth-child(2),
+.sp-page-hero-text > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.sp-page-hero > :nth-child(3),
+.sp-page-hero-text > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.sp-page-hero > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.sp-weights li {
+  animation: sp-bar var(--spring-settle-duration) var(--ease-out) backwards;
+  animation-delay: calc(300ms + var(--w) * 6ms);
+}
+@keyframes sp-rise {
+  from {
+    translate: 0 28px;
+    opacity: 0.35;
+  }
+}
+@keyframes sp-bar {
+  from {
+    translate: -24px 0;
+    opacity: 0;
+  }
+}
+
+/* Between pages the header holds and the page rises: a cross-document view transition. */
+@view-transition {
+  navigation: auto;
+}
+.sp-header {
+  view-transition-name: sp-header;
+}
+::view-transition-old(root) {
+  animation: 220ms var(--ease-out) both sp-vt-out;
+}
+::view-transition-new(root) {
+  animation: var(--spring-settle-duration) var(--ease-out) both sp-vt-in;
+}
+@keyframes sp-vt-out {
+  to {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+}
+@keyframes sp-vt-in {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+.sp-page-hero-text {
+  display: grid;
+  gap: var(--space-l);
+}

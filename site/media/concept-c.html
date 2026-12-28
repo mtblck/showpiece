@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Concept C, brief to score: one sentence turned into each stage as you scroll. Render: render.mjs concept-c.html --still -->
+<html lang="en"><head><meta charset="utf-8"><meta name="scene" content="800x500"><title>Concept C</title>
+<link rel="stylesheet" href="concept.css">
+<style>
+.rail { position:absolute; left:28px; top:96px; bottom:30px; width:120px; display:grid; align-content:start; gap:16px; font:500 9px Mono; color:var(--muted) }
+.rail div { display:flex; gap:8px; align-items:center }
+.rail i { width:9px; height:9px; border-radius:50%; border:1.5px solid var(--muted) }
+.rail .on { color:var(--ink) } .rail .on i { background:var(--accent); border-color:var(--accent) }
+.line { position:absolute; left:32px; top:104px; width:1.5px; height:26px; background:var(--accent) }
+.big { position:absolute; left:170px; top:110px; width:580px; font:800 64px/.9 Display; text-transform:uppercase }
+.big .w { color:var(--muted) }
+.big .hl { color:var(--accent) }
+.chips { position:absolute; left:170px; top:318px; display:flex; gap:10px }
+.chip { border:1px solid var(--line); padding:8px 10px; width:170px; font-size:9px; line-height:1.4; color:var(--muted) }
+.chip b { display:block; font:800 20px Display; color:var(--ink) }
+.prog { position:absolute; left:170px; bottom:34px; width:580px; height:2px; background:var(--line) }
+.prog::after { content:''; position:absolute; inset:0 60% 0 0; background:var(--accent) }
+.lbl { position:absolute; left:170px; bottom:42px; font:500 8px Mono; color:var(--muted) }
+</style></head><body><div class="win">
+<div class="chrome"><i></i><i></i><i></i><span>mattblack.space/skills/showpiece/</span></div>
+<div class="nav"><b>Showpiece</b><em><span>Overview</span><span>Skills</span><span>Jury</span></em></div>
+<div class="line"></div>
+<div class="rail"><div class="on"><i></i>Brief</div><div class="on"><i></i>Concepts</div><div><i></i>System</div><div><i></i>Build</div><div><i></i>Score</div></div>
+<div class="big"><span class="w">A site for</span> Showpiece <span class="hl">itself</span></div>
+<div class="chips">
+<div class="chip"><b>A</b>Judges’ score cards</div>
+<div class="chip"><b>B</b>The spec sheet</div>
+<div class="chip"><b>C</b>Brief to score</div>
+</div>
+<div class="lbl">scroll · stage 2 of 5</div>
+<div class="prog"></div>
+</div></body></html>

@@ -1,0 +1,5 @@
+[
+  { "key": "home", "path": "/skills/showpiece/", "label": "Overview" },
+  { "key": "skills", "path": "/skills/showpiece/skills/", "label": "Skills" },
+  { "key": "jury", "path": "/skills/showpiece/jury/", "label": "Jury" }
+]

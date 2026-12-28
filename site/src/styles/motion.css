@@ -1,0 +1,9 @@
+/* Reduced motion: the cards are already up, nothing sways, flips are instant. */
+@media (prefers-reduced-motion: reduce) {
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

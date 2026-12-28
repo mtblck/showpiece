@@ -1,0 +1,28 @@
+/* Jury page: a heading on the left, its list on the right. */
+@media (min-width: 1100px) {
+  .sp-split {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    column-gap: var(--space-xl);
+    align-items: start;
+  }
+  .sp-split .sp-head {
+    margin-bottom: 0;
+    position: sticky;
+    top: 96px;
+  }
+}
+.sp-jury-cards {
+  max-width: 760px;
+}
+@media (min-width: 1100px) {
+  .sp-jury-this {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-gutter);
+    align-items: start;
+  }
+  .sp-jury-this .sp-fixes {
+    margin-top: var(--space-m);
+  }
+}

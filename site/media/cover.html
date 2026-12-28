@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- The portfolio cover, hero and icon. Size from the query: cover.html?w=800&h=500 (cover), ?w=1200&h=400 (wide hero), ?w=500&h=400 (tall hero), ?icon (square icon). Shot at 2x with Playwright. -->
+<html lang="en"><head><meta charset="utf-8"><title>Showpiece cover</title>
+<style>
+@font-face { font-family: Display; font-weight: 100 900; src: url(fonts/big-shoulders-display-latin-wght-normal.woff2) }
+@font-face { font-family: Mono; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) }
+*{margin:0;box-sizing:border-box}
+html,body{overflow:hidden;background:#121214;color:#f0efea;font-family:Display}
+body{background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:40px 40px;position:relative}
+.cards{position:absolute;display:flex;gap:22px;left:50%;top:50%;translate:-50% -50%}
+.card{width:150px;aspect-ratio:3/4;background:#fff;color:#121214;border-radius:9px;padding:12px;display:flex;flex-direction:column;box-shadow:0 22px 40px -16px #000;position:relative}
+.card small{font:500 11px Mono;color:#4c4c47;display:flex;justify-content:space-between}
+.card b{margin:auto;font:800 76px/.9 Display}
+.card i{font:500 10px Mono;color:#55554f;font-style:normal}
+.card:nth-child(1){rotate:-5deg}.card:nth-child(2){rotate:3deg;translate:0 16px}.card:nth-child(3){rotate:-2deg;translate:0 -6px}.card:nth-child(4){rotate:5deg;translate:0 12px}
+.card.ev{border:3px solid #ff6aae}
+.card.ev p{font:500 10.5px/1.45 Mono;color:#121214;margin-top:10px}
+.card.ev p span{display:block;margin-bottom:6px;padding-left:10px;text-indent:-10px}
+.ring{position:absolute;inset:auto;border:4px solid #ff6aae;border-radius:50%;rotate:-4deg;width:118px;height:96px;left:50%;top:50%;translate:-50% -42%}
+.mark{position:absolute;left:28px;bottom:24px;display:flex;align-items:center;gap:9px;font:800 24px Display;text-transform:uppercase}
+.tall .cards{display:grid;grid-template-columns:repeat(2,150px);gap:18px 26px;scale:.78;translate:-50% -55%}
+.icon{background:#121214}
+.icon .cards,.icon .mark{display:none}
+.icon svg.big{position:absolute;left:16px;top:16px;width:96px;height:96px}
+</style></head><body>
+<div class="cards">
+<div class="card"><small><span>DESIGN</span><span>40%</span></small><b>7</b><i>type ramp from tokens</i></div>
+<div class="card"><small><span>USABILITY</span><span>30%</span></small><b style="position:relative">7.5<span class="ring"></span></b><i>phone 10.0</i></div>
+<div class="card ev"><small><span>CREATIVITY</span><span>20%</span></small><p><span>+ cards turn to their evidence</span><span>+ marker drawn round the claim</span><span>− idea fades past the hero</span></p></div>
+<div class="card"><small><span>CONTENT</span><span>10%</span></small><b>8</b><i>real outputs, no filler</i></div>
+</div>
+<div class="mark"><svg width="30" height="30" viewBox="0 0 32 32"><g transform="rotate(-8 16 16)"><rect x="7" y="1.5" width="18" height="21" rx="3" fill="#f0efea"/><rect x="14.5" y="21" width="3" height="10" rx="1.5" fill="#f0efea"/><circle cx="16" cy="12" r="5.2" fill="none" stroke="#ff6aae" stroke-width="2.6"/></g></svg>Showpiece</div>
+<svg class="big" viewBox="0 0 32 32" style="display:none"><g transform="rotate(-8 16 16)"><rect x="7" y="1.5" width="18" height="21" rx="3" fill="#f0efea"/><rect x="14.5" y="21" width="3" height="10" rx="1.5" fill="#f0efea"/><circle cx="16" cy="12" r="5.2" fill="none" stroke="#ff6aae" stroke-width="2.6"/></g></svg>
+<script>
+const q=new URLSearchParams(location.search);
+if(q.has('icon')){document.body.className='icon';document.querySelector('svg.big').style.display='block';document.body.style.backgroundImage='none'}
+const w=+q.get('w')||256,h=+q.get('h')||256;document.documentElement.style.width=document.body.style.width=w+'px';document.documentElement.style.height=document.body.style.height=h+'px';
+if(w/h<1.6&&!q.has('icon'))document.body.classList.add('tall');
+</script></body></html>

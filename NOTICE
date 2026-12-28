@@ -50,3 +50,9 @@ https://github.com/ethanplusai/designtaste, used under the MIT License:
 
 Files that carry adapted material say so at the top. The explainer renderer in
 skills/media comes from mtblck/front-door, under the same owner's MIT license.
+
+The website's fonts, in site/public/fonts/ and site/media/fonts/, each with its full license beside it:
+
+  - Big Shoulders Display (SIL Open Font License 1.1, Google Inc.)
+  - Host Grotesk (SIL Open Font License 1.1, © 2023 The Host Grotesk Project Authors)
+  - JetBrains Mono (SIL Open Font License 1.1, © 2020 The JetBrains Mono Project Authors)

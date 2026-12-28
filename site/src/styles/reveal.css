@@ -1,0 +1,35 @@
+/* Secondary links: a magenta stroke wipes in from the left under the word, the way the nav marker does. */
+.sp .sp-link,
+.sp .sp-tally-when .sp-tally-link {
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 0 3px no-repeat;
+  transition:
+    translate var(--spring-snap-duration) var(--spring-snap),
+    background-size var(--duration-base) var(--ease-out),
+    text-decoration-color var(--duration-quick);
+}
+.sp .sp-link:hover,
+.sp .sp-tally-when .sp-tally-link:hover {
+  background-size: 100% 3px;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+}
+
+/* Past the first screen, section titles and entries deal in as they scroll into view, like the hero cards. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sp-section .sp-h2,
+    .sp-concepts > li,
+    .sp-rules > li {
+      animation: sp-deal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 280px;
+    }
+  }
+}
+@keyframes sp-deal {
+  from {
+    translate: 0 36px;
+    rotate: -1.5deg;
+    opacity: 0.2;
+  }
+}
