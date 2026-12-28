@@ -191,4 +191,5 @@ from [front-door](https://github.com/mtblck/front-door).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The Showpiece name and mark, with the copies in `site/`, are not covered by it. The website's
+fonts are under the SIL Open Font License (see [NOTICE](NOTICE)).

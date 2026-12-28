@@ -1,7 +1,7 @@
 /**
  * Words and numbers the Showpiece pages share. Everything here comes from the
  * plugin's repo (README, CHANGELOG, skills/jury/references) or from running the
- * plugin on this site: DESIGN.md and design/tokens.json next to this file were
+ * plugin on this site: ../DESIGN.md and ../design/tokens.json were
  * written by its direct skill, and SCORECARD is its jury's run on this site.
  */
 import PAGES from './pages.json'

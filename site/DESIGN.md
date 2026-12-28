@@ -8,10 +8,10 @@ Tokens: `design/tokens.json`
 
 - Subject: Showpiece, a free Claude Code plugin that art-directs, builds and scores websites and iOS and Android apps the way award juries score them.
 - Audience: developers and designers who already use Claude Code and are tired of generated sites that all look the same. They know what a design system and an award site are; they haven't heard of Showpiece.
-- Job: in one screen, show that it holds a design to a jury's bar and proves it with evidence; then show the five skills and how it scores; then install (held until the repo is public).
+- Job: in one screen, show that it holds a design to a jury's bar and proves it with evidence; then show the five skills and how it scores; then install.
 - Platforms: desktop web, mobile web.
 - Assets given: none beyond the repo: README, CHANGELOG, the jury rubric, the calibration runs, and this site's own scores once the jury has run.
-- Constraints: served at mattblack.space/skills/showpiece/ like Crawlspace, Logowright, Reelwright and Front Door: React 19, Vite, prerendered, CSP `script-src 'self'`, self-hosted fonts, light and dark themes with the portfolio's toggle, tipjar Support button. No install links until Matt makes the repo public.
+- Constraints: served at mattblack.space/skills/showpiece/ like Crawlspace, Logowright, Reelwright and Front Door: React 19, Vite, prerendered, CSP `script-src 'self'`, self-hosted fonts, light and dark themes with the portfolio's toggle, tipjar Support button.
 
 ## Assumptions
 
@@ -64,7 +64,7 @@ Modes: both, because every mattblack.space skill site follows the visitor's sett
 |---|---|---|---|
 | display | Big Shoulders Display | 700, 800 | Google Fonts, SIL OFL 1.1, self-hosted from @fontsource-variable/big-shoulders-display |
 | text | Host Grotesk | 400, 500, 600 | Google Fonts, SIL OFL 1.1, self-hosted from @fontsource-variable/host-grotesk |
-| mono | JetBrains Mono | 500 | Google Fonts, SIL OFL 1.1, already self-hosted by the portfolio |
+| mono | JetBrains Mono | 500 | Google Fonts, SIL OFL 1.1, self-hosted from @fontsource/jetbrains-mono |
 
 Scale: display 52 to 176 px, uppercase, tracking -1 px at 52; title 30 to 64 px; score numerals 64 to 120 px in the display face with tabular figures; body 17 to 18 px at 1.5; label 13 px mono. From the library pairing "Big Shoulders Display, uppercase and huge, with Host Grotesk for text": the condensed industrial cut reads like the numerals on a scoreboard or a judge's card.
 

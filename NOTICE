@@ -51,6 +51,8 @@ https://github.com/ethanplusai/designtaste, used under the MIT License:
 Files that carry adapted material say so at the top. The explainer renderer in
 skills/media comes from mtblck/front-door, under the same owner's MIT license.
 
+The Showpiece name and mark, with the copies in site/, are not covered by the MIT License in LICENSE.
+
 The website's fonts, in site/public/fonts/ and site/media/fonts/, each with its full license beside it:
 
   - Big Shoulders Display (SIL Open Font License 1.1, Google Inc.)

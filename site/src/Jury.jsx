@@ -33,7 +33,7 @@ export function Jury() {
       </section>
 
       <section className="sp-section sp-wrap sp-split" aria-labelledby="shots-title">
-        <Head label="What it shoots" id="shots-title" title="Every page, eight ways." />
+        <Head label="What it shoots" id="shots-title" title="Every page, nine ways." />
         <dl className="sp-shots">
           {SHOTS.map((s) => (
             <div key={s.k}>
